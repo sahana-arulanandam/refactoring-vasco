@@ -1,0 +1,274 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="diff_bot">
+
+    <gazebo>
+        <static>false</static>
+    </gazebo>
+
+
+    <!-- .....................DIFFERENTIAL DRIVE PLUGIN................................... -->
+
+    <!-- Same libgazebo_ros_diff_drive.so plugin, now driving a single
+         wheel pair (the 2 centerline drive wheels) instead of 2 pairs.
+         /cmd_vel Twist interface, odometry topic/frame and
+         robot_base_frame are all unchanged, and wheel_separation /
+         wheel_diameter keep their previous values, so odometry and the
+         existing nav2 setup are unaffected. -->
+
+    <gazebo>
+        <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+            <ros>
+                <namespace>$(arg robot_namespace)</namespace>
+                <remapping>cmd_vel:=cmd_vel</remapping>
+                <remapping>odom:=$(arg wheel_odom_topic)</remapping>
+            </ros>
+            <legacy_mode>false</legacy_mode>
+            <update_rate>20.0</update_rate>
+
+            <num_wheel_pairs>1</num_wheel_pairs>
+
+            <left_joint>drive_left_wheel_joint</left_joint>
+            <right_joint>drive_right_wheel_joint</right_joint>
+
+            <wheel_separation>${wheel_separation}</wheel_separation>
+            <wheel_diameter>${main_wheel_radius*2}</wheel_diameter>
+
+            <robot_base_frame>base_footprint</robot_base_frame>
+            <max_wheel_torque>${main_wheel_max_torque}</max_wheel_torque>
+            <command_topic>cmd_vel</command_topic>
+            <max_wheel_acceleration>5.0</max_wheel_acceleration>
+
+
+            <xacro:if value="$(arg use_wheel_encoders)">
+                <publish_odom>true</publish_odom>
+                <odometry_source>0</odometry_source>
+                <odometry_topic>$(arg wheel_odom_topic)</odometry_topic>
+                <odometry_frame>odom</odometry_frame>
+                <xacro:if value="$(arg publish_odom_tf)">
+                    <publish_odom_tf>true</publish_odom_tf>
+                </xacro:if>
+
+                <xacro:unless value="$(arg publish_odom_tf)">
+                    <publish_odom_tf>false</publish_odom_tf>
+                </xacro:unless>
+                
+
+            </xacro:if>
+            <xacro:unless value="$(arg use_wheel_encoders)">
+                <publish_odom>false</publish_odom>
+            </xacro:unless>
+
+        </plugin>
+    </gazebo>
+    <gazebo>
+        <plugin name="joint_state_publisher" filename="libgazebo_ros_joint_state_publisher.so">
+            <robot_namespace>$(arg robot_namespace)</robot_namespace>
+            <joint_name>drive_left_wheel_joint</joint_name>
+            <joint_name>drive_right_wheel_joint</joint_name>
+            <update_rate>30</update_rate>
+        </plugin>
+    </gazebo>
+
+    
+
+
+    <!--............................... Ground truth PLUGIN .............................-->
+
+    <xacro:if value="$(arg publish_ground_truth)">
+        <gazebo>
+            <plugin name="p3d_base_controller" filename="libgazebo_ros_p3d.so">
+                <ros>
+                    <namespace>$(arg robot_namespace)</namespace>
+                    <remapping>odom:=ground_truth</remapping>
+                </ros>
+                <always_on>true</always_on>
+                <update_rate>30.0</update_rate>
+                <body_name>base_footprint</body_name>
+                <gaussian_noise>0.00</gaussian_noise>
+                <frame_name>map</frame_name>
+                <local_twist>true</local_twist>
+            </plugin>
+        </gazebo>
+    </xacro:if>
+    
+
+    <!-- ........................... 2D LIDAR PLUGIN ................................... -->
+
+    <xacro:if value="$(arg use_two_d_lidar)">
+        <gazebo reference="${two_d_lidar_frame_name}">
+            <gravity>true</gravity>
+            <sensor type="ray" name="two_d_lidar">
+                <pose>0 0 0 0 0 0</pose>
+                <visualize>false</visualize>
+                <update_rate>${two_d_lidar_update_rate}</update_rate>
+                <ray>
+                    <scan>
+                        <horizontal>
+                            <samples>${two_d_lidar_sample_size}</samples>
+                            <resolution>1</resolution>
+                            <min_angle>${radians(two_d_lidar_min_angle)}</min_angle>
+                            <max_angle>${radians(two_d_lidar_max_angle)}</max_angle>
+                        </horizontal>
+                    </scan>
+                    <range>
+                        <min>${two_d_lidar_min_range}</min>
+                        <max>${two_d_lidar_max_range}</max>
+                        <resolution>0.01</resolution>
+                    </range>
+                    <noise>
+                        <type>gaussian</type>
+                        <mean>0.0</mean>
+                        <stddev>0.0</stddev>
+                    </noise>
+                </ray>
+                <plugin name="gazebo_ros_laser" filename="libgazebo_ros_ray_sensor.so">
+                    <ros>
+                        <namespace>$(arg robot_namespace)</namespace>
+                        <remapping>~/out:=$(arg two_d_lidar_topic_name)</remapping>
+                    </ros>
+                    <output_type>sensor_msgs/LaserScan</output_type>
+                    <frame_name>${two_d_lidar_frame_name}</frame_name>
+                </plugin>
+            </sensor>
+        </gazebo>
+    </xacro:if>
+
+    <xacro:if value="$(arg use_three_d_lidar)">
+
+        <gazebo reference="${three_d_lidar_frame_name}">
+
+            <sensor type="ray" name="velodyne2-HDL32E">
+                <pose>0 0 0 0 0 0</pose>
+                <visualize>false</visualize>
+                <update_rate>10</update_rate>
+
+                <ray>
+                        <scan>
+                            <horizontal>
+                                <samples>220</samples>
+                                <resolution>1</resolution>
+                                <min_angle>-3.142</min_angle>
+                                <max_angle>3.142</max_angle>
+                            </horizontal>
+                            <vertical>
+                                <samples>32</samples>
+                                <resolution>1</resolution>
+                                <min_angle>-0.535</min_angle>
+                                <max_angle> 0.186</max_angle>
+                            </vertical>
+                        </scan>
+
+                        <range>
+                            <min>0.3</min>
+                            <max>131.0</max>
+                            <resolution>0.001</resolution>
+                        </range>
+
+                        <noise>
+                            <type>gaussian</type>
+                            <mean>0.0</mean>
+                            <stddev>0.0</stddev>
+                        </noise>
+                </ray>
+
+                <plugin name="gazebo_ros_laser_controller" filename="libgazebo_ros_velodyne_laser.so">
+                    <ros>
+                        <namespace>$(arg robot_namespace)</namespace>
+                        <remapping>~/out:=$(arg three_d_lidar_topic_name)</remapping>
+                    </ros>
+
+                    <frame_name>${three_d_lidar_frame_name}</frame_name>
+                    <organize_cloud>false</organize_cloud>
+                    <min_range>0.9</min_range>
+                    <max_range>130.0</max_range>
+                    <gaussian_noise>0.008</gaussian_noise>
+                </plugin>
+            </sensor>
+        </gazebo>
+    </xacro:if>
+
+    
+
+    <!--............................... IMU PLUGIN ..................................... -->
+
+    <xacro:if value="$(arg use_imu)">
+        <gazebo reference="${imu_frame_name}">
+            <sensor name="imu" type="imu">
+                <always_on>true</always_on>
+                <update_rate>30</update_rate>
+                <imu>
+                    <enable_magnetometer>false</enable_magnetometer>
+                </imu>
+                <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+                    <frame_name>${imu_frame_name}</frame_name>
+                    <ros>
+                        <namespace>$(arg robot_namespace)</namespace>
+                        <remapping>~/out:=$(arg imu_topic_name)</remapping>
+                    </ros>
+                </plugin>
+            </sensor>
+        </gazebo>
+    </xacro:if>
+    
+
+
+    <!-- ........................... GPS config ................................... -->
+
+    <xacro:if value="$(arg use_gps)">
+        <gazebo reference="${gps_frame_name}">
+            <sensor name="gps" type="gps">
+                <always_on>true</always_on>
+                <update_rate>1</update_rate>  <!-- Set the GPS update rate -->
+                <plugin name="gps_plugin" filename="libgazebo_ros_gps_sensor.so">
+                    <frame_name>${gps_frame_name}</frame_name>
+                    <ros>
+                        <namespace>$(arg robot_namespace)</namespace>
+                        <remapping>~/out:=$(arg gps_topic_name)</remapping>
+                    </ros>
+                </plugin>
+            </sensor>
+        </gazebo>
+    </xacro:if>
+
+
+
+    <!-- ........................... Depth Camera config ................................... -->
+
+    <xacro:if value="$(arg use_depth_camera)">
+        <gazebo reference="${depth_camera_frame_name}">
+            <sensor name="depth_camera" type="depth">
+                <pose> 0 0 0 0 0 0 </pose>
+                <visualize>true</visualize>
+                <update_rate>30</update_rate>
+                <camera>
+                    <horizontal_fov>1.089</horizontal_fov>
+                    <image>
+                        <format>R8G8B8</format>
+                        <width>640</width>
+                        <height>480</height>
+                    </image>
+                    <clip>
+                        <near>0.05</near>
+                        <far>8.0</far>
+                    </clip>
+                </camera>
+                <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+                    <ros>
+                        <namespace>$(arg robot_namespace)</namespace>
+                        <remapping>depth_camera/image_raw:=$(arg depth_camera_topic_name)/image_raw</remapping>
+                        <remapping>depth_camera/camera_info:=$(arg depth_camera_topic_name)/camera_info</remapping>
+                        <remapping>depth_camera/depth/camera_info:=$(arg depth_camera_topic_name)/depth/camera_info</remapping>
+                        <remapping>depth_camera/depth/image_raw:=$(arg depth_camera_topic_name)/depth/image_raw</remapping>
+                        <remapping>depth_camera/points:=$(arg depth_camera_topic_name)/points</remapping>
+                    </ros>
+                    <frame_name>${depth_camera_frame_name}_optical</frame_name>
+                    <min_depth>0.1</min_depth>
+                    <max_depth>100</max_depth>
+                </plugin>
+            </sensor>
+        </gazebo>
+    </xacro:if>
+
+    
+    
+</robot>

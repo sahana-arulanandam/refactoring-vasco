@@ -1,0 +1,222 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="diff_bot">
+
+    <!--................................ INERTIA MATRICES .............................. -->
+
+    <xacro:macro name="cylinder_inertia" params="m r h">
+        <inertia ixx="${m * (3 * r * r + h * h) / 12}" ixy="0" ixz="0" iyy="${m * (3 * r * r + h * h) / 12}" iyz="0" izz="${m * r * r / 2}" />
+    </xacro:macro>
+
+    <xacro:macro name="box_inertia" params="m x y z">
+        <inertia ixx="${m * (y * y + z * z) / 12}" ixy="0" ixz="0" iyy="${m * (x * x + z * z) / 12}" iyz="0" izz="${m * (y * y + x * x) / 12}" />
+    </xacro:macro>
+
+    <xacro:macro name="sphere_inertia" params="m r">
+        <inertia ixx="${2 * m * r * r / 5}" ixy="0" ixz="0" iyy="${2 * m * r * r / 5}" iyz="0" izz="${2 * m * r * r / 5}" />
+    </xacro:macro>
+
+
+    <!-- ............................... SUSPENDED / DRIVEN WHEEL DEFINITION .............................. -->
+
+    <!-- Suspended, driven wheel assembly - now used for just the 2
+         centerline drive wheels. Structure per wheel, matching the
+         requested concept:
+
+             base_link
+                 |
+                 | prismatic Z joint  (${cardinality}_${dexterity}_suspension_joint)
+                 | spring + damper (implicit spring/damper via Gazebo joint extension)
+                 |
+             wheel_carrier
+                 |
+                 | continuous Y joint (${cardinality}_${dexterity}_wheel_joint)
+                 |
+               wheel
+
+         "cardinality"/"dexterity" just form the link/joint name prefix
+         (called with cardinality="drive" for the 2 driven wheels).
+         origin_x/y/z is the nominal (ride-height) position of the wheel
+         center relative to base_link. The suspension joint carries that
+         offset, and the wheel joint sits at the carrier's local origin. -->
+
+    <xacro:macro name="suspended_wheel" params="cardinality dexterity origin_x origin_y origin_z">
+
+        <!-- Wheel carrier: small intermediate link that rides up/down on
+             the suspension joint and carries the wheel's rotation joint.
+             Kept light and simple on purpose - this is not a detailed
+             suspension-linkage model, just enough mass for stable ODE
+             integration of the prismatic joint. -->
+        <link name="${cardinality}_${dexterity}_wheel_carrier">
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <mass value="${wheel_carrier_mass}"/>
+                <xacro:box_inertia m="${wheel_carrier_mass}" x="0.06" y="${main_wheel_width}" z="0.06"/>
+            </inertial>
+        </link>
+
+        <joint name="${cardinality}_${dexterity}_suspension_joint" type="prismatic">
+            <parent link="base_link"/>
+            <child link="${cardinality}_${dexterity}_wheel_carrier"/>
+            <origin xyz="${origin_x} ${origin_y} ${origin_z}" rpy="0 0 0" />
+            <axis xyz="0 0 1" />
+            <limit lower="${-suspension_droop}" upper="${suspension_compression}" effort="5000" velocity="1.0" />
+            <dynamics damping="${suspension_damping}" friction="0.0"/>
+        </joint>
+
+        <!-- Spring behavior for the prismatic joint. Gazebo Classic does not
+             read URDF <dynamics> spring fields, so the spring is added via
+             the standard "gazebo" URDF-to-SDF extension tags, which map
+             directly onto //axis/dynamics/spring_stiffness and
+             //axis/dynamics/spring_reference on this joint. springReference
+             of 0 means the joint's rest position is the ride height set by
+             origin_z above (i.e. neither compressed nor drooped at rest). -->
+        <gazebo reference="${cardinality}_${dexterity}_suspension_joint">
+            <implicitSpringDamper>true</implicitSpringDamper>
+            <springStiffness>${suspension_stiffness}</springStiffness>
+            <springReference>0.0</springReference>
+        </gazebo>
+
+        <link name="${cardinality}_${dexterity}_wheel">
+            <collision>
+                <origin xyz="0 0 0" rpy="0 ${pi/2} ${pi/2}" />
+                <geometry>
+                    <cylinder length="${main_wheel_width}" radius="${main_wheel_radius}"/>
+                </geometry>
+            </collision>
+
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 ${pi/2} ${pi/2}" />
+                <mass value="${main_wheel_mass}"/>
+                <xacro:cylinder_inertia m="${main_wheel_mass}" r="${main_wheel_radius}" h="${main_wheel_width}"/>
+            </inertial>
+
+            <visual>
+                <origin xyz="0 0 0" rpy="0 ${pi/2} ${pi/2}" />
+                <geometry>
+                    <cylinder length="${main_wheel_width}" radius="${main_wheel_radius}"/>
+                </geometry>
+            </visual>
+        </link>
+
+        <joint name="${cardinality}_${dexterity}_wheel_joint" type="continuous">
+            <parent link="${cardinality}_${dexterity}_wheel_carrier"/>
+            <child link="${cardinality}_${dexterity}_wheel"/>
+            <origin xyz="0 0 0" rpy="0 0 0" />
+            <axis xyz="0 1 0" rpy="0 0 0" />
+        </joint>
+
+        <gazebo reference="${cardinality}_${dexterity}_wheel">
+            <material>Gazebo/Red</material>
+            <mu1>${main_wheel_lateral_friction}</mu1>
+            <mu2>${main_wheel_wheel_friction}</mu2>
+            <!-- fdir1 pins the "mu1"/"slip1" direction to the wheel's
+                 rolling axis (in the wheel's own collision frame, y is the
+                 axle after the rpy rotation above) - i.e. mu1/slip1 are
+                 the LATERAL/axle-direction terms, which govern resistance
+                 to a wheel scrubbing sideways during an in-place
+                 skid-steer turn. mu2 applies in the perpendicular
+                 (rolling/travel) direction and stays at the original high
+                 value for forward traction and off-road climbing. slip1
+                 adds force-proportional compliance in the lateral
+                 direction so scrub resistance yields smoothly instead of
+                 sticking then releasing all at once (the turning "jump").
+                 No kp/kd override here - Gazebo's default (stiffer)
+                 contact is the right choice for a 20kg chassis, same
+                 reasoning as before. 
+            <fdir1>0 1 0</fdir1>-->
+            <slip1>${main_wheel_lateral_slip}</slip1>
+            <self_collide>false</self_collide>
+        </gazebo>
+    </xacro:macro>
+
+
+    <!-- ............................... SUSPENDED BALL CASTER DEFINITION .............................. -->
+
+    <!-- Passive, suspended ball caster. Same suspension pattern as
+         suspended_wheel (prismatic Z joint with spring/damper), so ride
+         height, droop and compression behave identically to the driven
+         wheels. The wheel itself is a sphere on a fixed joint rather than
+         a driven cylinder on a continuous joint:
+
+             base_link
+                 |
+                 | prismatic Z joint  (${cardinality}_${dexterity}_caster_suspension_joint)
+                 | spring + damper (implicit spring/damper via Gazebo joint extension)
+                 |
+             caster_carrier
+                 |
+                 | fixed joint (${cardinality}_${dexterity}_caster_joint)
+                 |
+             caster_wheel (sphere)
+
+         A real ball caster is free to roll in any direction, which URDF
+         has no dedicated joint type for. The standard, simple way to
+         approximate that in Gazebo is a sphere rigidly attached (fixed
+         joint) with very low mu1/mu2 friction: with near-zero friction the
+         contact patch slides freely in any direction under load, which is
+         dynamically equivalent to a freely-rolling ball for a passive,
+         unactuated caster. -->
+
+    <xacro:macro name="suspended_caster" params="cardinality dexterity origin_x origin_y origin_z">
+
+        <link name="${cardinality}_${dexterity}_caster_carrier">
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <mass value="${wheel_carrier_mass}"/>
+                <xacro:box_inertia m="${wheel_carrier_mass}" x="0.06" y="0.06" z="0.06"/>
+            </inertial>
+        </link>
+
+        <joint name="${cardinality}_${dexterity}_caster_suspension_joint" type="prismatic">
+            <parent link="base_link"/>
+            <child link="${cardinality}_${dexterity}_caster_carrier"/>
+            <origin xyz="${origin_x} ${origin_y} ${origin_z}" rpy="0 0 0" />
+            <axis xyz="0 0 1" />
+            <limit lower="${-suspension_droop}" upper="${suspension_compression}" effort="5000" velocity="1.0" />
+            <dynamics damping="${suspension_damping}" friction="0.0"/>
+        </joint>
+
+        <gazebo reference="${cardinality}_${dexterity}_caster_suspension_joint">
+            <implicitSpringDamper>true</implicitSpringDamper>
+            <springStiffness>${suspension_stiffness}</springStiffness>
+            <springReference>0.0</springReference>
+        </gazebo>
+
+        <link name="${cardinality}_${dexterity}_caster_wheel">
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <sphere radius="${caster_wheel_radius}"/>
+                </geometry>
+            </collision>
+
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <mass value="${caster_wheel_mass}"/>
+                <xacro:sphere_inertia m="${caster_wheel_mass}" r="${caster_wheel_radius}"/>
+            </inertial>
+
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <sphere radius="${caster_wheel_radius}"/>
+                </geometry>
+            </visual>
+        </link>
+
+        <joint name="${cardinality}_${dexterity}_caster_joint" type="fixed">
+            <parent link="${cardinality}_${dexterity}_caster_carrier"/>
+            <child link="${cardinality}_${dexterity}_caster_wheel"/>
+            <origin xyz="0 0 0" rpy="0 0 0" />
+        </joint>
+
+        <gazebo reference="${cardinality}_${dexterity}_caster_wheel">
+            <material>Gazebo/Black</material>
+            <mu1>${caster_friction}</mu1>
+            <mu2>${caster_friction}</mu2>
+            <self_collide>false</self_collide>
+        </gazebo>
+
+    </xacro:macro>
+
+</robot>

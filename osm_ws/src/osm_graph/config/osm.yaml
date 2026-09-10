@@ -1,0 +1,9 @@
+/**:
+  ros__parameters:
+
+    osm_file: "/root/osm_ws/src/osm_visualizer/maps/baylands.osm"
+    graph_file: "/root/osm_ws/src/osm_graph/config/graph.json"
+    origin_lat: 13.0267685
+    origin_lon: 77.5627031
+    graph_output: "/root/osm_ws/src/osm_graph/config/graph.json" 
+    rebuild_graph: true

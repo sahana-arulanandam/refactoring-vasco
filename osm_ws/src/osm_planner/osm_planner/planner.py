@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+
+import heapq
+import math
+
+import numpy as np
+import rclpy
+from rclpy.node import Node
+
+from geometry_msgs.msg import Point, Pose, PoseStamped
+from nav_msgs.msg import Path
+from visualization_msgs.msg import Marker
+from vasco_msgs.msg import Route
+
+from osm_graph.graph_io import edge_to_dict, load_road_graph_from_legacy
+
+
+class OSMPlanner(Node):
+
+    def __init__(self):
+        super().__init__("osm_planner")
+
+        self.declare_parameter("graph_file", "")
+        graph_file = self.get_parameter("graph_file").value
+
+        self.road_graph = load_road_graph_from_legacy(graph_file)
+
+        self.path_pub = self.create_publisher(Path, "/graph_path", 10)
+        self.route_pub = self.create_publisher(Route, "/route", 10)
+        self.path_marker_pub = self.create_publisher(Marker, "/graph_path_marker", 10)
+        self.projected_start_pub = self.create_publisher(Marker, "/projected_start", 10)
+        self.projected_goal_pub = self.create_publisher(Marker, "/projected_goal", 10)
+
+        self.matched_sub = self.create_subscription(
+            PoseStamped,
+            "/matched_pose",
+            self.matched_pose_callback,
+            10,
+        )
+        self.goal_sub = self.create_subscription(
+            PoseStamped,
+            "/goal_pose",
+            self.goal_callback,
+            10,
+        )
+
+        self.current_pose = None
+        self.projected_start = None
+        self.projected_start_edge = None
+        self.start_edge_data = None
+        self.projected_goal = None
+        self.projected_goal_edge = None
+        self.goal_edge_data = None
+
+        # NEW: monotonically increasing route counter
+        self.route_id = 0
+
+        edge_count = sum(len(self.road_graph.neighbors(i)) for i in range(self.road_graph.n))
+        self.get_logger().info("Loaded RoadGraph:")
+        self.get_logger().info(f"Segments: {self.road_graph.n}")
+        self.get_logger().info(f"Adjacency links: {edge_count}")
+        self.get_logger().info("Planner V6 RoadGraph initialized")
+
+    def project_to_edge(self, x, y):
+        position = np.array([x, y], dtype=np.float64)
+        candidate_count = min(20, self.road_graph.n)
+        candidate_ids = self.road_graph.query(position, candidate_count)
+
+        if len(candidate_ids) == 0:
+            raise RuntimeError("No road segments available for projection")
+
+        best_segment_id = None
+        best_projection = None
+        best_distance = float("inf")
+
+        for segment_id in candidate_ids:
+            segment_id = int(segment_id)
+            projection = self.road_graph.proj_point(position, segment_id)
+            distance = float(np.linalg.norm(position - projection))
+            if distance < best_distance:
+                best_segment_id = segment_id
+                best_projection = projection
+                best_distance = distance
+
+        edge = edge_to_dict(self.road_graph, best_segment_id)
+        return float(best_projection[0]), float(best_projection[1]), edge, best_distance
+
+    def segment_midpoint(self, segment_id):
+        mid = self.road_graph.mid[int(segment_id)]
+        return float(mid[0]), float(mid[1])
+
+        # ------------------------------------------------------------------
+    # NEW: endpoint lookup for direction computation, using the real
+    # RoadGraph API (confirmed via graph_io.py's edge_to_dict, which
+    # calls road_graph.segment_points(segment_id) -> (p1, p2)).
+    # ------------------------------------------------------------------
+    def get_segment_endpoints(self, segment_id):
+        segment_id = int(segment_id)
+        p1, p2 = self.road_graph.segment_points(segment_id)
+        return (float(p1[0]), float(p1[1])), (float(p2[0]), float(p2[1]))
+
+    # ------------------------------------------------------------------
+    # NEW: derive traversal direction per segment from the A* output
+    # order. No new routing logic — this only reads geometry that
+    # already exists on the RoadGraph and compares endpoint distances
+    # to figure out which way each segment is traversed.
+    # ------------------------------------------------------------------
+    def compute_segment_directions(self, path_segments, px_start, py_start,
+                                    px_goal, py_goal):
+        n = len(path_segments)
+        directions = [1] * n
+
+        def dist(a, b):
+            return math.hypot(a[0] - b[0], a[1] - b[1])
+
+        if n == 1:
+            start_pt, end_pt = self.get_segment_endpoints(path_segments[0])
+            d_to_start = dist((px_start, py_start), start_pt)
+            d_to_end = dist((px_start, py_start), end_pt)
+            directions[0] = 1 if d_to_start <= d_to_end else -1
+            return directions
+
+        for i, seg_id in enumerate(path_segments):
+            s_pt, e_pt = self.get_segment_endpoints(seg_id)
+
+            if i == 0:
+                next_s, next_e = self.get_segment_endpoints(path_segments[1])
+                d_end = min(dist(e_pt, next_s), dist(e_pt, next_e))
+                d_start = min(dist(s_pt, next_s), dist(s_pt, next_e))
+                directions[i] = 1 if d_end <= d_start else -1
+            else:
+                prev_seg_id = path_segments[i - 1]
+                prev_s, prev_e = self.get_segment_endpoints(prev_seg_id)
+                connect_point = prev_e if directions[i - 1] == 1 else prev_s
+                directions[i] = 1 if dist(s_pt, connect_point) <= dist(e_pt, connect_point) else -1
+
+        return directions
+
+    def segment_cost(self, a, b):
+        ax, ay = self.segment_midpoint(a)
+        bx, by = self.segment_midpoint(b)
+        return math.hypot(bx - ax, by - ay)
+
+    def astar_segments(self, start_segment, goal_segment):
+        if start_segment == goal_segment:
+            return [start_segment], 0, 0.0
+
+        open_set = []
+        heapq.heappush(open_set, (0.0, start_segment))
+        came_from = {}
+        g_score = {start_segment: 0.0}
+        expansions = 0
+
+        while open_set:
+            _, current = heapq.heappop(open_set)
+            expansions += 1
+
+            if current == goal_segment:
+                path = [current]
+                while current in came_from:
+                    current = came_from[current]
+                    path.append(current)
+                path.reverse()
+                return path, expansions, g_score[goal_segment]
+
+            for neighbor in self.road_graph.neighbors(current):
+                tentative = g_score[current] + self.segment_cost(current, neighbor)
+                if tentative < g_score.get(neighbor, float("inf")):
+                    came_from[neighbor] = current
+                    g_score[neighbor] = tentative
+                    heuristic = self.segment_cost(neighbor, goal_segment)
+                    heapq.heappush(open_set, (tentative + heuristic, neighbor))
+
+        return None, expansions, 0.0
+
+    def publish_projected_marker(self, x, y, publisher, color_r, color_g, color_b):
+        marker = Marker()
+        marker.header.frame_id = "map"
+        marker.header.stamp = self.get_clock().now().to_msg()
+        marker.id = 0
+        marker.type = Marker.SPHERE
+        marker.pose.position.x = x
+        marker.pose.position.y = y
+        marker.pose.position.z = 0.0
+        marker.pose.orientation.w = 1.0
+        marker.scale.x = 1.0
+        marker.scale.y = 1.0
+        marker.scale.z = 1.0
+        marker.color.r = color_r
+        marker.color.g = color_g
+        marker.color.b = color_b
+        marker.color.a = 1.0
+        publisher.publish(marker)
+
+    def publish_path_marker(self, path_msg):
+        marker = Marker()
+        marker.header.frame_id = "map"
+        marker.header.stamp = self.get_clock().now().to_msg()
+        marker.id = 0
+        marker.type = Marker.LINE_STRIP
+        marker.action = Marker.ADD
+        marker.pose.orientation.w = 1.0
+        marker.scale.x = 2.0
+        marker.color.r = 1.0
+        marker.color.g = 0.0
+        marker.color.b = 0.0
+        marker.color.a = 1.0
+
+        for pose in path_msg.poses:
+            point = Point()
+            point.x = pose.pose.position.x
+            point.y = pose.pose.position.y
+            point.z = 0.0
+            marker.points.append(point)
+
+        self.path_marker_pub.publish(marker)
+
+    def matched_pose_callback(self, msg):
+        self.current_pose = msg
+        x = msg.pose.position.x
+        y = msg.pose.position.y
+        self.get_logger().debug(f"Matched pose: ({x:.2f}, {y:.2f})")
+
+    def goal_callback(self, msg):
+        if self.current_pose is None:
+            self.get_logger().warn("No matched pose received yet")
+            return
+
+        sx = self.current_pose.pose.position.x
+        sy = self.current_pose.pose.position.y
+
+        try:
+            spx, spy, start_edge, start_dist = self.project_to_edge(sx, sy)
+        except Exception as exc:
+            self.get_logger().error(f"Failed to project start: {exc}")
+            return
+
+        self.projected_start = (spx, spy)
+        self.projected_start_edge = start_edge
+        self.start_edge_data = {
+            "raw_x": sx,
+            "raw_y": sy,
+            "projected_x": spx,
+            "projected_y": spy,
+            "edge_id": start_edge["id"],
+            "road_name": start_edge.get("road_name", "unknown"),
+            "road_type": start_edge.get("road_type", "unknown"),
+            "projection_distance": start_dist,
+        }
+
+        x = msg.pose.position.x
+        y = msg.pose.position.y
+
+        try:
+            px, py, edge, dist = self.project_to_edge(x, y)
+        except Exception as exc:
+            self.get_logger().error(f"Failed to project goal: {exc}")
+            return
+
+        self.projected_goal = (px, py)
+        self.projected_goal_edge = edge
+        self.goal_edge_data = {
+            "raw_x": x,
+            "raw_y": y,
+            "projected_x": px,
+            "projected_y": py,
+            "edge_id": edge["id"],
+            "road_name": edge.get("road_name", "unknown"),
+            "road_type": edge.get("road_type", "unknown"),
+            "projection_distance": dist,
+        }
+
+        self.publish_projected_marker(spx, spy, self.projected_start_pub, 0.0, 1.0, 0.0)
+        self.publish_projected_marker(px, py, self.projected_goal_pub, 1.0, 0.0, 0.0)
+        self.plan_path()
+
+    def append_pose(self, path_msg, x, y):
+        pose = PoseStamped()
+        pose.header.frame_id = "map"
+        pose.header.stamp = self.get_clock().now().to_msg()
+        pose.pose.position.x = x
+        pose.pose.position.y = y
+        pose.pose.orientation.w = 1.0
+        path_msg.poses.append(pose)
+
+    def plan_path(self):
+        if self.projected_start is None or self.projected_goal is None:
+            self.get_logger().warn("Start and goal not both set")
+            return
+
+        start_edge = self.projected_start_edge
+        goal_edge = self.projected_goal_edge
+        start_segment = int(start_edge["id"])
+        goal_segment = int(goal_edge["id"])
+        px_start, py_start = self.projected_start
+        px_goal, py_goal = self.projected_goal
+
+        path_segments, expansions, graph_length = self.astar_segments(
+            start_segment,
+            goal_segment,
+        )
+        if path_segments is None:
+            self.get_logger().warn("No path found")
+            return
+
+        total_length = graph_length
+        total_length += math.hypot(
+            px_start - self.road_graph.mid[start_segment][0],
+            py_start - self.road_graph.mid[start_segment][1],
+        )
+        total_length += math.hypot(
+            px_goal - self.road_graph.mid[goal_segment][0],
+            py_goal - self.road_graph.mid[goal_segment][1],
+        )
+
+        self.get_logger().info("==================================")
+        self.get_logger().info(
+            "Matched Start: ({:.2f}, {:.2f})".format(
+                self.start_edge_data["raw_x"],
+                self.start_edge_data["raw_y"],
+            )
+        )
+        self.get_logger().info(
+            "Goal: ({:.2f}, {:.2f})".format(
+                self.goal_edge_data["raw_x"],
+                self.goal_edge_data["raw_y"],
+            )
+        )
+        self.get_logger().info(
+            f"Projected Start: ({px_start:.2f}, {py_start:.2f})"
+        )
+        self.get_logger().info(
+            f"Projected Goal: ({px_goal:.2f}, {py_goal:.2f})"
+        )
+        self.get_logger().info("START Segment: {}".format(start_segment))
+        self.get_logger().info("GOAL Segment: {}".format(goal_segment))
+        self.get_logger().info(f"A* Expansions: {expansions}")
+        self.get_logger().info(f"Path Length: {total_length:.2f} m")
+        self.get_logger().info(f"Segment Count: {len(path_segments)}")
+        self.get_logger().info("==================================")
+
+        path_msg = Path()
+        path_msg.header.frame_id = "map"
+        path_msg.header.stamp = self.get_clock().now().to_msg()
+
+        self.append_pose(path_msg, px_start, py_start)
+        for segment_id in path_segments:
+            mx, my = self.segment_midpoint(segment_id)
+            if not path_msg.poses:
+                self.append_pose(path_msg, mx, my)
+                continue
+
+            previous = path_msg.poses[-1].pose.position
+            if math.hypot(previous.x - mx, previous.y - my) > 1e-6:
+                self.append_pose(path_msg, mx, my)
+        self.append_pose(path_msg, px_goal, py_goal)
+
+        self.path_pub.publish(path_msg)
+        self.publish_path_marker(path_msg)
+
+        # NEW: compute per-segment traversal direction from the
+        # existing A* ordering + RoadGraph endpoint geometry.
+        try:
+            segment_directions = self.compute_segment_directions(
+                path_segments, px_start, py_start, px_goal, py_goal
+            )
+        except AttributeError as exc:
+            self.get_logger().error(f"Direction computation failed: {exc}")
+            segment_directions = [1] * len(path_segments)
+
+        # NEW: monotonically increasing route id, incremented only on
+        # successful route generation (i.e. we got this far).
+        self.route_id += 1
+
+        route_msg = Route()
+        route_msg.header.frame_id = "map"
+        route_msg.header.stamp = path_msg.header.stamp
+        route_msg.projected_start = Pose()
+        route_msg.projected_start.position.x = px_start
+        route_msg.projected_start.position.y = py_start
+        route_msg.projected_start.orientation.w = 1.0
+        route_msg.projected_goal = Pose()
+        route_msg.projected_goal.position.x = px_goal
+        route_msg.projected_goal.position.y = py_goal
+        route_msg.projected_goal.orientation.w = 1.0
+        route_msg.segment_ids = [int(segment_id) for segment_id in path_segments]
+        route_msg.segment_directions = [int(d) for d in segment_directions]
+        route_msg.route_id = self.route_id
+        self.route_pub.publish(route_msg)
+
+        self.get_logger().info(f"Published path with {len(path_msg.poses)} poses")
+        self.get_logger().info(
+            f"Published route #{self.route_id} with {len(route_msg.segment_ids)} segments"
+        )
+
+
+def main():
+    rclpy.init()
+    node = OSMPlanner()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

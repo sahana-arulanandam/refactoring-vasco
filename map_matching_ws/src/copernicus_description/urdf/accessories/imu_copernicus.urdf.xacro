@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+
+
+<robot name="copernicus" xmlns:xacro="https://ros.org/wiki/xacro">
+    <xacro:macro name="imu" params="frame:=imu topic:=imu/data update_rate:=20 robot_namespace:=/">
+        <joint name="${frame}_joint" type="fixed">
+            <parent link="base_link" />
+            <child link="${frame}" />
+            <origin xyz="0 0 ${ground_clearance}" rpy="0 0 0" />
+        </joint>
+
+        <link name="${frame}">
+            <inertial>
+                <mass value="0.001"/>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <inertia ixx="1e-09" ixy="0.0" ixz="0.0" iyy="1e-09" iyz="0.0" izz="1e-09"/>
+            </inertial>
+        </link>
+
+
+
+        <gazebo reference="${frame}">
+            <sensor name="imu_sensor" type="imu">
+                <always_on>true</always_on>
+                <update_rate>${update_rate}</update_rate>
+                <imu>
+                    <enable_magnetometer>false</enable_magnetometer>
+                </imu>
+                <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+                    <frame_name>${frame}</frame_name>
+                    <ros>
+                        <namespace>$(arg robot_namespace)</namespace>
+                        <remapping>~/out:=${topic}</remapping>
+                    </ros>
+                </plugin>
+            </sensor>
+        </gazebo>
+
+
+    </xacro:macro>
+</robot>

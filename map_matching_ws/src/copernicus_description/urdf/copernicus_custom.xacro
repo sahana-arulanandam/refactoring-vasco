@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+
+<robot name="copernicus_robot" xmlns:xacro="https://ros.org/wiki/xacro">
+    <!-- xacro includes -->
+    <xacro:include filename="$(find copernicus_description)/urdf/vehicle_properties.xacro"/>
+    <xacro:include filename="$(find copernicus_description)/urdf/components/wheel.urdf.xacro"/>
+
+    <!-- xacro properties -->
+    <xacro:property name="PI" value="3.14159"/>
+
+    <!-- xacro args -->
+    <xacro:arg name="robot_namespace" default="/" />
+    
+
+	<!-- <link name="base_footprint"/>
+
+        <joint name="base_joint" type="fixed">
+            <origin xyz="0 0 0.2" rpy="0 0 0" />
+            <parent link="base_footprint" />
+            <child link="base_link" />
+        </joint> -->
+       
+        <!-- Chassis a.k.a base_link -->
+        <link name="base_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <mesh filename="file://$(find copernicus_description)/meshes/copernicus.dae" scale="0.1 0.1 0.1"/>
+                </geometry>
+                <material name="gray"/>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <mesh filename="file://$(find copernicus_description)/meshes/copernicus.dae" scale="0.1 0.1 0.1"/>
+                </geometry>
+            </collision>
+            <inertial>
+                <mass value="${base_mass}"/>
+                <inertia ixx="${base_ixx}" ixy="${base_ixy}" ixz="${base_ixz}" iyy="${base_iyy}" iyz="${base_iyz}" izz="${base_izz}"/>
+            </inertial>
+        </link>
+
+        <!-- Wheel -->
+        <xacro:copernicus_wheel wheel_prefix="front_right">
+            <origin xyz="${wheel_joint_x_abs} ${-wheel_joint_y_abs} ${wheel_joint_z_abs}" rpy="0 0 0"/>
+        </xacro:copernicus_wheel>
+
+        <xacro:copernicus_wheel wheel_prefix="back_right">
+            <origin xyz="${-wheel_joint_x_abs} ${-wheel_joint_y_abs} ${wheel_joint_z_abs}" rpy="0 0 0"/>
+        </xacro:copernicus_wheel>
+
+        <xacro:copernicus_wheel wheel_prefix="front_left">
+            <origin xyz="${wheel_joint_x_abs} ${wheel_joint_y_abs} ${wheel_joint_z_abs}" rpy="0 0 0"/>
+        </xacro:copernicus_wheel>
+
+        <xacro:copernicus_wheel wheel_prefix="back_left">
+            <origin xyz="${-wheel_joint_x_abs} ${wheel_joint_y_abs} ${wheel_joint_z_abs}" rpy="0 0 0"/>
+        </xacro:copernicus_wheel>
+        
+        
+        
+        <link name="velodyne"/>
+
+        <!-- Joint from velodyne to base link(chassis) -->
+        <joint name="velodyne_joint" type="fixed">
+            <origin xyz="-0.05185 0 0.650" rpy="0 0 0" />
+            <!-- <origin xyz="-0.05185 0 0.650" rpy="0 0.125 0" /> -->
+            <parent link="base_link" />
+            <child link="velodyne" />
+        </joint>
+        
+        
+        
+        <link name="gps_link"/>
+
+        <!-- Joint from gps_antenna to base link(chassis) -->
+        <joint name="gps_joint" type="fixed">
+            <origin xyz="0.15815 0.1885 0.613" rpy="0 0 0" />
+            <parent link="base_link" />
+            <child link="gps_link" />
+        </joint>
+        
+        
+        
+        <link name="imu_link"/>
+
+        <!-- Joint from xsens imu to base link(chassis) -->
+        <joint name="imu_joint" type="fixed">
+            <origin xyz="-0.05185 0 0.368" rpy="0 0 0" />
+            <parent link="base_link" />
+            <child link="imu_link" />
+        </joint>
+        
+        
+        
+        <link name="zed_camera_link"/>
+
+        <!-- Joint from xsens imu to base link(chassis) -->
+        <joint name="zed_camera_joint" type="fixed">
+            <origin xyz="0.0 0.0 0.41" rpy="0 0 0" />
+            <parent link="base_link" />
+            <child link="zed_camera_link" />
+        </joint>
+        
+        
+        <link name="zed_left_camera_frame_optical"/>
+
+        <!-- Joint from xsens imu to base link(chassis) -->
+        <joint name="zed_camera_optical_joint" type="fixed">
+            <origin xyz="0.0 0.0 0.0" rpy="-1.571 0 -1.571" />
+            <parent link="zed_camera_link" />
+            <child link="zed_left_camera_frame_optical" />
+        </joint>
+        
+
+
+
+
+</robot>

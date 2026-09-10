@@ -1,0 +1,20 @@
+lidar_costmap:
+  ros__parameters:
+    frame_id: base_link
+    input_topic: /velodyne_points
+
+    resolution: 0.1
+    width: 100
+    height: 200
+    origin_x: 0.0
+    origin_y: -10.0
+
+    min_z: -0.3
+    max_z: 2.0
+
+    min_x: 0.0
+    max_x: 10.0
+    min_y: -10.0
+    max_y: 10.0
+
+    inflation_radius_cells: 5

@@ -1,0 +1,10 @@
+message-filters==4.3.18
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+opencv-python==4.11.0.86
+pytest==6.2.5
+std-srvs==4.9.1
+tf2-ros-py==0.25.20
+torch==2.12.1
+ultralytics==8.4.6
+visualization-msgs==4.9.1

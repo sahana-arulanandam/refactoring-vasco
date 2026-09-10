@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+
+<robot name="copernicus" xmlns:xacro="https://ros.org/wiki/xacro">
+  <xacro:macro name="velodyne_mount">
+
+      <joint name="velodyne_mount_joint" type="fixed">
+          <origin xyz="${velodyne_mount_joint_x} ${velodyne_mount_joint_y} ${velodyne_mount_joint_z} " rpy="0 ${velodyne_mount_joint_pitch} 0" />
+          <parent link="base_link" />
+          <child link="velodyne_mount" />
+      </joint>
+
+      <link name="velodyne_mount" type="fixed">
+          <visual>
+              <origin xyz="0 0 0" rpy="0 0 0"/>
+              <geometry>
+                  <mesh filename="$(find copernicus_description)/meshes/velodyne_mount.dae"/>
+                  <material name="gray"/>
+              </geometry>
+          </visual>
+          <collision>
+              <origin xyz="0 0 0" rpy="0 0 0"/>
+              <geometry>
+                <mesh filename="$(find copernicus_description)/meshes/velodyne_mount.dae"/>
+              </geometry>
+          </collision>
+          <inertial>
+              <origin xyz="0 0 0" rpy="0 0 0"/>
+              <mass value="${velodyne_mount_mass}"/>
+              <inertia ixx="${velodyne_mount_ixx}" ixy="${velodyne_mount_ixy}" ixz="${velodyne_mount_ixz}" iyy="${velodyne_mount_iyy}" iyz="${velodyne_mount_iyz}" izz="${velodyne_mount_izz}" />
+          </inertial>
+      </link>
+  </xacro:macro>
+</robot>

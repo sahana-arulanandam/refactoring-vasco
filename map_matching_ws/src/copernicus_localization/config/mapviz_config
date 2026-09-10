@@ -1,0 +1,157 @@
+capture_directory: "~"
+fixed_frame: map
+target_frame: map
+fix_orientation: false
+rotate_90: false
+enable_antialiasing: true
+show_displays: true
+show_status_bar: true
+show_capture_tools: true
+window_width: 1920
+window_height: 941
+view_scale: 0.324762493
+offset_x: -145.171829
+offset_y: 116.53875
+use_latest_transforms: true
+background: "#a0a0a4"
+image_transport: raw
+displays:
+  - type: mapviz_plugins/tile_map
+    name: osm display
+    config:
+      visible: true
+      collapsed: true
+      custom_sources:
+        - base_url: https://tile.openstreetmap.org/{level}/{x}/{y}.png
+          max_zoom: 19
+          name: OSM
+          type: wmts
+      bing_api_key: ""
+      stadia_api_key: ""
+      source: OSM
+  - type: mapviz_plugins/grid
+    name: grid
+    config:
+      visible: true
+      collapsed: true
+      color: "#f9f06b"
+      alpha: 1
+      frame: map
+      x: -10
+      y: -10
+      size: 1
+      rows: 20
+      columns: 20
+  - type: mapviz_plugins/navsat
+    name: gps raw
+    config:
+      visible: false
+      collapsed: true
+      topic: /gps/fix
+      color: "#c01c28"
+      draw_style: lines
+      position_tolerance: 19
+      buffer_size: 1
+      qos_depth: 10
+      qos_history: 1
+      qos_reliability: 1
+      qos_durability: 2
+  - type: mapviz_plugins/tf_frame
+    name: base_link frame
+    config:
+      visible: false
+      collapsed: true
+      frame: base_link
+      color: "#19ff00"
+      draw_style: arrows
+      position_tolerance: 0
+      buffer_size: 1
+      static_arrow_sizes: true
+      arrow_size: 61
+  - type: mapviz_plugins/point_click_publisher
+    name: click publisher
+    config:
+      visible: true
+      collapsed: true
+      topic: clicked_point
+      output_frame: map
+  - type: mapviz_plugins/tf_frame
+    name: map frame
+    config:
+      visible: true
+      collapsed: true
+      frame: map
+      color: "#9141ac"
+      draw_style: arrows
+      position_tolerance: 0
+      buffer_size: 1
+      static_arrow_sizes: true
+      arrow_size: 45
+  - type: mapviz_plugins/tf_frame
+    name: matched position frame
+    config:
+      visible: true
+      collapsed: true
+      frame: base_link_matched
+      color: "#33d17a"
+      draw_style: arrows
+      position_tolerance: 0
+      buffer_size: 1
+      static_arrow_sizes: true
+      arrow_size: 55
+  - type: mapviz_plugins/robot_image
+    name: robot (road matched)
+    config:
+      visible: true
+      collapsed: true
+      frame: base_link_matched
+      image: /home/karan_k/AIRL/copernicus_ws/src/copernicus_localization/config/copernicus_top.png
+      width: 1.8999999999999999
+      height: 1.8100000000000001
+      offset_x: 0
+      offset_y: 0
+      ratio: custom
+  - type: mapviz_plugins/navsat
+    name: matched road pose
+    config:
+      visible: true
+      collapsed: true
+      topic: /matched_navsat
+      color: "#e01b24"
+      draw_style: lines
+      position_tolerance: 0
+      buffer_size: 100
+      qos_depth: 10
+      qos_history: 1
+      qos_reliability: 1
+      qos_durability: 2
+  - type: mapviz_plugins/marker
+    name: speed indicator
+    config:
+      visible: true
+      collapsed: true
+      topic: /robot_speed_viz
+      qos_depth: 10
+      qos_history: 1
+      qos_reliability: 1
+      qos_durability: 2
+  - type: mapviz_plugins/odometry
+    name: new display
+    config:
+      visible: true
+      collapsed: true
+      topic: /odometry/global
+      color: "#00ff00"
+      draw_style: lines
+      position_tolerance: 0
+      buffer_size: 0
+      show_laps: false
+      show_covariance: false
+      show_all_covariances: false
+      static_arrow_sizes: false
+      arrow_size: 25
+      show_timestamps: 0
+      qos_depth: 10
+      qos_history: 1
+      qos_reliability: 1
+      qos_durability: 2

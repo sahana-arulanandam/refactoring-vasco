@@ -1,0 +1,140 @@
+<?xml version="1.0"?>
+
+<robot name="copernicus_robot" xmlns:xacro="https://ros.org/wiki/xacro">
+    <!-- xacro includes -->
+    <xacro:include filename="$(find copernicus_description)/urdf/vehicle_properties.xacro"/>
+    <xacro:include filename="$(find copernicus_description)/urdf/components/wheel.urdf.xacro"/>
+
+    <!-- xacro properties -->
+    <xacro:property name="PI" value="3.14159"/>
+
+    <!-- xacro args -->
+    <xacro:arg name="robot_namespace" default="/" />
+    <xacro:arg name="lidar_enabled" default="true"/>
+    <xacro:arg name="test_lidar_enabled" default="false"/>
+    <xacro:arg name="sick_lms151_enabled" default="true"/>
+    <xacro:arg name="velodyne_enabled" default="false"/>
+    <xacro:arg name="imu_enabled" default="true"/>
+    
+    <xacro:macro name="copernicus_robot">
+        <!-- Footprint -->
+        <link name="footprint"/>
+
+        <!-- Joint from footprint to base link(chassis) -->
+        <joint name="base_footprint_joint" type="fixed">
+            <origin xyz="0 0 0.11457" rpy="0 0 0" />
+            <parent link="footprint" />
+            <child link="base_link" />
+        </joint>
+
+        <!-- Chassis a.k.a base_link -->
+        <link name="base_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <mesh filename="$(find copernicus_description)/meshes/copernicus.dae" scale="0.1 0.1 0.1"/>
+                </geometry>
+                <material name="gray"/>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <mesh filename="$(find copernicus_description)/meshes/copernicus.dae" scale="0.1 0.1 0.1"/>
+                </geometry>
+            </collision>
+            <inertial>
+                <mass value="${base_mass}"/>
+                <inertia ixx="${base_ixx}" ixy="${base_ixy}" ixz="${base_ixz}" iyy="${base_iyy}" iyz="${base_iyz}" izz="${base_izz}"/>
+            </inertial>
+        </link>
+
+        <!-- Wheel -->
+        <xacro:copernicus_wheel wheel_prefix="front_right">
+            <origin xyz="${wheel_joint_x_abs} ${-wheel_joint_y_abs} ${wheel_joint_z_abs}" rpy="0 0 0"/>
+        </xacro:copernicus_wheel>
+
+        <xacro:copernicus_wheel wheel_prefix="back_right">
+            <origin xyz="${-wheel_joint_x_abs} ${-wheel_joint_y_abs} ${wheel_joint_z_abs}" rpy="0 0 0"/>
+        </xacro:copernicus_wheel>
+
+        <xacro:copernicus_wheel wheel_prefix="front_left">
+            <origin xyz="${wheel_joint_x_abs} ${wheel_joint_y_abs} ${wheel_joint_z_abs}" rpy="0 0 0"/>
+        </xacro:copernicus_wheel>
+
+        <xacro:copernicus_wheel wheel_prefix="back_left">
+            <origin xyz="${-wheel_joint_x_abs} ${wheel_joint_y_abs} ${wheel_joint_z_abs}" rpy="0 0 0"/>
+        </xacro:copernicus_wheel>
+
+        <!-- IMU -->
+        <xacro:if value="$(arg imu_enabled)">
+            <xacro:include filename="$(find copernicus_description)/urdf/accessories/imu_copernicus.urdf.xacro"/>
+            <xacro:imu robot_namespace="$(arg robot_namespace)"></xacro:imu>
+        </xacro:if>
+
+        <!-- LIDAR -->
+        <xacro:if value="$(arg lidar_enabled)">
+            <xacro:include filename="$(find copernicus_description)/urdf/accessories/lms_151_copernicus.urdf.xacro"/>
+            <xacro:lidar sick_lms151_enabled="$(arg sick_lms151_enabled)" robot_namespace="$(arg robot_namespace)"></xacro:lidar>
+
+        </xacro:if>
+
+        <!-- TEST LIDAR -->
+        <xacro:if value="$(arg test_lidar_enabled)">
+            <xacro:include filename="$(find copernicus_description)/urdf/accessories/lidar_copernicus.urdf.xacro"/>
+            <xacro:lidar robot_namespace="$(arg robot_namespace)"></xacro:lidar>
+        </xacro:if>
+
+
+        <!-- Velodyne -->
+        <xacro:if value="$(arg velodyne_enabled)">
+            <xacro:include filename="$(find copernicus_description)/urdf/accessories/velodyne_mount.urdf.xacro"/>
+            <xacro:velodyne_mount></xacro:velodyne_mount>
+            <xacro:include filename="$(find velodyne_description)/urdf/VLP-16.urdf.xacro"/>
+            <VLP-16 parent="velodyne_mount" name="velodyne" topic="velodyne_points" hz="10" samples="440" gpu="false" min_range="0.2">
+                <origin xyz="${velodyne_joint_x} ${velodyne_joint_y} ${velodyne_joint_z}" rpy="0 ${-velodyne_joint_pitch} 0" />
+            </VLP-16>
+        </xacro:if>
+
+
+
+        <!--ROBOT GAZEBO TAG-->
+        <!-- <gazebo>
+            <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+                <robotNamespace>$(arg robot_namespace)</robotNamespace>
+                <robotSimType>gazebo_ros_control/DefaultRobotHWSim</robotSimType>
+            </plugin>
+        </gazebo> -->
+
+
+
+        <!-- Differential Drive Plugin -->
+
+        <gazebo>
+            <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+                <!-- <ros>
+                    <namespace>$(arg robot_namespace)</namespace>
+                    <remapping>cmd_vel:=cmd_vel</remapping>
+                    <remapping>odom:=$(arg wheel_odom_topic)</remapping>
+                </ros> -->
+                <legacy_mode>false</legacy_mode>
+                <update_rate>20.0</update_rate>
+                <left_joint>front_right_wheel_joint</left_joint>
+                <right_joint>front_left_wheel_joint</right_joint>
+                <wheel_separation>${wheel_joint_y_abs*2}</wheel_separation>
+                <wheel_diameter>${wheel_radius*2}</wheel_diameter>
+                <robot_base_frame>footprint</robot_base_frame>
+                <!-- <max_wheel_torque>${main_wheel_max_torque}</max_wheel_torque> -->
+                <command_topic>cmd_vel</command_topic>
+                <max_wheel_acceleration>5.0</max_wheel_acceleration>
+
+                <publish_odom>true</publish_odom>
+                <odometry_source>0</odometry_source>
+                <odometry_topic>odom</odometry_topic>
+                <odometry_frame>odom</odometry_frame>
+                <publish_odom_tf>true</publish_odom_tf>
+            </plugin>
+        </gazebo>
+
+    </xacro:macro>
+
+</robot>

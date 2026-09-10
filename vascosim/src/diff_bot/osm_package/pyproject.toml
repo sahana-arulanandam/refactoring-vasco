@@ -1,0 +1,16 @@
+[project]
+name = "osm-tools"
+version = "0.1.0"
+description = "Custom OSM utilities"
+authors = [{ name="Akarsh" }]
+dependencies = [
+    "networkx",
+    "osmnx",
+    "numpy",
+    "shapely",
+    "folium"
+]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"

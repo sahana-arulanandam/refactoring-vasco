@@ -1,0 +1,344 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="diff_bot">
+
+    <!--................................ XACRO CONSTANTS .............................. -->
+
+    <!-- MEASUREMENTS (METRIC UNITS)-->
+    <xacro:property name="base_link_mass" value="20"/>
+    <xacro:property name="base_link_length" value="1.0006"/>
+    <xacro:property name="base_link_width" value="0.660"/>
+    <xacro:property name="base_link_height" value="0.235"/>
+
+    <xacro:property name="ground_clearance" value="0.0335"/>
+    <xacro:property name="wheel_separation" value="0.4445"/>
+
+    <xacro:property name="lidar_height" value="0.6731"/>
+    <xacro:property name="aluminium_extrusion_width" value="0.02"/>
+
+    <xacro:property name="main_wheel_mass" value="1"/>
+    <xacro:property name="main_wheel_max_torque" value="20"/>
+    <xacro:property name="main_wheel_wheel_friction" value="2.0"/>
+    <!-- Back to a 2WD layout: the 2 driven wheels sit on the centerline
+         (origin_x = 0, see the wheel calls below), so during an in-place
+         turn their rolling direction is already tangent to the turning
+         circle - there is no lateral scrub to fight the way there was
+         with the 4WD layout's front/rear driven wheels. That removes the
+         reason to run mu1 artificially low, so lateral friction is put
+         back in line with the rolling friction for normal traction/
+         stability on rugged terrain. Front/rear support is now provided
+         by free-sliding ball casters (see main_wheel_radius/casters
+         below and the suspended_caster macro), which is what actually
+         gives the robot the ability to pivot without scrubbing. -->
+    <xacro:property name="main_wheel_lateral_friction" value="${main_wheel_wheel_friction}"/>
+    <!-- Force-dependent slip (ODE slip1); left disabled (0.0) as no
+         stick-slip is expected now that lateral friction isn't
+         artificially reduced. -->
+    <xacro:property name="main_wheel_lateral_slip" value="0.0"/>
+    <xacro:property name="main_wheel_radius" value="0.1015"/>
+    <xacro:property name="main_wheel_width" value="0.05"/>
+
+    <!-- Ball casters (front x2 + rear x2). Same rolling radius as the
+         main wheels so the chassis stays level and ride height is
+         unchanged. Modeled as a low-friction sphere so it slides freely
+         in any direction under load - the standard, simple way to
+         represent a free-swiveling ball caster in Gazebo - rather than a
+         driven or steered wheel. -->
+    <xacro:property name="caster_wheel_radius" value="${main_wheel_radius}"/>
+    <xacro:property name="caster_wheel_mass" value="0.3"/>
+    <xacro:property name="caster_friction" value="0.001"/>
+
+    <!-- Front/rear caster offset, derived from the chassis length rather
+         than hardcoded: half the chassis length minus a fixed inset margin.
+         With base_link_length = 1.0006 m this evaluates to ~0.3503 m, which
+         matches the requested "front x ~= +0.35 m / rear x ~= -0.35 m"
+         while staying tied to the chassis dimension so it tracks any future
+         change to base_link_length. Only the casters use this now - the
+         driven wheels sit on the centerline (x=0) so they can pivot the
+         chassis without scrubbing. -->
+    <xacro:property name="wheelbase_inset" value="0.15"/>
+    <xacro:property name="wheel_base_offset_x" value="${base_link_length/2 - wheelbase_inset}"/>
+
+    <!-- Suspension: prismatic-Z + spring/damper per wheel. No prior tuned
+         suspension values existed in the supplied files (the previous
+         main_wheel macro drove the wheel directly off base_link with no
+         suspension joint at all), so these are set to the requested
+         starting targets: 25 mm droop / 40 mm compression travel,
+         ~2500-3000 N/m stiffness, ~100-150 N*s/m damping. -->
+    <xacro:property name="suspension_droop" value="0.050"/>
+    <xacro:property name="suspension_compression" value="0.060"/>
+    <xacro:property name="suspension_stiffness" value="4000"/>
+    <xacro:property name="suspension_damping" value="100"/>
+    <xacro:property name="wheel_carrier_mass" value="1.0"/>
+
+    <xacro:arg name="robot_namespace" default="" />
+
+
+
+    <!-- ............................... SENSOR ENABLE ............................... -->
+
+    <xacro:arg name="use_wheel_encoders" default="true" />
+    <xacro:arg name="use_two_d_lidar" default="false" />
+    <xacro:arg name="use_three_d_lidar" default="false" />
+    <xacro:arg name="use_imu" default="true" />
+    <xacro:arg name="use_gps" default="false" />
+    <xacro:arg name="use_depth_camera" default="false" />
+    <xacro:arg name="publish_ground_truth" default="true" />
+
+
+    <!-- ............................... SENSOR CONFIGURATIONS ............................... -->
+
+        <!-- ............................... ENCODER ............................... -->
+
+        <xacro:arg name="wheel_odom_topic" default="odometry/encoder" />
+        <xacro:arg name="publish_odom_tf" default="false" />
+
+        <!-- ............................... 2D LIDAR ............................... -->
+
+        <xacro:arg name="two_d_lidar_topic_name" default="scan" />
+        <xacro:property name="two_d_lidar_frame_name" value="two_d_lidar" />
+        <xacro:property name="two_d_lidar_update_rate" value="30"/>
+        <xacro:property name="two_d_lidar_sample_size" value="361"/>
+        <xacro:property name="two_d_lidar_min_angle" value="-180"/>
+        <xacro:property name="two_d_lidar_max_angle" value="180"/>
+        <xacro:property name="two_d_lidar_min_range" value="0.55"/>
+        <xacro:property name="two_d_lidar_max_range" value="100"/>
+
+        <!-- ............................... 3D LIDAR ............................... -->
+
+        <xacro:arg name="three_d_lidar_topic_name" default="velodyne_points" />
+        <xacro:property name="three_d_lidar_frame_name" value="velodyne" />
+        
+        <!-- ............................... IMU ............................... -->
+
+        <xacro:arg name="imu_topic_name" default="imu/data_raw" />
+        <xacro:property name="imu_frame_name" value="imu" />
+
+        <!-- ............................... GPS ............................... -->
+
+        <xacro:arg name="gps_topic_name" default="gps" />
+        <xacro:property name="gps_frame_name" value="gps" />
+
+        <!-- ............................... DEPTH CAMERA ............................... -->
+
+        <xacro:arg name="depth_camera_topic_name" default="depth_camera" />
+        <xacro:property name="depth_camera_frame_name" value="depth_camera" />
+
+
+
+
+    <!-- ............................... LOAD MACROS ................................. -->
+
+    <xacro:include filename="$(find diff_bot)/urdf/macros.urdf.xacro"/>
+    <xacro:include filename="$(find diff_bot)/urdf/gazebo_plugins.urdf.xacro"/>
+
+    <!-- ................................ BASE LINK .................................. -->
+
+    <link name="base_footprint"/>
+
+
+    <link name="base_link">
+    
+    	<inertial>
+            <mass value="${base_link_mass}" />
+            <xacro:box_inertia m="${base_link_mass}" x="${base_link_length}" y="${base_link_width}" z = "${base_link_height}"/>
+        </inertial>
+
+        <collision>
+            <origin xyz="0 0 ${base_link_height/2}" rpy="0 0 0" />
+            <geometry>
+                <box size="${base_link_length} ${base_link_width} ${base_link_height}"/>
+            </geometry>
+        </collision>
+
+        
+        <!-- Main chassis box visual -->
+        <visual>
+            <origin xyz="0 0 ${base_link_height/2}" rpy="0 0 0" />
+            <geometry>
+                <box size="${base_link_length} ${base_link_width} ${base_link_height}"/>
+            </geometry>
+        </visual>
+
+
+        <!-- Lidar base visual -->
+        <visual>
+            <origin xyz="${base_link_length/2 - aluminium_extrusion_width/2} 0 ${lidar_height + base_link_height - 0.035}" rpy="0 0 0" />
+            <geometry>
+                <box size="0.1 0.1 0.01"/>
+            </geometry>
+        </visual>
+
+    </link>
+
+    <joint name="base_joint" type="fixed">
+        <parent link="base_footprint"/>
+        <child link="base_link"/>
+        <origin xyz="0.0 0 ${ground_clearance}" rpy="0 0 0.0" />
+    </joint>
+
+    <gazebo reference="base_link">
+        <material>Gazebo/Grey</material>
+    </gazebo>
+
+    
+    
+    <!-- ................................ WHEELS (2WD centerline drive + 4 ball casters) ..................................... -->
+
+    <!-- 2 driven, suspended wheels on the centerline (origin_x = 0), so
+         each wheel's rolling direction is already tangent to the chassis's
+         turning circle during an in-place rotation - no lateral scrubbing,
+         which is what let skid-steer 4WD fight itself on rugged terrain.
+         Y offset and Z offset (main_wheel_radius - ground_clearance) reuse
+         the existing wheel_separation/ride-height exactly as before, so
+         track width, wheel diameter and hence differential-drive odometry
+         are unchanged for the existing nav2 setup. -->
+
+    <xacro:suspended_wheel cardinality="drive" dexterity="left"
+        origin_x="0" origin_y="${wheel_separation/2}" origin_z="${main_wheel_radius-ground_clearance}"/>
+
+    <xacro:suspended_wheel cardinality="drive" dexterity="right"
+        origin_x="0" origin_y="-${wheel_separation/2}" origin_z="${main_wheel_radius-ground_clearance}"/>
+
+    <!-- 4 free-sliding ball casters (front x2, rear x2) take the place of
+         the old front/rear driven wheels, at the same wheel_base_offset_x
+         / wheel_separation footprint and the same ride height, so the
+         chassis stays supported and level while being free to pivot. Each
+         still rides on its own suspension prismatic joint, so the
+         suspension behavior is unchanged. -->
+
+    <xacro:suspended_caster cardinality="front" dexterity="left"
+        origin_x="${wheel_base_offset_x}" origin_y="${wheel_separation/2}" origin_z="${caster_wheel_radius-ground_clearance}"/>
+
+    <xacro:suspended_caster cardinality="front" dexterity="right"
+        origin_x="${wheel_base_offset_x}" origin_y="-${wheel_separation/2}" origin_z="${caster_wheel_radius-ground_clearance}"/>
+
+    <xacro:suspended_caster cardinality="rear" dexterity="left"
+        origin_x="-${wheel_base_offset_x}" origin_y="${wheel_separation/2}" origin_z="${caster_wheel_radius-ground_clearance}"/>
+
+    <xacro:suspended_caster cardinality="rear" dexterity="right"
+        origin_x="-${wheel_base_offset_x}" origin_y="-${wheel_separation/2}" origin_z="${caster_wheel_radius-ground_clearance}"/>
+
+
+    <!-- ............................. 2D LIDAR ........................................ -->
+    
+    <xacro:if value="$(arg use_two_d_lidar)">
+        <link name="${two_d_lidar_frame_name}">
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <cylinder length="0.06" radius="0.075"/>
+                </geometry>
+            </collision>
+
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <cylinder length="0.06" radius="0.075"/>
+                </geometry>
+            </visual>
+
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <mass value="0.1"/>
+                <xacro:cylinder_inertia m="0.1" r="0.075" h="0.06"/>
+            </inertial>
+        </link>
+
+        <joint name="two_d_lidar_joint" type="fixed">
+            <parent link="base_link"/>
+            <child link="${two_d_lidar_frame_name}"/>
+            <origin xyz="${base_link_length/2 - aluminium_extrusion_width/2} 0 ${lidar_height + base_link_height}" rpy="0 0 0" />
+        </joint>
+
+        <gazebo reference="${two_d_lidar_frame_name}">
+            <material>Gazebo/Black</material>
+        </gazebo>
+    </xacro:if>
+
+
+
+    <!-- ............................. 3D LIDAR ........................................ -->
+    
+    <xacro:if value="$(arg use_three_d_lidar)">
+        <link name="${three_d_lidar_frame_name}">
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <cylinder length="0.06" radius="0.075"/>
+                </geometry>
+            </collision>
+
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <cylinder length="0.06" radius="0.075"/>
+                </geometry>
+            </visual>
+
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <mass value="0.1"/>
+                <xacro:cylinder_inertia m="0.1" r="0.075" h="0.06"/>
+            </inertial>
+        </link>
+
+        <joint name="three_d_lidar_joint" type="fixed">
+            <parent link="base_link"/>
+            <child link="${three_d_lidar_frame_name}"/>
+            <origin xyz="${base_link_length/2 - aluminium_extrusion_width/2} 0 ${lidar_height + base_link_height}" rpy="0 0 0" />
+        </joint>
+
+        <gazebo reference="${three_d_lidar_frame_name}">
+            <material>Gazebo/Black</material>
+        </gazebo>
+    </xacro:if>
+
+
+    <!-- ............................. IMU ........................................ -->
+    <xacro:if value="$(arg use_imu)">
+        <link name="${imu_frame_name}"/>
+
+        <joint name="imu_joint" type="fixed">
+            <parent link="base_link"/>
+            <child link="${imu_frame_name}"/>
+            <origin xyz="0.0 0.0 0.08" rpy="0.0 0.0 0.0"/>
+        </joint>
+    </xacro:if>
+
+
+    <!-- ............................. GPS ........................................ -->
+    <xacro:if value="$(arg use_gps)">
+        <link name="${gps_frame_name}"/>
+
+        <joint name="gps_joint" type="fixed">
+            <parent link="base_link"/>
+            <child link="${gps_frame_name}"/>
+            <origin xyz="0.0 0.0 0.08" rpy="0.0 0.0 0.0"/>
+        </joint>
+    </xacro:if>
+
+    <!-- ........................................................................................................................ -->
+
+
+
+    <!-- ............................. DEPTH CAMERA ........................................ -->
+    <xacro:if value="$(arg use_depth_camera)">
+        <link name="${depth_camera_frame_name}"/>
+
+        <joint name="depth_camera_joint" type="fixed">
+            <parent link="base_link"/>
+            <child link="${depth_camera_frame_name}"/>
+            <origin xyz="0.0 0.0 0.41" rpy="0.0 0.0 0.0"/>
+        </joint>
+
+        <link name="${depth_camera_frame_name}_optical"/>
+
+        <joint name="depth_camera_optical_joint" type="fixed">
+            <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+            <parent link="${depth_camera_frame_name}"/>
+            <child link="${depth_camera_frame_name}_optical"/>
+        </joint>
+    </xacro:if>
+
+
+</robot>

@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+
+import cv2
+import numpy as np
+
+import rclpy
+from rclpy.node import Node
+
+from nav_msgs.msg import OccupancyGrid
+from sensor_msgs.msg import Image
+
+from cv_bridge import CvBridge
+
+
+class CostmapFusion(Node):
+
+    def __init__(self):
+
+        super().__init__("costmap_fusion")
+
+        self.declare_parameter("camera_topic", "/road_mask/costmap")
+
+        self.declare_parameter("lidar_topic", "/lidar_costmap_inflated")
+
+        self.declare_parameter("output_topic", "/fused_costmap")
+
+        self.declare_parameter("visual_topic", "/fused_costmap_visual")
+
+        camera_topic = self.get_parameter("camera_topic").value
+
+        lidar_topic = self.get_parameter("lidar_topic").value
+
+        output_topic = self.get_parameter("output_topic").value
+
+        visual_topic = self.get_parameter("visual_topic").value
+
+        self.bridge = CvBridge()
+
+        self.camera_msg = None
+        self.lidar_msg = None
+
+        self.last_camera_max = 0
+        self.last_lidar_max = 0
+        self.last_fused_max = 0
+
+        self.geometry_verified = False
+
+        self.create_subscription(OccupancyGrid, camera_topic, self.camera_callback, 10)
+
+        self.create_subscription(OccupancyGrid, lidar_topic, self.lidar_callback, 10)
+
+        self.fused_pub = self.create_publisher(OccupancyGrid, output_topic, 10)
+
+        self.visual_pub = self.create_publisher(Image, visual_topic, 10)
+
+        self.create_timer(5.0, self.log_stats)
+
+        self.get_logger().info("Costmap Fusion started")
+
+    # --------------------------------------------------
+
+    def camera_callback(self, msg):
+
+        self.camera_msg = msg
+
+        self.try_fuse()
+
+    # --------------------------------------------------
+
+    def lidar_callback(self, msg):
+
+        self.lidar_msg = msg
+
+        self.try_fuse()
+
+    # --------------------------------------------------
+
+    def verify_geometry(self):
+        
+        if self.camera_msg is None:
+            return False
+
+        if self.lidar_msg is None:
+            return False
+
+        c = self.camera_msg.info
+        l = self.lidar_msg.info
+
+        same = (
+            c.width == l.width
+            and c.height == l.height
+            and abs(c.resolution - l.resolution) < 1e-6
+            and abs(
+                c.origin.position.x
+                - l.origin.position.x
+            ) < 1e-6
+            and abs(
+                c.origin.position.y
+                - l.origin.position.y
+            ) < 1e-6
+            and self.camera_msg.header.frame_id
+            == self.lidar_msg.header.frame_id
+        )
+
+        if not same:
+
+            self.get_logger().error(
+                "Camera and lidar costmaps "
+                "have different geometry"
+            )
+
+            return False
+        
+        self.get_logger().info("Costmap geometry verified")
+
+        self.geometry_verified = True
+
+        return True
+
+    # --------------------------------------------------
+
+    def try_fuse(self):
+
+        if self.camera_msg is None:
+            return
+
+        if self.lidar_msg is None:
+            return
+
+        if not self.geometry_verified:
+
+            if not self.verify_geometry():
+                return
+
+        height = self.camera_msg.info.height
+        width = self.camera_msg.info.width
+
+        camera = np.array(self.camera_msg.data, dtype=np.int16).reshape(height, width)
+
+        lidar = np.array(self.lidar_msg.data, dtype=np.int16).reshape(height, width)
+
+        fused = np.maximum(camera, lidar).astype(np.int8)
+
+        self.last_camera_max = int(camera.max())
+
+        self.last_lidar_max = int(lidar.max())
+
+        self.last_fused_max = int(fused.max())
+
+        self.publish_costmap(fused)
+
+        self.publish_visual(fused)
+
+    # --------------------------------------------------
+
+    def publish_costmap(self, fused):
+
+        msg = OccupancyGrid()
+
+        msg.header = self.camera_msg.header
+
+        msg.info = self.camera_msg.info
+
+        msg.data = fused.reshape(-1).astype(np.int8).tolist()
+
+        self.fused_pub.publish(msg)
+
+    # --------------------------------------------------
+
+    def publish_visual(self, fused):
+
+        scaled = np.clip(fused.astype(np.float32) * 2.55, 0, 255).astype(np.uint8)
+
+        visual = cv2.applyColorMap(scaled, cv2.COLORMAP_JET)
+
+        img_msg = self.bridge.cv2_to_imgmsg(visual, encoding="bgr8")
+
+        img_msg.header = self.camera_msg.header
+
+        self.visual_pub.publish(img_msg)
+
+    # --------------------------------------------------
+
+    def log_stats(self):
+
+        self.get_logger().info(
+            f"Camera max: "
+            f"{self.last_camera_max}\n"
+            f"Lidar max: "
+            f"{self.last_lidar_max}\n"
+            f"Fused max: "
+            f"{self.last_fused_max}"
+        )
+
+
+# ------------------------------------------------------
+
+
+def main(args=None):
+
+    rclpy.init(args=args)
+
+    node = CostmapFusion()
+
+    try:
+
+        rclpy.spin(node)
+
+    except KeyboardInterrupt:
+
+        pass
+
+    finally:
+
+        node.destroy_node()
+
+        if rclpy.ok():
+
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+
+    main()
