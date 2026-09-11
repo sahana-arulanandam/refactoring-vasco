@@ -202,7 +202,7 @@ local_costmap:
           observation_persistence: 0.0
           expected_update_rate: 0.0
           visualize_tile_map: False
-          use_cost_selection: True
+          use_cost_selection: False
           max_obstacle_distance: 5.0
           min_obstacle_distance: 0.3
           tile_map_decay_time: 2.0
