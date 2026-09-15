@@ -19,6 +19,10 @@ pass `use_legacy_localization:=true` to `map_bringup` at the same time; that
 legacy stack publishes a second `map -> odom`/`odom -> base_footprint` TF tree
 and a different robot description.
 
+`map_bringup` starts the standalone OSM map matcher by default, which publishes
+`/matched_pose` from `/odometry/global`. MapViz remains opt-in with
+`use_mapviz:=true` and is not required for route publication.
+
 after full launch, check:
 1. ros2 topic list | grep -E 'segmentation|graph_path|route|goal_pose'
 2. ros2 topic echo /segmentation/label_info
