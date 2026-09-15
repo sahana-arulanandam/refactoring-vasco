@@ -13,6 +13,12 @@ launch commands:
 4. ros2 launch vasco vasco_navigation.launch.py use_sim_time:=True
 5. ros2 run osm_planner planner --ros-args --params-file /root/osm_ws/src/osm_graph/config/osm.yaml
 
+The refactored VASCO pipeline uses the diff_bot simulator's localization and
+robot_state_publisher. Do not launch `copernicus_localization.launch.py` or
+pass `use_legacy_localization:=true` to `map_bringup` at the same time; that
+legacy stack publishes a second `map -> odom`/`odom -> base_footprint` TF tree
+and a different robot description.
+
 after full launch, check:
 1. ros2 topic list | grep -E 'segmentation|graph_path|route|goal_pose'
 2. ros2 topic echo /segmentation/label_info
