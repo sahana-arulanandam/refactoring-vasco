@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<library path="vasco_v3_navfn">
+
+  <class
+    name="vasco_v3_navfn/VascoV3Navfn"
+    type="vasco_v3_navfn::VascoV3Navfn"
+    base_class_type="nav2_core::GlobalPlanner">
+
+    <description>
+      VASCO v3 global planner using NavFn with OSM route preference.
+    </description>
+
+  </class>
+
+</library>

@@ -16,7 +16,7 @@
             <ComputePathToPose
               goal="{goal}"
               path="{path}"
-              planner_id="VascoPlanner"/>
+              planner_id="VascoV3"/>
 
             <ClearEntireCostmap
               name="ClearGlobalCostmap-Context"

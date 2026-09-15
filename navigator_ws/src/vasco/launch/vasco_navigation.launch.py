@@ -109,11 +109,11 @@ def generate_launch_description():
                     }
                 ],
             ),
-            Node(
-                package="vasco",
-                executable="goal_parser",
-                name="goal_parser",
-                output="screen",
-            ),
+            #Node(
+            #    package="vasco",
+            #    executable="goal_parser",
+            #    name="goal_parser",
+            #    output="screen",
+            #),
         ]
     )

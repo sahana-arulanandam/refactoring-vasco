@@ -36,10 +36,9 @@ class GoalParser(Node):
 
         goal = NavigateThroughPoses.Goal()
         goal.poses = msg.poses
-
+        
         self.get_logger().info(
-            'Received OSM route path with %s poses; sending to Nav2',
-            len(msg.poses),
+            f'Received OSM route path with {len(msg.poses)} poses; sending to Nav2'
         )
 
         future = self._nav2_client.send_goal_async(goal)
@@ -67,11 +66,9 @@ class GoalParser(Node):
         except Exception as exc:  # pragma: no cover - defensive logging only
             self.get_logger().error(f'Error waiting for Nav2 result: {exc}')
             return
-
+        
         self.get_logger().info(
-            'Nav2 route completed with status=%s result=%s',
-            status,
-            result,
+            f'Nav2 route completed with status={status} result={result}'
         )
 
 
