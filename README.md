@@ -6,6 +6,7 @@ sourcing:
 3. source /root/refactor_vasco/osm_ws/install/setup.bash
 4. source /root/refactor_vasco/navigator_ws/install/setup.bash
 
+launch commands: 
 1. ros2 launch osm_bringup bringup.launch.py
 2. ros2 launch map_bringup map.bringup.launch.py
 3. ros2 launch diff_bot diff_bot_gazebo.launch.py
