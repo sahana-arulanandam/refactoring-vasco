@@ -30,4 +30,4 @@ after full launch, check:
 
 Separate repo for vasco pipeline while refactoring to use new semantic seg methods. Integrate as new branch within existing repos once this is confirmed. 
 
-Status #1: first trial pending
+current status - osm was being used as a suggestion. which was ok when turns were nearby. rewriting plugin.
