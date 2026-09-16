@@ -101,6 +101,16 @@ void VascoV3Navfn::configure(
       name_ + ".route_lookahead_m",
       100.0);
 
+  matched_pose_tolerance_m_ =
+    node->declare_parameter<double>(
+      name_ + ".matched_pose_tolerance_m",
+      2.0);
+
+  route_off_corridor_penalty_ =
+    node->declare_parameter<double>(
+      name_ + ".route_off_corridor_penalty",
+      180.0);
+
   /*
    * ------------------------------------------------------------
    * NavFn
@@ -148,6 +158,15 @@ void VascoV3Navfn::configure(
         this,
         std::placeholders::_1));
 
+  matched_pose_sub_ =
+    node->create_subscription<geometry_msgs::msg::PoseStamped>(
+      "/matched_pose",
+      rclcpp::QoS(10),
+      std::bind(
+        &VascoV3Navfn::matchedPoseCallback,
+        this,
+        std::placeholders::_1));
+
   RCLCPP_INFO(
     node->get_logger(),
     "Configuring VASCO v3 NavFn planner: %s",
@@ -160,22 +179,26 @@ void VascoV3Navfn::configure(
 
   RCLCPP_INFO(
     node->get_logger(),
-    "VASCO v3 OSM parameters: weight=%.2f sigma=%.2f corridor=%.2f m lookahead=%.2f m",
+    "VASCO v3 OSM parameters: weight=%.2f sigma=%.2f corridor=%.2f m lookahead=%.2f m matched_tolerance=%.2f m",
     osm_route_weight_,
     osm_route_sigma_,
     osm_corridor_width_,
-    route_lookahead_m_);
+    route_lookahead_m_,
+    matched_pose_tolerance_m_);
 }
 
 void VascoV3Navfn::cleanup()
 {
   route_sub_.reset();
   graph_path_sub_.reset();
+  matched_pose_sub_.reset();
 
   {
   std::lock_guard<std::mutex> lock(route_mutex_);
 
   latest_graph_path_.poses.clear();
+  latest_route_.segment_ids.clear();
+  latest_route_.segment_directions.clear();
   osm_cost_penalty_.clear();
 
   osm_field_size_x_ = 0;
@@ -185,6 +208,7 @@ void VascoV3Navfn::cleanup()
   latest_route_id_ = 0;
   have_route_ = false;
   have_graph_path_ = false;
+  have_matched_pose_ = false;
 }
 
   navfn_.reset();
@@ -214,7 +238,12 @@ void VascoV3Navfn::routeCallback(
    * A route without segment IDs is not useful to V3.
    */
   if (msg->segment_ids.empty()) {
+    latest_route_ = *msg;
+    latest_route_id_ = msg->route_id;
     have_route_ = false;
+    have_graph_path_ = false;
+    latest_graph_path_.poses.clear();
+    osm_field_valid_ = false;
 
     RCLCPP_WARN(
       node->get_logger(),
@@ -222,11 +251,12 @@ void VascoV3Navfn::routeCallback(
     return;
   }
 
+  latest_route_ = *msg;
   latest_route_id_ = msg->route_id;
   have_route_ = true;
   
   // The route changed, so the cached OSM field is no longer valid.
-osm_field_valid_ = false;
+  osm_field_valid_ = false;
 
   RCLCPP_INFO(
     node->get_logger(),
@@ -269,6 +299,21 @@ void VascoV3Navfn::graphPathCallback(
     latest_graph_path_.poses.size());
 }
 
+void VascoV3Navfn::matchedPoseCallback(
+  const geometry_msgs::msg::PoseStamped::SharedPtr msg)
+{
+  if (!msg) {
+    return;
+  }
+
+  std::lock_guard<std::mutex> lock(route_mutex_);
+  latest_matched_pose_ = *msg;
+  have_matched_pose_ = true;
+  // The guide must advance with the robot instead of remaining anchored at
+  // the original route start.
+  osm_field_valid_ = false;
+}
+
 void VascoV3Navfn::buildOsmCostField()
 {
   auto node = node_.lock();
@@ -293,7 +338,9 @@ void VascoV3Navfn::buildOsmCostField()
   // ------------------------------------------------------------
 
   nav_msgs::msg::Path graph_path;
+  geometry_msgs::msg::PoseStamped matched_pose;
   uint32_t route_id = 0;
+  bool have_matched_pose = false;
 
   {
     std::lock_guard<std::mutex> lock(route_mutex_);
@@ -309,6 +356,8 @@ void VascoV3Navfn::buildOsmCostField()
 
     graph_path = latest_graph_path_;
     route_id = latest_route_id_;
+    matched_pose = latest_matched_pose_;
+    have_matched_pose = have_matched_pose_;
   }
 
   // ------------------------------------------------------------
@@ -364,11 +413,58 @@ void VascoV3Navfn::buildOsmCostField()
 
   preference_points.reserve(route_points.size());
 
-  preference_points.push_back(route_points.front());
+  size_t guide_start = 0;
+  double best_distance_sq = std::numeric_limits<double>::max();
+  double best_projection_x = 0.0;
+  double best_projection_y = 0.0;
+
+  if (have_matched_pose &&
+    (matched_pose.header.frame_id.empty() ||
+    matched_pose.header.frame_id == global_frame_))
+  {
+    for (size_t i = 0; i + 1 < route_points.size(); ++i) {
+      const auto & a = route_points[i];
+      const auto & b = route_points[i + 1];
+      const double abx = b.first - a.first;
+      const double aby = b.second - a.second;
+      const double ab2 = abx * abx + aby * aby;
+      double t = 0.0;
+      if (ab2 > 1e-12) {
+        t = ((matched_pose.pose.position.x - a.first) * abx +
+          (matched_pose.pose.position.y - a.second) * aby) / ab2;
+        t = std::clamp(t, 0.0, 1.0);
+      }
+      const double px = a.first + t * abx;
+      const double py = a.second + t * aby;
+      const double dx = matched_pose.pose.position.x - px;
+      const double dy = matched_pose.pose.position.y - py;
+      const double distance_sq = dx * dx + dy * dy;
+      if (distance_sq < best_distance_sq) {
+        best_distance_sq = distance_sq;
+        best_projection_x = px;
+        best_projection_y = py;
+        guide_start = i;
+      }
+    }
+
+    // Only use matched pose to advance the guide when it is close enough to
+    // the OSM route. The live Nav2 pose/costmap remains authoritative when
+    // OSM is offset beyond this tolerance.
+    if (std::sqrt(best_distance_sq) > matched_pose_tolerance_m_) {
+      guide_start = 0;
+    }
+  }
+
+  if (guide_start > 0 && guide_start < route_points.size()) {
+    preference_points.emplace_back(best_projection_x, best_projection_y);
+  } else {
+    preference_points.push_back(route_points.front());
+  }
 
   double accumulated_distance = 0.0;
 
-  for (size_t i = 1; i < route_points.size(); ++i) {
+  const size_t first_next = guide_start + 1;
+  for (size_t i = first_next; i < route_points.size(); ++i) {
     const double dx =
       route_points[i].first -
       route_points[i - 1].first;
@@ -476,6 +572,15 @@ void VascoV3Navfn::buildOsmCostField()
         penalty *=
           0.25 +
           0.75 * corridor_factor;
+      }
+      else if (corridor > 0.0 && distance > corridor)
+      {
+        // Keep the OSM route as guidance rather than an absolute geometric
+        // plan, but make leaving the ordered road corridor expensive enough
+        // that NavFn will prefer a turn along the route when the live map
+        // offers a traversable alternative.
+        penalty += route_off_corridor_penalty_ *
+          std::min((distance - corridor) / corridor, 1.0);
       }
 
       osm_cost_penalty_[index] =

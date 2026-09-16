@@ -45,6 +45,9 @@ private:
   void graphPathCallback(
     const nav_msgs::msg::Path::SharedPtr msg);
 
+  void matchedPoseCallback(
+    const geometry_msgs::msg::PoseStamped::SharedPtr msg);
+
   void buildOsmCostField();
 
   std::string name_;
@@ -66,12 +69,20 @@ private:
 
   rclcpp::Subscription<nav_msgs::msg::Path>::SharedPtr graph_path_sub_;
 
+  rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr matched_pose_sub_;
+
   nav_msgs::msg::Path latest_graph_path_;
+
+  vasco_msgs::msg::Route latest_route_;
+
+  geometry_msgs::msg::PoseStamped latest_matched_pose_;
 
   uint32_t latest_route_id_{0};
 
   bool have_route_{false};
   bool have_graph_path_{false};
+
+  bool have_matched_pose_{false};
 
   std::mutex route_mutex_;
 
@@ -94,6 +105,10 @@ private:
   double osm_corridor_width_{10.0};
 
   double route_lookahead_m_{100.0};
+
+  double matched_pose_tolerance_m_{2.0};
+
+  double route_off_corridor_penalty_{180.0};
 
   bool osm_preference_enabled_{true};
 };

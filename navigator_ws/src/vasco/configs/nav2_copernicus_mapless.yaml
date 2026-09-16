@@ -308,12 +308,17 @@ planner_server:
   ros__parameters:
     expected_planner_frequency: 20.0
     use_sim_time: True
-    planner_plugins: ["GridBased"]
-    GridBased:
-      plugin: "nav2_navfn_planner/NavfnPlanner"
-      tolerance: 0.5
-      use_astar: false
-      allow_unknown: true
+    planner_plugins: ["VascoV3"]
+    VascoV3:
+      plugin: "vasco_v3_navfn/VascoV3Navfn"
+      allow_unknown: false
+      osm_preference_enabled: true
+      osm_route_weight: 80.0
+      osm_route_sigma: 1.5
+      osm_corridor_width: 4.0
+      route_lookahead_m: 80.0
+      matched_pose_tolerance_m: 2.0
+      route_off_corridor_penalty: 180.0
 
 smoother_server:
   ros__parameters:
