@@ -14,4 +14,4 @@ ontology:
 
 # Model settings
 model:
-  device: cpu  # cuda or cpu
+  device: cuda  # cuda or cpu

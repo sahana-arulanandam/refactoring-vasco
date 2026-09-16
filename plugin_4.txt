@@ -1,0 +1,166 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-09-16-09-11-44-644304-zainmfd-91477
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [controller_server-1]: process started with pid [91481]
+[INFO] [planner_server-2]: process started with pid [91483]
+[INFO] [smoother_server-3]: process started with pid [91485]
+[INFO] [behavior_server-4]: process started with pid [91487]
+[INFO] [bt_navigator-5]: process started with pid [91489]
+[INFO] [lifecycle_manager-6]: process started with pid [91491]
+[INFO] [osm_context-7]: process started with pid [91493]
+[INFO] [road_centerline-8]: process started with pid [91495]
+[INFO] [segmentation_node-9]: process started with pid [91497]
+[planner_server-2] [INFO] [1789549904.765161181] [planner_server]: 
+[planner_server-2] 	planner_server lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-6] [INFO] [1789549904.766653930] [lifecycle_manager_navigation]: Creating
+[bt_navigator-5] [INFO] [1789549904.767106879] [bt_navigator]: 
+[bt_navigator-5] 	bt_navigator lifecycle node launched. 
+[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1789549904.767180009] [bt_navigator]: Creating
+[lifecycle_manager-6] [INFO] [1789549904.768032847] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[planner_server-2] [INFO] [1789549904.768517481] [planner_server]: Creating
+[smoother_server-3] [INFO] [1789549904.769580828] [smoother_server]: 
+[smoother_server-3] 	smoother_server lifecycle node launched. 
+[smoother_server-3] 	Waiting on external lifecycle transitions to activate
+[smoother_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[smoother_server-3] [INFO] [1789549904.774232096] [smoother_server]: Creating smoother server
+[controller_server-1] [INFO] [1789549905.106498688] [controller_server]: 
+[controller_server-1] 	controller_server lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[behavior_server-4] [INFO] [1789549905.127874197] [behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1789549905.132157979] [controller_server]: Creating controller server
+[planner_server-2] [INFO] [1789549905.136934752] [global_costmap.global_costmap]: 
+[planner_server-2] 	global_costmap lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1789549905.137896409] [global_costmap.global_costmap]: Creating Costmap
+[controller_server-1] [INFO] [1789549905.146032770] [local_costmap.local_costmap]: 
+[controller_server-1] 	local_costmap lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1789549905.147409729] [local_costmap.local_costmap]: Creating Costmap
+[segmentation_node-9] [INFO] [1789549905.185589389] [segmentation_node]: Loading ONNX model from: /root/refactor_vasco/semantic-segmentation-demo/install/semantic_segmentation_node/share/semantic_segmentation_node/models/model.onnx
+[segmentation_node-9] [INFO] [1789549905.185865339] [segmentation_node]: Number of classes: 3
+[segmentation_node-9] [INFO] [1789549905.186074950] [segmentation_node]: Device setting: cpu
+[osm_context-7] [INFO] [1789549905.186777891] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands.osm
+[osm_context-7] [INFO] [1789549905.189118604] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
+[lifecycle_manager-6] [INFO] [1789549905.264205820] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-6] [INFO] [1789549905.264242799] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-1] [INFO] [1789549905.264625354] [controller_server]: Configuring controller interface
+[controller_server-1] [INFO] [1789549905.265170216] [controller_server]: getting goal checker plugins..
+[controller_server-1] [INFO] [1789549905.265234574] [controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-1] [INFO] [1789549905.265260639] [local_costmap.local_costmap]: Configuring
+[controller_server-1] [INFO] [1789549905.274858597] [local_costmap.local_costmap]: Using plugin "semantic_segmentation_layer"
+[controller_server-1] [INFO] [1789549905.290376422] [local_costmap.local_costmap]: SegmentationBuffer [camera]: Selection method = CONFIDENCE-BASED
+[controller_server-1] [INFO] [1789549905.301018217] [local_costmap.local_costmap]: Confidence is enabled for source camera
+[controller_server-1] [INFO] [1789549905.301093305] [local_costmap.local_costmap]: Initialized plugin "semantic_segmentation_layer"
+[controller_server-1] [INFO] [1789549905.301099409] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-1] [INFO] [1789549905.304584164] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-1] [INFO] [1789549905.316967092] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-1] [INFO] [1789549905.317544179] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-1] [INFO] [1789549905.317732013] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-1] [INFO] [1789549905.323806405] [controller_server]: Created controller : FollowPath of type dwb_core::DWBLocalPlanner
+[controller_server-1] [INFO] [1789549905.324257992] [controller_server]: Setting transform_tolerance to 0.200000
+[controller_server-1] [INFO] [1789549905.337393353] [controller_server]: Using critic "RotateToGoal" (dwb_critics::RotateToGoalCritic)
+[controller_server-1] [INFO] [1789549905.338300129] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789549905.338386618] [controller_server]: Using critic "Oscillation" (dwb_critics::OscillationCritic)
+[controller_server-1] [INFO] [1789549905.339466553] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789549905.339555530] [controller_server]: Using critic "BaseObstacle" (dwb_critics::BaseObstacleCritic)
+[controller_server-1] [INFO] [1789549905.339681487] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789549905.339753420] [controller_server]: Using critic "GoalAlign" (dwb_critics::GoalAlignCritic)
+[controller_server-1] [INFO] [1789549905.340075054] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789549905.340435773] [controller_server]: Using critic "PathAlign" (dwb_critics::PathAlignCritic)
+[controller_server-1] [INFO] [1789549905.341489520] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789549905.341635261] [controller_server]: Using critic "PathDist" (dwb_critics::PathDistCritic)
+[controller_server-1] [INFO] [1789549905.341741401] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789549905.341782360] [controller_server]: Using critic "GoalDist" (dwb_critics::GoalDistCritic)
+[controller_server-1] [INFO] [1789549905.341862338] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789549905.341871284] [controller_server]: Controller Server has FollowPath  controllers available.
+[road_centerline-8] [INFO] [1789549905.348503041] [road_centerline]: road_centreline (persistent-state centreline association) started.
+[road_centerline-8] [INFO] [1789549905.350342929] [road_centerline]: Received junction topology: 80 links.
+[lifecycle_manager-6] [INFO] [1789549905.356635765] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-2] [INFO] [1789549905.356911399] [planner_server]: Configuring
+[planner_server-2] [INFO] [1789549905.356946356] [global_costmap.global_costmap]: Configuring
+[planner_server-2] [INFO] [1789549905.374329343] [global_costmap.global_costmap]: Using plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1789549905.398668315] [global_costmap.global_costmap]: SegmentationBuffer [camera]: Selection method = COST-BASED (max_cost)
+[planner_server-2] [INFO] [1789549905.411574144] [global_costmap.global_costmap]: Confidence is enabled for source camera
+[planner_server-2] [INFO] [1789549905.411655954] [global_costmap.global_costmap]: Initialized plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1789549905.411661746] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-2] [INFO] [1789549905.415232091] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-2] [INFO] [1789549905.434729149] [planner_server]: Created global planner plugin VascoV3 of type vasco_v3_navfn/VascoV3Navfn
+[planner_server-2] [INFO] [1789549905.451484604] [planner_server]: Configuring VASCO v3 NavFn planner: VascoV3
+[planner_server-2] [INFO] [1789549905.451508980] [planner_server]: VASCO v3 OSM preference: enabled
+[planner_server-2] [INFO] [1789549905.451512784] [planner_server]: VASCO v3 OSM parameters: weight=80.00 sigma=1.50 corridor=4.00 m lookahead=80.00 m matched_tolerance=2.00 m
+[planner_server-2] [INFO] [1789549905.451530166] [planner_server]: Planner Server has VascoV3  planners available.
+[lifecycle_manager-6] [INFO] [1789549905.460944098] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[smoother_server-3] [INFO] [1789549905.461093450] [smoother_server]: Configuring smoother server
+[smoother_server-3] [INFO] [1789549905.470750756] [smoother_server]: Created smoother : simple_smoother of type nav2_smoother::SimpleSmoother
+[smoother_server-3] [INFO] [1789549905.470916919] [smoother_server]: Smoother Server has simple_smoother  smoothers available.
+[lifecycle_manager-6] [INFO] [1789549905.475692498] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-4] [INFO] [1789549905.475831164] [behavior_server]: Configuring
+[behavior_server-4] [INFO] [1789549905.483586653] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors/Spin
+[behavior_server-4] [INFO] [1789549905.484388306] [behavior_server]: Configuring spin
+[behavior_server-4] [INFO] [1789549905.490714942] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors/BackUp
+[behavior_server-4] [INFO] [1789549905.491554803] [behavior_server]: Configuring backup
+[behavior_server-4] [INFO] [1789549905.496320463] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors/DriveOnHeading
+[behavior_server-4] [INFO] [1789549905.496878814] [behavior_server]: Configuring drive_on_heading
+[behavior_server-4] [INFO] [1789549905.502448713] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors/Wait
+[behavior_server-4] [INFO] [1789549905.503292579] [behavior_server]: Configuring wait
+[lifecycle_manager-6] [INFO] [1789549905.506858302] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1789549905.507247540] [bt_navigator]: Configuring
+[bt_navigator-5] [ERROR] [1789549905.528827640] [bt_navigator]: Caught exception in callback for transition 10
+[bt_navigator-5] [ERROR] [1789549905.528874472] [bt_navigator]: Original error: Could not load library: libnav2_drive_on_heading_action_bt_node.so: cannot open shared object file: No such file or directory
+[bt_navigator-5] [WARN] [1789549905.528889659] [bt_navigator]: Callback returned ERROR during the transition: configure
+[bt_navigator-5] [FATAL] [1789549905.528895835] [bt_navigator]: Lifecycle node bt_navigator does not have error state implemented
+[lifecycle_manager-6] [ERROR] [1789549905.529144467] [lifecycle_manager_navigation]: Failed to change state for node: bt_navigator
+[lifecycle_manager-6] [ERROR] [1789549905.529192736] [lifecycle_manager_navigation]: Failed to bring up all requested nodes. Aborting bringup.
+[segmentation_node-9] [INFO] [1789549905.529450657] [segmentation_node]: Using provider: CPUExecutionProvider
+[segmentation_node-9] [INFO] [1789549905.529764045] [segmentation_node]: Model input type: tensor(float16) (FP16: True)
+[segmentation_node-9] [INFO] [1789549905.540052732] [segmentation_node]: Published LabelInfo with 3 classes
+[segmentation_node-9] [INFO] [1789549905.540298190] [segmentation_node]: Subscribing to: /depth_camera/image_raw
+[segmentation_node-9] [INFO] [1789549905.540566534] [segmentation_node]: Publishing mask to: /segmentation/mask
+[segmentation_node-9] [INFO] [1789549905.540791996] [segmentation_node]: Publishing confidence to: /segmentation/confidence
+[segmentation_node-9] [INFO] [1789549905.541002526] [segmentation_node]: Publishing label info to: /segmentation/label_info
+[osm_context-7] [WARN] [1789549906.528176589] [osm_context]: TF lookup failed (map -> base_link): Could not find a connection between 'base_link' and 'map' because they are not part of the same tree.Tf has two or more unconnected trees.
+[osm_context-7] [INFO] [1789549906.633365326] [osm_context]: Current Segment: 1 | Confidence: 0.41 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549909.737655376] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549912.810653467] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549915.881086451] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549918.944107627] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549922.014682944] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549925.102736618] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549928.114666992] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[planner_server-2] [INFO] [1789549930.947191582] [planner_server]: VASCO v3 received OSM graph path with 4 poses
+[planner_server-2] [INFO] [1789549930.947509593] [planner_server]: VASCO v3 received OSM route #1 with 2 segments
+[osm_context-7] [INFO] [1789549931.216408537] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549934.219768051] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549937.220496757] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549940.240324886] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549943.245616752] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549946.335164967] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549949.408881475] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549952.491053354] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549955.567060766] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549958.638098171] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549961.741198449] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549964.822603393] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549967.918991914] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549971.002564557] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549974.109635803] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549977.129911080] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549980.154056191] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549983.207136380] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549986.295656911] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549989.358510673] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549992.361879694] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549995.370318016] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789549998.462801046] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789550001.544008501] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789550004.641825735] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789550007.718999166] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5

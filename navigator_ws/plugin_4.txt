@@ -1,0 +1,158 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-09-16-09-41-44-134539-zainmfd-97753
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [controller_server-1]: process started with pid [97756]
+[INFO] [planner_server-2]: process started with pid [97758]
+[INFO] [smoother_server-3]: process started with pid [97760]
+[INFO] [behavior_server-4]: process started with pid [97762]
+[INFO] [bt_navigator-5]: process started with pid [97764]
+[INFO] [lifecycle_manager-6]: process started with pid [97766]
+[INFO] [osm_context-7]: process started with pid [97768]
+[INFO] [road_centerline-8]: process started with pid [97770]
+[INFO] [segmentation_node-9]: process started with pid [97772]
+[controller_server-1] [INFO] [1789551704.246170006] [controller_server]: 
+[controller_server-1] 	controller_server lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-6] [INFO] [1789551704.249457019] [lifecycle_manager_navigation]: Creating
+[bt_navigator-5] [INFO] [1789551704.249778913] [bt_navigator]: 
+[bt_navigator-5] 	bt_navigator lifecycle node launched. 
+[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1789551704.249869217] [bt_navigator]: Creating
+[planner_server-2] [INFO] [1789551704.250446389] [planner_server]: 
+[planner_server-2] 	planner_server lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-6] [INFO] [1789551704.251528221] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[behavior_server-4] [INFO] [1789551704.252620620] [behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[smoother_server-3] [INFO] [1789551704.253627124] [smoother_server]: 
+[smoother_server-3] 	smoother_server lifecycle node launched. 
+[smoother_server-3] 	Waiting on external lifecycle transitions to activate
+[smoother_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1789551704.253777010] [planner_server]: Creating
+[controller_server-1] [INFO] [1789551704.254568526] [controller_server]: Creating controller server
+[smoother_server-3] [INFO] [1789551704.256624894] [smoother_server]: Creating smoother server
+[controller_server-1] [INFO] [1789551704.260659466] [local_costmap.local_costmap]: 
+[controller_server-1] 	local_costmap lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1789551704.260661641] [global_costmap.global_costmap]: 
+[planner_server-2] 	global_costmap lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1789551704.261397858] [global_costmap.global_costmap]: Creating Costmap
+[controller_server-1] [INFO] [1789551704.261436500] [local_costmap.local_costmap]: Creating Costmap
+[lifecycle_manager-6] [INFO] [1789551704.362055663] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-6] [INFO] [1789551704.362097106] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-1] [INFO] [1789551704.362309066] [controller_server]: Configuring controller interface
+[controller_server-1] [INFO] [1789551704.362544511] [controller_server]: getting goal checker plugins..
+[controller_server-1] [INFO] [1789551704.362686261] [controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-1] [INFO] [1789551704.362715505] [local_costmap.local_costmap]: Configuring
+[controller_server-1] [INFO] [1789551704.370169042] [local_costmap.local_costmap]: Using plugin "semantic_segmentation_layer"
+[controller_server-1] [INFO] [1789551704.378547182] [local_costmap.local_costmap]: SegmentationBuffer [camera]: Selection method = CONFIDENCE-BASED
+[controller_server-1] [INFO] [1789551704.391804106] [local_costmap.local_costmap]: Confidence is enabled for source camera
+[controller_server-1] [INFO] [1789551704.392289667] [local_costmap.local_costmap]: Initialized plugin "semantic_segmentation_layer"
+[controller_server-1] [INFO] [1789551704.392299724] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-1] [INFO] [1789551704.394555679] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-1] [INFO] [1789551704.403370377] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-1] [INFO] [1789551704.404740326] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-1] [INFO] [1789551704.406107920] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-1] [INFO] [1789551704.410317242] [controller_server]: Created controller : FollowPath of type dwb_core::DWBLocalPlanner
+[controller_server-1] [INFO] [1789551704.410815992] [controller_server]: Setting transform_tolerance to 0.200000
+[controller_server-1] [INFO] [1789551704.416529698] [controller_server]: Using critic "RotateToGoal" (dwb_critics::RotateToGoalCritic)
+[controller_server-1] [INFO] [1789551704.416856957] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789551704.416951845] [controller_server]: Using critic "Oscillation" (dwb_critics::OscillationCritic)
+[controller_server-1] [INFO] [1789551704.417213191] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789551704.417266631] [controller_server]: Using critic "BaseObstacle" (dwb_critics::BaseObstacleCritic)
+[controller_server-1] [INFO] [1789551704.417342760] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789551704.417389105] [controller_server]: Using critic "GoalAlign" (dwb_critics::GoalAlignCritic)
+[controller_server-1] [INFO] [1789551704.417534016] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789551704.417583651] [controller_server]: Using critic "PathAlign" (dwb_critics::PathAlignCritic)
+[controller_server-1] [INFO] [1789551704.417699086] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789551704.417740914] [controller_server]: Using critic "PathDist" (dwb_critics::PathDistCritic)
+[controller_server-1] [INFO] [1789551704.417825850] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789551704.417864506] [controller_server]: Using critic "GoalDist" (dwb_critics::GoalDistCritic)
+[controller_server-1] [INFO] [1789551704.417941759] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789551704.417949619] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-6] [INFO] [1789551704.421537387] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-2] [INFO] [1789551704.421703471] [planner_server]: Configuring
+[planner_server-2] [INFO] [1789551704.421737571] [global_costmap.global_costmap]: Configuring
+[planner_server-2] [INFO] [1789551704.434343721] [global_costmap.global_costmap]: Using plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1789551704.445728591] [global_costmap.global_costmap]: SegmentationBuffer [camera]: Selection method = COST-BASED (max_cost)
+[planner_server-2] [INFO] [1789551704.459201323] [global_costmap.global_costmap]: Confidence is enabled for source camera
+[planner_server-2] [INFO] [1789551704.459811145] [global_costmap.global_costmap]: Initialized plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1789551704.459819002] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-2] [INFO] [1789551704.468845761] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-2] [INFO] [1789551704.483047181] [planner_server]: Created global planner plugin VascoV3 of type vasco_v3_navfn/VascoV3Navfn
+[planner_server-2] [INFO] [1789551704.501172515] [planner_server]: Configuring VASCO v3 NavFn planner: VascoV3
+[planner_server-2] [INFO] [1789551704.501203698] [planner_server]: VASCO v3 OSM preference: enabled
+[planner_server-2] [INFO] [1789551704.501209104] [planner_server]: VASCO v3 OSM parameters: weight=80.00 sigma=1.50 corridor=4.00 m lookahead=80.00 m matched_tolerance=2.00 m
+[planner_server-2] [INFO] [1789551704.501225389] [planner_server]: Planner Server has VascoV3  planners available.
+[lifecycle_manager-6] [INFO] [1789551704.518358042] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[smoother_server-3] [INFO] [1789551704.518583372] [smoother_server]: Configuring smoother server
+[smoother_server-3] [INFO] [1789551704.531590474] [smoother_server]: Created smoother : simple_smoother of type nav2_smoother::SimpleSmoother
+[smoother_server-3] [INFO] [1789551704.531912748] [smoother_server]: Smoother Server has simple_smoother  smoothers available.
+[lifecycle_manager-6] [INFO] [1789551704.538163958] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-4] [INFO] [1789551704.538636702] [behavior_server]: Configuring
+[behavior_server-4] [INFO] [1789551704.549458333] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors/Spin
+[behavior_server-4] [INFO] [1789551704.551816062] [behavior_server]: Configuring spin
+[behavior_server-4] [INFO] [1789551704.557805402] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors/BackUp
+[behavior_server-4] [INFO] [1789551704.558377258] [behavior_server]: Configuring backup
+[behavior_server-4] [INFO] [1789551704.564107199] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors/DriveOnHeading
+[behavior_server-4] [INFO] [1789551704.564713062] [behavior_server]: Configuring drive_on_heading
+[behavior_server-4] [INFO] [1789551704.565818221] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors/Wait
+[osm_context-7] [INFO] [1789551704.568960539] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands.osm
+[behavior_server-4] [INFO] [1789551704.570849978] [behavior_server]: Configuring wait
+[osm_context-7] [INFO] [1789551704.575587092] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
+[lifecycle_manager-6] [INFO] [1789551704.578294226] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1789551704.580748242] [bt_navigator]: Configuring
+[segmentation_node-9] [INFO] [1789551704.617057408] [segmentation_node]: Loading ONNX model from: /root/refactor_vasco/semantic-segmentation-demo/install/semantic_segmentation_node/share/semantic_segmentation_node/models/model.onnx
+[segmentation_node-9] [INFO] [1789551704.617259954] [segmentation_node]: Number of classes: 3
+[segmentation_node-9] [INFO] [1789551704.617548578] [segmentation_node]: Device setting: cpu
+[lifecycle_manager-6] [INFO] [1789551704.628542442] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-1] [INFO] [1789551704.630568480] [controller_server]: Activating
+[controller_server-1] [INFO] [1789551704.630611045] [local_costmap.local_costmap]: Activating
+[controller_server-1] [INFO] [1789551704.630625619] [local_costmap.local_costmap]: Checking transform
+[controller_server-1] [INFO] [1789551704.630726573] [local_costmap.local_costmap]: start
+[road_centerline-8] [INFO] [1789551704.778558509] [road_centerline]: road_centreline (persistent-state centreline association) started.
+[road_centerline-8] [INFO] [1789551704.779793677] [road_centerline]: Received junction topology: 80 links.
+[controller_server-1] [INFO] [1789551704.832861207] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[segmentation_node-9] [INFO] [1789551704.876173327] [segmentation_node]: Using provider: CPUExecutionProvider
+[segmentation_node-9] [INFO] [1789551704.876395242] [segmentation_node]: Model input type: tensor(float16) (FP16: True)
+[segmentation_node-9] [INFO] [1789551704.885582934] [segmentation_node]: Published LabelInfo with 3 classes
+[segmentation_node-9] [INFO] [1789551704.885776310] [segmentation_node]: Subscribing to: /depth_camera/image_raw
+[segmentation_node-9] [INFO] [1789551704.885946293] [segmentation_node]: Publishing mask to: /segmentation/mask
+[segmentation_node-9] [INFO] [1789551704.886114210] [segmentation_node]: Publishing confidence to: /segmentation/confidence
+[segmentation_node-9] [INFO] [1789551704.886279449] [segmentation_node]: Publishing label info to: /segmentation/label_info
+[lifecycle_manager-6] [INFO] [1789551704.938026304] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[lifecycle_manager-6] [INFO] [1789551704.938072628] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-2] [INFO] [1789551704.938299031] [planner_server]: Activating
+[planner_server-2] [INFO] [1789551704.938328738] [global_costmap.global_costmap]: Activating
+[planner_server-2] [INFO] [1789551704.938336303] [global_costmap.global_costmap]: Checking transform
+[planner_server-2] [INFO] [1789551704.938420876] [global_costmap.global_costmap]: start
+[controller_server-1] [INFO] [1789551705.723263140] [local_costmap.local_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 23.834 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-2] [INFO] [1789551706.350019542] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789551706.453274796] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[lifecycle_manager-6] [INFO] [1789551706.453306976] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[smoother_server-3] [INFO] [1789551706.453589565] [smoother_server]: Activating
+[smoother_server-3] [INFO] [1789551706.453613960] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789551706.558449893] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[lifecycle_manager-6] [INFO] [1789551706.558480404] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-4] [INFO] [1789551706.558671158] [behavior_server]: Activating
+[behavior_server-4] [INFO] [1789551706.558690857] [behavior_server]: Activating spin
+[behavior_server-4] [INFO] [1789551706.558698410] [behavior_server]: Activating backup
+[behavior_server-4] [INFO] [1789551706.558703656] [behavior_server]: Activating drive_on_heading
+[behavior_server-4] [INFO] [1789551706.558708929] [behavior_server]: Activating wait
+[behavior_server-4] [INFO] [1789551706.558716394] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789551706.661034889] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[lifecycle_manager-6] [INFO] [1789551706.661062864] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1789551706.661228681] [bt_navigator]: Activating
+[bt_navigator-5] [INFO] [1789551706.706537790] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789551706.810138358] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[lifecycle_manager-6] [INFO] [1789551706.810170792] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-6] [INFO] [1789551706.810177088] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[planner_server-2] [INFO] [1789551707.479518607] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 25.435 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [INFO] [1789551711.900421391] [local_costmap.local_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 29.434 for reason 'the timestamp on the message is earlier than all the data in the transform cache'

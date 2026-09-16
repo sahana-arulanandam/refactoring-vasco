@@ -1,7 +1,18 @@
 #!/usr/bin/env python3
 
 import os
+CUDA12_LIBS = (
+    "/usr/local/lib/python3.10/dist-packages/nvidia/cublas/lib:"
+    "/usr/local/lib/python3.10/dist-packages/nvidia/cuda_runtime/lib:"
+    "/usr/local/lib/python3.10/dist-packages/nvidia/curand/lib:"
+    "/usr/local/lib/python3.10/dist-packages/nvidia/cufft/lib:"
+    "/usr/local/lib/python3.10/dist-packages/nvidia/cudnn/lib:"
+    "/usr/local/lib/python3.10/dist-packages/nvidia/nvjitlink/lib"
+)
 
+SEGMENTATION_ENV = {
+    "LD_LIBRARY_PATH": CUDA12_LIBS + ":" + os.environ.get("LD_LIBRARY_PATH", "")
+}
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
@@ -77,26 +88,27 @@ def generate_launch_description():
                     },
                 ],
             ),
-            Node(
-                package="vasco",
-                executable="road_centerline",
-                name="road_centerline",
-                output="screen",
-                parameters=[
-                    road_centerline_params_file,
-                    {
-                        "osm_file": osm_file,
-                        "reference_latitude": reference_latitude,
-                        "reference_longitude": reference_longitude,
-                        "use_sim_time": use_sim_time,
-                    },
-                ],
-            ),
+            #Node(
+            #    package="vasco",
+            #    executable="road_centerline",
+            #    name="road_centerline",
+            #    output="screen",
+            #    parameters=[
+            #        road_centerline_params_file,
+            #        {
+            #            "osm_file": osm_file,
+            #            "reference_latitude": reference_latitude,
+            #            "reference_longitude": reference_longitude,
+            #            "use_sim_time": use_sim_time,
+            #        },
+            #    ],
+            #),
             Node(
                 package="semantic_segmentation_node",
                 executable="segmentation_node",
                 name="segmentation_node",
                 output="screen",
+                additional_env=SEGMENTATION_ENV,
                 parameters=[
                     {
                         "use_sim_time": use_sim_time,
