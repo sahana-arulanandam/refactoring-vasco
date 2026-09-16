@@ -316,6 +316,7 @@ planner_server:
 
     VascoV3:
       plugin: "vasco_v3_navfn/VascoV3Navfn"
+      allow_unknown: false
 
 #smoother_server:
 #  ros__parameters:

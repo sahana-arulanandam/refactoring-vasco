@@ -4,6 +4,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "nav2_core/global_planner.hpp"
@@ -38,9 +39,13 @@ public:
     const geometry_msgs::msg::PoseStamped & goal) override;
 
 private:
-  void routeCallback(const vasco_msgs::msg::Route::SharedPtr msg);
+  void routeCallback(
+    const vasco_msgs::msg::Route::SharedPtr msg);
 
-  void graphPathCallback(const nav_msgs::msg::Path::SharedPtr msg);
+  void graphPathCallback(
+    const nav_msgs::msg::Path::SharedPtr msg);
+
+  void buildOsmCostField();
 
   std::string name_;
 
@@ -66,10 +71,21 @@ private:
   uint32_t latest_route_id_{0};
 
   bool have_route_{false};
-
   bool have_graph_path_{false};
 
   std::mutex route_mutex_;
+
+  // Cached OSM preference field.
+  //
+  // One byte per costmap cell. This contains ONLY the additional
+  // OSM preference cost. The live Nav2 costmap is still copied
+  // fresh on every planning cycle.
+  std::vector<unsigned char> osm_cost_penalty_;
+
+  unsigned int osm_field_size_x_{0};
+  unsigned int osm_field_size_y_{0};
+
+  bool osm_field_valid_{false};
 
   double osm_route_weight_{40.0};
 

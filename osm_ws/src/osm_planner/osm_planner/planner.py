@@ -85,15 +85,16 @@ class OSMPlanner(Node):
         edge = edge_to_dict(self.road_graph, best_segment_id)
         return float(best_projection[0]), float(best_projection[1]), edge, best_distance
 
-    def segment_midpoint(self, segment_id):
-        mid = self.road_graph.mid[int(segment_id)]
-        return float(mid[0]), float(mid[1])
-
         # ------------------------------------------------------------------
     # NEW: endpoint lookup for direction computation, using the real
     # RoadGraph API (confirmed via graph_io.py's edge_to_dict, which
     # calls road_graph.segment_points(segment_id) -> (p1, p2)).
     # ------------------------------------------------------------------
+    
+    
+    def segment_midpoint(self, segment_id):
+        mid = self.road_graph.mid[int(segment_id)]
+        return float(mid[0]), float(mid[1])
     def get_segment_endpoints(self, segment_id):
         segment_id = int(segment_id)
         p1, p2 = self.road_graph.segment_points(segment_id)
@@ -339,35 +340,85 @@ class OSMPlanner(Node):
         self.get_logger().info(f"Segment Count: {len(path_segments)}")
         self.get_logger().info("==================================")
 
-        path_msg = Path()
-        path_msg.header.frame_id = "map"
-        path_msg.header.stamp = self.get_clock().now().to_msg()
-
-        self.append_pose(path_msg, px_start, py_start)
-        for segment_id in path_segments:
-            mx, my = self.segment_midpoint(segment_id)
-            if not path_msg.poses:
-                self.append_pose(path_msg, mx, my)
-                continue
-
-            previous = path_msg.poses[-1].pose.position
-            if math.hypot(previous.x - mx, previous.y - my) > 1e-6:
-                self.append_pose(path_msg, mx, my)
-        self.append_pose(path_msg, px_goal, py_goal)
-
-        self.path_pub.publish(path_msg)
-        self.publish_path_marker(path_msg)
-
-        # NEW: compute per-segment traversal direction from the
-        # existing A* ordering + RoadGraph endpoint geometry.
+        # Compute traversal direction before constructing the path.
         try:
             segment_directions = self.compute_segment_directions(
-                path_segments, px_start, py_start, px_goal, py_goal
+                path_segments,
+                px_start,
+                py_start,
+                px_goal,
+                py_goal,
             )
         except AttributeError as exc:
             self.get_logger().error(f"Direction computation failed: {exc}")
             segment_directions = [1] * len(path_segments)
 
+        # ---------------------------------------------------------------
+        # Construct graph_path from the ACTUAL OSM segment geometry.
+        #
+        # Do not use segment midpoints. Each RoadGraph segment is an
+        # actual OSM road piece represented by p1 -> p2.
+        #
+        # segment_directions determines which endpoint is traversed first.
+        # ---------------------------------------------------------------
+
+        path_msg = Path()
+        path_msg.header.frame_id = "map"
+        path_msg.header.stamp = self.get_clock().now().to_msg()
+
+        # Start exactly at the projected start position.
+        self.append_pose(path_msg, px_start, py_start)
+
+        for segment_id, direction in zip(path_segments, segment_directions):
+
+            p1, p2 = self.get_segment_endpoints(segment_id)
+
+            if direction == 1:
+                start_pt = p1
+                end_pt = p2
+            else:
+                start_pt = p2
+                end_pt = p1
+
+            # Add the beginning of this segment unless it is already
+            # the last point of the previous segment.
+            previous = path_msg.poses[-1].pose.position
+
+            if math.hypot(
+                previous.x - start_pt[0],
+                previous.y - start_pt[1],
+            ) > 1e-6:
+                self.append_pose(
+                    path_msg,
+                    start_pt[0],
+                    start_pt[1],
+                )
+
+            # Add the end of this segment.
+            previous = path_msg.poses[-1].pose.position
+
+            if math.hypot(
+                previous.x - end_pt[0],
+                previous.y - end_pt[1],
+            ) > 1e-6:
+                self.append_pose(
+                    path_msg,
+                    end_pt[0],
+                    end_pt[1],
+                )
+
+        # Finish exactly at the projected goal.
+        previous = path_msg.poses[-1].pose.position
+
+        if math.hypot(
+            previous.x - px_goal,
+            previous.y - py_goal,
+        ) > 1e-6:
+            self.append_pose(path_msg, px_goal, py_goal)
+
+        self.path_pub.publish(path_msg)
+        self.publish_path_marker(path_msg)
+        
         # NEW: monotonically increasing route id, incremented only on
         # successful route generation (i.e. we got this far).
         self.route_id += 1

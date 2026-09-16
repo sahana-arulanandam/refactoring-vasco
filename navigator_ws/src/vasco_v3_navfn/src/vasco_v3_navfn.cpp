@@ -173,14 +173,19 @@ void VascoV3Navfn::cleanup()
   graph_path_sub_.reset();
 
   {
-    std::lock_guard<std::mutex> lock(route_mutex_);
+  std::lock_guard<std::mutex> lock(route_mutex_);
 
-    latest_graph_path_.poses.clear();
-    latest_route_id_ = 0;
+  latest_graph_path_.poses.clear();
+  osm_cost_penalty_.clear();
 
-    have_route_ = false;
-    have_graph_path_ = false;
-  }
+  osm_field_size_x_ = 0;
+  osm_field_size_y_ = 0;
+  osm_field_valid_ = false;
+
+  latest_route_id_ = 0;
+  have_route_ = false;
+  have_graph_path_ = false;
+}
 
   navfn_.reset();
   costmap_ = nullptr;
@@ -219,6 +224,9 @@ void VascoV3Navfn::routeCallback(
 
   latest_route_id_ = msg->route_id;
   have_route_ = true;
+  
+  // The route changed, so the cached OSM field is no longer valid.
+osm_field_valid_ = false;
 
   RCLCPP_INFO(
     node->get_logger(),
@@ -240,21 +248,269 @@ void VascoV3Navfn::graphPathCallback(
 
   if (msg->poses.size() < 2) {
     have_graph_path_ = false;
+    osm_field_valid_ = false;
 
     RCLCPP_WARN(
       node->get_logger(),
       "VASCO v3 received an OSM /graph_path with fewer than 2 poses");
+
     return;
   }
 
   latest_graph_path_ = *msg;
   have_graph_path_ = true;
 
+  // Force the OSM preference field to be rebuilt once.
+  osm_field_valid_ = false;
+
   RCLCPP_INFO(
     node->get_logger(),
     "VASCO v3 received OSM graph path with %zu poses",
     latest_graph_path_.poses.size());
 }
+
+void VascoV3Navfn::buildOsmCostField()
+{
+  auto node = node_.lock();
+
+  if (!node || !costmap_) {
+    return;
+  }
+
+  const unsigned int size_x =
+    costmap_->getSizeInCellsX();
+
+  const unsigned int size_y =
+    costmap_->getSizeInCellsY();
+
+  if (size_x == 0 || size_y == 0) {
+    return;
+  }
+  
+// ------------------------------------------------------------
+  // Copy the current OSM route state while holding the mutex.
+  // Do NOT hold the mutex during the expensive calculation.
+  // ------------------------------------------------------------
+
+  nav_msgs::msg::Path graph_path;
+  uint32_t route_id = 0;
+
+  {
+    std::lock_guard<std::mutex> lock(route_mutex_);
+
+    if (
+      !have_route_ ||
+      !have_graph_path_ ||
+      latest_graph_path_.poses.size() < 2)
+    {
+      osm_field_valid_ = false;
+      return;
+    }
+
+    graph_path = latest_graph_path_;
+    route_id = latest_route_id_;
+  }
+
+  // ------------------------------------------------------------
+  // Build clean route point list
+  // ------------------------------------------------------------
+
+  std::vector<std::pair<double, double>> route_points;
+
+  route_points.reserve(
+    graph_path.poses.size());
+
+  for (const auto & pose : graph_path.poses) {
+    const double x = pose.pose.position.x;
+    const double y = pose.pose.position.y;
+
+    if (!std::isfinite(x) || !std::isfinite(y)) {
+      continue;
+    }
+
+    if (!route_points.empty()) {
+      const double dx =
+        x - route_points.back().first;
+
+      const double dy =
+        y - route_points.back().second;
+
+      if ((dx * dx + dy * dy) < 1e-10) {
+        continue;
+      }
+    }
+
+    route_points.emplace_back(x, y);
+  }
+
+  if (route_points.size() < 2) {
+    osm_field_valid_ = false;
+    return;
+  }
+
+  // ------------------------------------------------------------
+  // Determine relevant route portion
+  // ------------------------------------------------------------
+
+  // For the cached field we use the complete graph path.
+  //
+  // The route is already directed by osm_planner, so we do not
+  // reverse or reinterpret the geometry here.
+  //
+  // The lookahead limits how far into the route the preference
+  // extends.
+
+  std::vector<std::pair<double, double>> preference_points;
+
+  preference_points.reserve(route_points.size());
+
+  preference_points.push_back(route_points.front());
+
+  double accumulated_distance = 0.0;
+
+  for (size_t i = 1; i < route_points.size(); ++i) {
+    const double dx =
+      route_points[i].first -
+      route_points[i - 1].first;
+
+    const double dy =
+      route_points[i].second -
+      route_points[i - 1].second;
+
+    accumulated_distance += std::hypot(dx, dy);
+
+    preference_points.push_back(route_points[i]);
+
+    if (accumulated_distance >= route_lookahead_m_) {
+      break;
+    }
+  }
+
+  // ------------------------------------------------------------
+  // Allocate cached field
+  // ------------------------------------------------------------
+
+  osm_cost_penalty_.assign(
+    static_cast<size_t>(size_x) * size_y,
+    0);
+
+  const double sigma =
+    std::max(osm_route_sigma_, 0.1);
+
+  const double corridor =
+    std::max(osm_corridor_width_, 0.0);
+
+  const double weight =
+    std::max(osm_route_weight_, 0.0);
+
+  // ------------------------------------------------------------
+  // Calculate OSM penalty ONCE
+  // ------------------------------------------------------------
+
+  for (unsigned int my = 0; my < size_y; ++my) {
+    for (unsigned int mx = 0; mx < size_x; ++mx) {
+
+      const unsigned int index =
+        my * size_x + mx;
+
+      double wx;
+      double wy;
+
+      costmap_->mapToWorld(
+        mx,
+        my,
+        wx,
+        wy);
+
+      double min_distance_sq =
+        std::numeric_limits<double>::max();
+
+      for (size_t i = 0;
+           i + 1 < preference_points.size();
+           ++i)
+      {
+        const double d2 =
+          pointSegmentDistanceSquared(
+            wx,
+            wy,
+            preference_points[i].first,
+            preference_points[i].second,
+            preference_points[i + 1].first,
+            preference_points[i + 1].second);
+
+        if (d2 < min_distance_sq) {
+          min_distance_sq = d2;
+        }
+      }
+
+      if (!std::isfinite(min_distance_sq)) {
+        continue;
+      }
+
+      const double distance =
+        std::sqrt(min_distance_sq);
+
+      double normalized_distance =
+        distance / sigma;
+
+      double penalty =
+        weight *
+        (1.0 -
+        std::exp(
+          -0.5 *
+          normalized_distance *
+          normalized_distance));
+
+      penalty =
+        std::clamp(
+          penalty,
+          0.0,
+          weight);
+
+      if (corridor > 0.0 &&
+          distance <= corridor)
+      {
+        const double corridor_factor =
+          distance / corridor;
+
+        penalty *=
+          0.25 +
+          0.75 * corridor_factor;
+      }
+
+      osm_cost_penalty_[index] =
+        static_cast<unsigned char>(
+          std::clamp(
+            static_cast<int>(std::round(penalty)),
+            0,
+            252));
+    }
+  }
+
+{
+  std::lock_guard<std::mutex> lock(route_mutex_);
+
+  // Only accept this field if the route did not change while
+  // we were calculating it.
+  if (latest_route_id_ == route_id &&
+      have_route_ &&
+      have_graph_path_)
+  {
+    osm_field_size_x_ = size_x;
+    osm_field_size_y_ = size_y;
+    osm_field_valid_ = true;
+  } else {
+    osm_field_valid_ = false;
+  }
+}
+
+RCLCPP_INFO(
+  node->get_logger(),
+  "VASCO v3 built cached OSM preference field for route #%u (%u x %u)",
+  route_id,
+  size_x,
+  size_y);
+  }
 
 nav_msgs::msg::Path VascoV3Navfn::createPlan(
   const geometry_msgs::msg::PoseStamped & start,
@@ -352,306 +608,94 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
   /*
    * ------------------------------------------------------------
-   * 5. Apply OSM route preference
+   * 5. Apply cached OSM route preference
+   * ------------------------------------------------------------
+   *
+   * The expensive OSM distance calculation is performed only
+   * when the route changes.
+   *
+   * The live costmap itself is still copied fresh above, so
+   * dynamic obstacles remain fully dynamic.
    * ------------------------------------------------------------
    */
 
-  bool use_osm_preference = false;
+  if (osm_preference_enabled_) {
 
-  nav_msgs::msg::Path osm_path;
+    bool need_build = false;
+    uint32_t route_id = 0;
 
-  uint32_t route_id = 0;
-
-  {
-    std::lock_guard<std::mutex> lock(route_mutex_);
-
-    if (
-      osm_preference_enabled_ &&
-      have_route_ &&
-      have_graph_path_ &&
-      latest_graph_path_.poses.size() >= 2)
     {
-      osm_path = latest_graph_path_;
+      std::lock_guard<std::mutex> lock(route_mutex_);
+
       route_id = latest_route_id_;
-      use_osm_preference = true;
-    }
-  }
 
-  if (use_osm_preference) {
-    /*
-     * ----------------------------------------------------------
-     * Build a route polyline from the OSM /graph_path.
-     *
-     * We use the already-directed geometry produced by the OSM
-     * planner. Therefore the geometry already respects the
-     * segment_directions contained in /route.
-     * ----------------------------------------------------------
-     */
-
-    std::vector<std::pair<double, double>> route_points;
-
-    route_points.reserve(osm_path.poses.size());
-
-    for (const auto & pose : osm_path.poses) {
-      const double x = pose.pose.position.x;
-      const double y = pose.pose.position.y;
-
-      if (!std::isfinite(x) || !std::isfinite(y)) {
-        continue;
-      }
-
-      /*
-       * Remove immediately duplicated points.
-       */
-      if (!route_points.empty()) {
-        const double dx =
-          x - route_points.back().first;
-
-        const double dy =
-          y - route_points.back().second;
-
-        if ((dx * dx + dy * dy) < 1e-10) {
-          continue;
-        }
-      }
-
-      route_points.emplace_back(x, y);
-    }
-
-    if (route_points.size() >= 2) {
-      /*
-       * --------------------------------------------------------
-       * Determine the portion of the OSM route relevant to the
-       * robot's current position.
-       *
-       * We don't want a nearby point on the already-traversed
-       * part of the route to pull NavFn backwards.
-       * --------------------------------------------------------
-       */
-
-      size_t nearest_segment = 0;
-      double nearest_distance_sq =
-        std::numeric_limits<double>::max();
-
-      for (size_t i = 0; i + 1 < route_points.size(); ++i) {
-        const double d2 =
-          pointSegmentDistanceSquared(
-            start.pose.position.x,
-            start.pose.position.y,
-            route_points[i].first,
-            route_points[i].second,
-            route_points[i + 1].first,
-            route_points[i + 1].second);
-
-        if (d2 < nearest_distance_sq) {
-          nearest_distance_sq = d2;
-          nearest_segment = i;
-        }
-      }
-
-      /*
-       * Start preference at the nearest route segment.
-       *
-       * This is deliberately simple for the first V3 version.
-       * Later we can make this progress-aware using /matched_pose
-       * and the route's segment IDs.
-       */
-
-      const size_t route_begin =
-        nearest_segment;
-
-      /*
-       * Limit the preference to a finite lookahead.
-       *
-       * We don't want a route several hundred metres ahead to
-       * influence the current planning decision.
-       */
-
-      std::vector<std::pair<double, double>> preference_points;
-
-      preference_points.reserve(
-        route_points.size() - route_begin);
-
-      preference_points.push_back(
-        route_points[route_begin]);
-
-      double accumulated_distance = 0.0;
-
-      for (
-        size_t i = route_begin + 1;
-        i < route_points.size();
-        ++i)
+      if (
+        have_route_ &&
+        have_graph_path_ &&
+        latest_graph_path_.poses.size() >= 2)
       {
-        const double dx =
-          route_points[i].first -
-          route_points[i - 1].first;
-
-        const double dy =
-          route_points[i].second -
-          route_points[i - 1].second;
-
-        accumulated_distance +=
-          std::hypot(dx, dy);
-
-        preference_points.push_back(
-          route_points[i]);
-
-        if (accumulated_distance >= route_lookahead_m_) {
-          break;
+        if (
+          !osm_field_valid_ ||
+          osm_field_size_x_ != size_x ||
+          osm_field_size_y_ != size_y)
+        {
+          need_build = true;
         }
       }
+    }
 
-      /*
-       * --------------------------------------------------------
-       * Apply a SOFT distance penalty.
-       *
-       * Important:
-       *
-       *   - lethal cells stay lethal
-       *   - unknown/free/traversable cells remain traversable
-       *   - we ONLY increase cost
-       *
-       * Therefore OSM is a preference, not a hard corridor.
-       * --------------------------------------------------------
-       */
+if (need_build) {
+  buildOsmCostField();
+}
 
-      const double sigma =
-        std::max(osm_route_sigma_, 0.1);
+    {
+      std::lock_guard<std::mutex> lock(route_mutex_);
 
-      const double corridor =
-        std::max(osm_corridor_width_, 0.0);
+      if (
+        osm_field_valid_ &&
+        osm_field_size_x_ == size_x &&
+        osm_field_size_y_ == size_y &&
+        osm_cost_penalty_.size() ==
+          planner_costmap.size())
+      {
+        for (size_t i = 0;
+             i < planner_costmap.size();
+             ++i)
+        {
+          const unsigned char live_cost =
+            planner_costmap[i];
 
-      const double weight =
-        std::max(osm_route_weight_, 0.0);
-
-      for (unsigned int my = 0; my < size_y; ++my) {
-        for (unsigned int mx = 0; mx < size_x; ++mx) {
-          const unsigned int index =
-            my * size_x + mx;
-
-          const unsigned char original_cost =
-            planner_costmap[index];
-
-          /*
-           * Never modify lethal cells.
-           */
+          // Lethal cells remain lethal.
           if (
-            original_cost >=
+            live_cost >=
             nav2_costmap_2d::LETHAL_OBSTACLE)
           {
             continue;
           }
 
-          double wx;
-          double wy;
-
-          costmap_->mapToWorld(
-            mx,
-            my,
-            wx,
-            wy);
-
-          /*
-           * Find distance to the directed OSM route.
-           */
-          double min_distance_sq =
-            std::numeric_limits<double>::max();
-
-          for (
-            size_t i = 0;
-            i + 1 < preference_points.size();
-            ++i)
-          {
-            const double d2 =
-              pointSegmentDistanceSquared(
-                wx,
-                wy,
-                preference_points[i].first,
-                preference_points[i].second,
-                preference_points[i + 1].first,
-                preference_points[i + 1].second);
-
-            if (d2 < min_distance_sq) {
-              min_distance_sq = d2;
-            }
-          }
-
-          if (!std::isfinite(min_distance_sq)) {
-            continue;
-          }
-
-          const double distance =
-            std::sqrt(min_distance_sq);
-
-          /*
-           * Inside the corridor the penalty is small.
-           *
-           * Outside it, the penalty grows smoothly toward
-           * osm_route_weight_.
-           *
-           * This is deliberately NOT a hard cutoff.
-           */
-
-          double normalized_distance =
-            distance / sigma;
-
-          double penalty =
-            weight *
-            (1.0 -
-            std::exp(
-              -0.5 *
-              normalized_distance *
-              normalized_distance));
-
-          /*
-           * Keep the route preference bounded and soft.
-           */
-          penalty =
-            std::clamp(
-              penalty,
-              0.0,
-              weight);
-
-          /*
-           * Inside the explicit corridor, soften the penalty
-           * further. This creates a broad preferred road region
-           * rather than forcing NavFn onto one exact OSM line.
-           */
-          if (corridor > 0.0 && distance <= corridor) {
-            const double corridor_factor =
-              distance / corridor;
-
-            penalty *=
-              0.25 +
-              0.75 * corridor_factor;
-          }
+          const unsigned char osm_penalty =
+            osm_cost_penalty_[i];
 
           const int new_cost =
-            static_cast<int>(
-              std::round(
-                static_cast<double>(original_cost) +
-                penalty));
+            static_cast<int>(live_cost) +
+            static_cast<int>(osm_penalty);
 
-          planner_costmap[index] =
+          planner_costmap[i] =
             static_cast<unsigned char>(
               std::clamp(
                 new_cost,
                 0,
                 static_cast<int>(
-                  nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE)));
+                  nav2_costmap_2d::
+                  INSCRIBED_INFLATED_OBSTACLE)));
         }
-      }
 
-      RCLCPP_INFO(
-        node->get_logger(),
-        "VASCO v3 applied soft OSM preference for route #%u using %zu route points",
-        route_id,
-        preference_points.size());
+        RCLCPP_DEBUG(
+          node->get_logger(),
+          "VASCO v3 applied cached OSM preference for route #%u",
+          route_id);
+      }
     }
-  } else {
-    RCLCPP_DEBUG(
-      node->get_logger(),
-      "VASCO v3: no complete OSM route/graph path available; using raw costmap");
   }
 
   /*
@@ -663,7 +707,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   navfn_->setCostmap(
     planner_costmap.data(),
     true,
-    true);
+    false);  // allow_unknown_space
 
   /*
    * ------------------------------------------------------------
@@ -753,33 +797,44 @@ navfn_->setGoal(map_goal);
    * ------------------------------------------------------------
    */
 
-  plan.poses.reserve(
-    static_cast<size_t>(actual_path_len));
+plan.poses.reserve(
+  static_cast<size_t>(actual_path_len));
 
-  for (
-  int i = 0;
-  i < actual_path_len;
-  ++i)
-  {
-    geometry_msgs::msg::PoseStamped pose;
+for (int i = 0; i < actual_path_len; ++i)
+{
+  geometry_msgs::msg::PoseStamped pose;
 
-    pose.header = plan.header;
+  pose.header = plan.header;
 
-    costmap_->mapToWorld(
-      path_x[i],
-      path_y[i],
-      pose.pose.position.x,
-      pose.pose.position.y);
+  costmap_->mapToWorld(
+    path_x[i],
+    path_y[i],
+    pose.pose.position.x,
+    pose.pose.position.y);
 
-    pose.pose.position.z = 0.0;
+  pose.pose.position.z = 0.0;
 
-    pose.pose.orientation.x = 0.0;
-    pose.pose.orientation.y = 0.0;
-    pose.pose.orientation.z = 0.0;
-    pose.pose.orientation.w = 1.0;
+  double yaw = 0.0;
 
-    plan.poses.push_back(pose);
+  if (actual_path_len >= 2) {
+    if (i < actual_path_len - 1) {
+      yaw = std::atan2(
+        static_cast<double>(path_y[i + 1]) - path_y[i],
+        static_cast<double>(path_x[i + 1]) - path_x[i]);
+    } else {
+      yaw = std::atan2(
+        static_cast<double>(path_y[i]) - path_y[i - 1],
+        static_cast<double>(path_x[i]) - path_x[i - 1]);
+    }
   }
+
+  pose.pose.orientation.x = 0.0;
+  pose.pose.orientation.y = 0.0;
+  pose.pose.orientation.z = std::sin(yaw * 0.5);
+  pose.pose.orientation.w = std::cos(yaw * 0.5);
+
+  plan.poses.push_back(pose);
+}
 
   /*
    * ------------------------------------------------------------

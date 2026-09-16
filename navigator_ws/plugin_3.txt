@@ -1,0 +1,1023 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-09-16-05-47-51-374758-zainmfd-55618
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [controller_server-1]: process started with pid [55621]
+[INFO] [planner_server-2]: process started with pid [55623]
+[INFO] [smoother_server-3]: process started with pid [55625]
+[INFO] [behavior_server-4]: process started with pid [55627]
+[INFO] [bt_navigator-5]: process started with pid [55629]
+[INFO] [lifecycle_manager-6]: process started with pid [55631]
+[INFO] [osm_context-7]: process started with pid [55633]
+[INFO] [road_centerline-8]: process started with pid [55635]
+[INFO] [segmentation_node-9]: process started with pid [55637]
+[controller_server-1] [INFO] [1789537671.488617974] [controller_server]: 
+[controller_server-1] 	controller_server lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-6] [INFO] [1789537671.492017942] [lifecycle_manager_navigation]: Creating
+[lifecycle_manager-6] [INFO] [1789537671.493943996] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[smoother_server-3] [INFO] [1789537671.494700424] [smoother_server]: 
+[smoother_server-3] 	smoother_server lifecycle node launched. 
+[smoother_server-3] 	Waiting on external lifecycle transitions to activate
+[smoother_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[behavior_server-4] [INFO] [1789537671.494968367] [behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1789537671.495740710] [bt_navigator]: 
+[bt_navigator-5] 	bt_navigator lifecycle node launched. 
+[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1789537671.495798936] [bt_navigator]: Creating
+[controller_server-1] [INFO] [1789537671.496874145] [controller_server]: Creating controller server
+[smoother_server-3] [INFO] [1789537671.497993465] [smoother_server]: Creating smoother server
+[planner_server-2] [INFO] [1789537671.500389602] [planner_server]: 
+[planner_server-2] 	planner_server lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1789537671.503376588] [planner_server]: Creating
+[controller_server-1] [INFO] [1789537671.504619764] [local_costmap.local_costmap]: 
+[controller_server-1] 	local_costmap lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1789537671.505731086] [local_costmap.local_costmap]: Creating Costmap
+[lifecycle_manager-6] [INFO] [1789537671.506370600] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-6] [INFO] [1789537671.506397190] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-1] [INFO] [1789537671.506784051] [controller_server]: Configuring controller interface
+[controller_server-1] [INFO] [1789537671.506893047] [controller_server]: getting goal checker plugins..
+[controller_server-1] [INFO] [1789537671.506953937] [controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-1] [INFO] [1789537671.506982696] [local_costmap.local_costmap]: Configuring
+[planner_server-2] [INFO] [1789537671.510289258] [global_costmap.global_costmap]: 
+[planner_server-2] 	global_costmap lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1789537671.510750176] [local_costmap.local_costmap]: Using plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1789537671.511056934] [global_costmap.global_costmap]: Creating Costmap
+[controller_server-1] [INFO] [1789537671.515498243] [local_costmap.local_costmap]: SegmentationBuffer [camera]: Selection method = CONFIDENCE-BASED
+[controller_server-1] [INFO] [1789537671.522874931] [local_costmap.local_costmap]: Confidence is enabled for source camera
+[controller_server-1] [INFO] [1789537671.522939593] [local_costmap.local_costmap]: Initialized plugin "semantic_segmentation_layer"
+[controller_server-1] [INFO] [1789537671.522945604] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-1] [INFO] [1789537671.525651729] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-1] [INFO] [1789537671.533576609] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-1] [INFO] [1789537671.534434802] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-1] [INFO] [1789537671.534616006] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-1] [INFO] [1789537671.537151550] [controller_server]: Created controller : FollowPath of type dwb_core::DWBLocalPlanner
+[controller_server-1] [INFO] [1789537671.537956026] [controller_server]: Setting transform_tolerance to 0.200000
+[controller_server-1] [INFO] [1789537671.547153614] [controller_server]: Using critic "RotateToGoal" (dwb_critics::RotateToGoalCritic)
+[controller_server-1] [INFO] [1789537671.547535509] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789537671.547623646] [controller_server]: Using critic "Oscillation" (dwb_critics::OscillationCritic)
+[controller_server-1] [INFO] [1789537671.548354588] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789537671.548588120] [controller_server]: Using critic "BaseObstacle" (dwb_critics::BaseObstacleCritic)
+[controller_server-1] [INFO] [1789537671.549027984] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789537671.549463322] [controller_server]: Using critic "GoalAlign" (dwb_critics::GoalAlignCritic)
+[controller_server-1] [INFO] [1789537671.550085922] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789537671.550209703] [controller_server]: Using critic "PathAlign" (dwb_critics::PathAlignCritic)
+[controller_server-1] [INFO] [1789537671.551004281] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789537671.551411478] [controller_server]: Using critic "PathDist" (dwb_critics::PathDistCritic)
+[controller_server-1] [INFO] [1789537671.552078498] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789537671.552405510] [controller_server]: Using critic "GoalDist" (dwb_critics::GoalDistCritic)
+[controller_server-1] [INFO] [1789537671.552942669] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1789537671.552959175] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-6] [INFO] [1789537671.558761896] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-2] [INFO] [1789537671.559306988] [planner_server]: Configuring
+[planner_server-2] [INFO] [1789537671.559331939] [global_costmap.global_costmap]: Configuring
+[planner_server-2] [INFO] [1789537671.573972060] [global_costmap.global_costmap]: Using plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1789537671.586788393] [global_costmap.global_costmap]: SegmentationBuffer [camera]: Selection method = COST-BASED (max_cost)
+[planner_server-2] [INFO] [1789537671.596601965] [global_costmap.global_costmap]: Confidence is enabled for source camera
+[planner_server-2] [INFO] [1789537671.596688315] [global_costmap.global_costmap]: Initialized plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1789537671.596695658] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-2] [INFO] [1789537671.599868611] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-2] [INFO] [1789537671.610110199] [planner_server]: Created global planner plugin VascoV3 of type vasco_v3_navfn/VascoV3Navfn
+[planner_server-2] [INFO] [1789537671.625993916] [planner_server]: Configuring VASCO v3 NavFn planner: VascoV3
+[planner_server-2] [INFO] [1789537671.626028036] [planner_server]: VASCO v3 OSM preference: enabled
+[planner_server-2] [INFO] [1789537671.626036195] [planner_server]: VASCO v3 OSM parameters: weight=40.00 sigma=2.50 corridor=10.00 m lookahead=100.00 m
+[planner_server-2] [INFO] [1789537671.626056782] [planner_server]: Planner Server has VascoV3  planners available.
+[lifecycle_manager-6] [INFO] [1789537671.639874831] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[smoother_server-3] [INFO] [1789537671.640026221] [smoother_server]: Configuring smoother server
+[smoother_server-3] [INFO] [1789537671.646047880] [smoother_server]: Created smoother : SmoothPath of type nav2_constrained_smoother/ConstrainedSmoother
+[smoother_server-3] [INFO] [1789537671.650296600] [smoother_server]: Smoother Server has SmoothPath  smoothers available.
+[lifecycle_manager-6] [INFO] [1789537671.658558574] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-4] [INFO] [1789537671.658697066] [behavior_server]: Configuring
+[behavior_server-4] [INFO] [1789537671.664168250] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors/Spin
+[behavior_server-4] [INFO] [1789537671.664970081] [behavior_server]: Configuring spin
+[behavior_server-4] [INFO] [1789537671.673912044] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors/BackUp
+[behavior_server-4] [INFO] [1789537671.674680812] [behavior_server]: Configuring backup
+[behavior_server-4] [INFO] [1789537671.681068295] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors/DriveOnHeading
+[behavior_server-4] [INFO] [1789537671.681619628] [behavior_server]: Configuring drive_on_heading
+[behavior_server-4] [INFO] [1789537671.688337232] [behavior_server]: Creating behavior plugin assisted_teleop of type nav2_behaviors/AssistedTeleop
+[behavior_server-4] [INFO] [1789537671.689371146] [behavior_server]: Configuring assisted_teleop
+[behavior_server-4] [INFO] [1789537671.691182062] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors/Wait
+[behavior_server-4] [INFO] [1789537671.691717441] [behavior_server]: Configuring wait
+[lifecycle_manager-6] [INFO] [1789537671.695279354] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1789537671.695819583] [bt_navigator]: Configuring
+[lifecycle_manager-6] [INFO] [1789537671.800660051] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-1] [INFO] [1789537671.800835142] [controller_server]: Activating
+[controller_server-1] [INFO] [1789537671.800859448] [local_costmap.local_costmap]: Activating
+[controller_server-1] [INFO] [1789537671.800867466] [local_costmap.local_costmap]: Checking transform
+[controller_server-1] [INFO] [1789537671.800883280] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[segmentation_node-9] [INFO] [1789537671.828020061] [segmentation_node]: Loading ONNX model from: /root/refactoring-vasco/semantic-segmentation-demo/install/semantic_segmentation_node/share/semantic_segmentation_node/models/model.onnx
+[segmentation_node-9] [INFO] [1789537671.828731546] [segmentation_node]: Number of classes: 3
+[segmentation_node-9] [INFO] [1789537671.829216894] [segmentation_node]: Device setting: cpu
+[osm_context-7] [INFO] [1789537671.837883846] [osm_context]: RoadGraph loaded: 65 segments from /root/refactoring-vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands.osm
+[osm_context-7] [INFO] [1789537671.840888830] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
+[segmentation_node-9] [INFO] [1789537672.112979807] [segmentation_node]: Using provider: CPUExecutionProvider
+[segmentation_node-9] [INFO] [1789537672.113167865] [segmentation_node]: Model input type: tensor(float16) (FP16: True)
+[segmentation_node-9] [INFO] [1789537672.122364381] [segmentation_node]: Published LabelInfo with 3 classes
+[segmentation_node-9] [INFO] [1789537672.122537781] [segmentation_node]: Subscribing to: /depth_camera/image_raw
+[segmentation_node-9] [INFO] [1789537672.122678160] [segmentation_node]: Publishing mask to: /segmentation/mask
+[segmentation_node-9] [INFO] [1789537672.122813435] [segmentation_node]: Publishing confidence to: /segmentation/confidence
+[segmentation_node-9] [INFO] [1789537672.122946483] [segmentation_node]: Publishing label info to: /segmentation/label_info
+[controller_server-1] [INFO] [1789537672.300937482] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[road_centerline-8] [INFO] [1789537672.763881486] [road_centerline]: road_centreline (persistent-state centreline association) started.
+[road_centerline-8] [INFO] [1789537672.764888859] [road_centerline]: Received junction topology: 80 links.
+[controller_server-1] [INFO] [1789537672.800991088] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-1] [INFO] [1789537673.300935162] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-1] [INFO] [1789537673.800940054] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[osm_context-7] [WARN] [1789537674.216807748] [osm_context]: TF lookup failed (map -> base_link): Could not find a connection between 'base_link' and 'map' because they are not part of the same tree.Tf has two or more unconnected trees.
+[controller_server-1] [INFO] [1789537674.301011092] [local_costmap.local_costmap]: start
+[osm_context-7] [INFO] [1789537674.321302877] [osm_context]: Current Segment: 1 | Confidence: 0.41 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [INFO] [1789537674.503554739] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789537674.608399649] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[lifecycle_manager-6] [INFO] [1789537674.608431608] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-2] [INFO] [1789537674.608633355] [planner_server]: Activating
+[planner_server-2] [INFO] [1789537674.608660632] [global_costmap.global_costmap]: Activating
+[planner_server-2] [INFO] [1789537674.608668607] [global_costmap.global_costmap]: Checking transform
+[planner_server-2] [INFO] [1789537674.608738503] [global_costmap.global_costmap]: start
+[planner_server-2] [INFO] [1789537675.662389157] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789537675.767870186] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[lifecycle_manager-6] [INFO] [1789537675.767902143] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[smoother_server-3] [INFO] [1789537675.768125569] [smoother_server]: Activating
+[smoother_server-3] [INFO] [1789537675.768154009] [smoother_server]: Activating smoother: SmoothPath of type nav2_constrained_smoother::ConstrainedSmoother
+[smoother_server-3] [INFO] [1789537675.768164395] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789537675.871492528] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[lifecycle_manager-6] [INFO] [1789537675.871529136] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-4] [INFO] [1789537675.871818849] [behavior_server]: Activating
+[behavior_server-4] [INFO] [1789537675.871838855] [behavior_server]: Activating spin
+[behavior_server-4] [INFO] [1789537675.871846276] [behavior_server]: Activating backup
+[behavior_server-4] [INFO] [1789537675.871852090] [behavior_server]: Activating drive_on_heading
+[behavior_server-4] [INFO] [1789537675.871857267] [behavior_server]: Activating assisted_teleop
+[behavior_server-4] [INFO] [1789537675.871862922] [behavior_server]: Activating wait
+[behavior_server-4] [INFO] [1789537675.871870412] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789537675.976230991] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[lifecycle_manager-6] [INFO] [1789537675.976262333] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1789537675.976579632] [bt_navigator]: Activating
+[bt_navigator-5] [INFO] [1789537676.022647208] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1789537676.126293521] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[lifecycle_manager-6] [INFO] [1789537676.126324965] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-6] [INFO] [1789537676.126345470] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[osm_context-7] [INFO] [1789537677.347620191] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537680.381962778] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537683.456734689] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
+[planner_server-2] [INFO] [1789537684.132262337] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 8.537 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[osm_context-7] [INFO] [1789537686.494887866] [osm_context]: Current Segment: 1 | Confidence: 0.52 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537689.496020786] [osm_context]: Current Segment: 1 | Confidence: 0.52 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537692.593932962] [osm_context]: Current Segment: 1 | Confidence: 0.53 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537695.598219103] [osm_context]: Current Segment: 1 | Confidence: 0.53 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537698.605687829] [osm_context]: Current Segment: 1 | Confidence: 0.52 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537701.615739720] [osm_context]: Current Segment: 1 | Confidence: 0.48 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537704.650467765] [osm_context]: Current Segment: 1 | Confidence: 0.48 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537707.761046661] [osm_context]: Current Segment: 1 | Confidence: 0.52 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537710.822034528] [osm_context]: Current Segment: 1 | Confidence: 0.52 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1789537713.865773094] [osm_context]: Current Segment: 0 | Confidence: 0.45 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537716.910206841] [osm_context]: Current Segment: 0 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537719.977340867] [osm_context]: Current Segment: 0 | Confidence: 0.46 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537722.996550499] [osm_context]: Current Segment: 0 | Confidence: 0.45 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537726.046813352] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537729.108807972] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537732.202085264] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537735.246907142] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[bt_navigator-5] [INFO] [1789537736.900422482] [bt_navigator]: Begin navigating from current location (18.98, 20.02) to (7.51, 44.73)
+[planner_server-2] [INFO] [1789537736.904104916] [planner_server]: VASCO v3 received OSM graph path with 5 poses
+[planner_server-2] [INFO] [1789537736.904308867] [planner_server]: VASCO v3 received OSM route #1 with 3 segments
+[osm_context-7] [INFO] [1789537738.306937187] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537738.509726041] [planner_server]: VASCO v3 built cached OSM preference field for route #1 (4000 x 4000)
+[planner_server-2] [INFO] [1789537738.653353780] [planner_server]: VASCO v3 generated NavFn path with 1090 poses
+[planner_server-2] [WARN] [1789537738.653673988] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 0.6250 Hz
+[smoother_server-3] [INFO] [1789537738.673935512] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537738.721512005] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537738.721555971] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
+[controller_server-1] [WARN] [1789537739.142963211] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537739.619380835] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537739.837579108] [planner_server]: VASCO v3 generated NavFn path with 1113 poses
+[planner_server-2] [WARN] [1789537739.837755232] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537740.117011712] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537740.592034024] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537741.007311188] [planner_server]: VASCO v3 generated NavFn path with 1075 poses
+[planner_server-2] [WARN] [1789537741.007452804] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537741.065961527] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537741.343679064] [osm_context]: Current Segment: 0 | Confidence: 0.33 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537741.999943848] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537742.160879077] [planner_server]: VASCO v3 generated NavFn path with 1057 poses
+[planner_server-2] [WARN] [1789537742.161122640] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537742.493672407] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537742.969913490] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537743.316451619] [planner_server]: VASCO v3 generated NavFn path with 1069 poses
+[planner_server-2] [WARN] [1789537743.316602174] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537743.895918381] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537744.372275649] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537744.395977314] [osm_context]: Current Segment: 0 | Confidence: 0.35 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537744.470725125] [planner_server]: VASCO v3 generated NavFn path with 1068 poses
+[planner_server-2] [WARN] [1789537744.471324595] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537744.838259565] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537745.305091176] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537745.791111740] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537746.290147872] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537746.771043626] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537747.247633019] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [WARN] [1789537747.291383692] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537747.291445535] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537747.291457335] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537747.310681197] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[osm_context-7] [INFO] [1789537747.444188520] [osm_context]: Current Segment: 0 | Confidence: 0.35 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537747.728738666] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [WARN] [1789537748.141527745] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537748.141579023] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537748.141590464] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[bt_navigator-5] [ERROR] [1789537748.180944498] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+[controller_server-1] [INFO] [1789537748.181107699] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[bt_navigator-5] [WARN] [1789537748.186318510] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[controller_server-1] [WARN] [1789537748.205332291] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1789537748.205362200] [controller_server]: Goal was canceled. Stopping the robot.
+[controller_server-1] [INFO] [1789537748.205367464] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[planner_server-2] [INFO] [1789537748.205667393] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [WARN] [1789537749.329676042] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537749.329732416] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537749.329744749] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537749.346518569] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [INFO] [1789537749.860581717] [planner_server]: VASCO v3 generated NavFn path with 959 poses
+[planner_server-2] [WARN] [1789537749.860719092] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 2.0000 Hz
+[smoother_server-3] [INFO] [1789537749.876800093] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537749.919976118] [controller_server]: Received a goal, begin computing control effort.
+[osm_context-7] [INFO] [1789537750.481696911] [osm_context]: Current Segment: 0 | Confidence: 0.31 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537751.030548047] [planner_server]: VASCO v3 generated NavFn path with 959 poses
+[planner_server-2] [WARN] [1789537751.030676961] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537752.199063161] [planner_server]: VASCO v3 generated NavFn path with 957 poses
+[planner_server-2] [WARN] [1789537752.199264635] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537753.370912981] [planner_server]: VASCO v3 generated NavFn path with 957 poses
+[planner_server-2] [WARN] [1789537753.371049147] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537753.551302978] [osm_context]: Current Segment: 0 | Confidence: 0.31 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537754.548187220] [planner_server]: VASCO v3 generated NavFn path with 957 poses
+[planner_server-2] [WARN] [1789537754.548356051] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537755.731055243] [planner_server]: VASCO v3 generated NavFn path with 957 poses
+[planner_server-2] [WARN] [1789537755.731186588] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537756.602408693] [osm_context]: Current Segment: 0 | Confidence: 0.31 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537756.981032686] [planner_server]: VASCO v3 generated NavFn path with 957 poses
+[planner_server-2] [WARN] [1789537756.981340435] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537758.218454259] [planner_server]: VASCO v3 generated NavFn path with 957 poses
+[planner_server-2] [WARN] [1789537758.218786438] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537759.455372525] [planner_server]: VASCO v3 generated NavFn path with 955 poses
+[planner_server-2] [WARN] [1789537759.455680504] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537759.681637797] [osm_context]: Current Segment: 0 | Confidence: 0.31 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537760.678010426] [planner_server]: VASCO v3 generated NavFn path with 955 poses
+[planner_server-2] [WARN] [1789537760.678363318] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537761.946044121] [planner_server]: VASCO v3 generated NavFn path with 955 poses
+[planner_server-2] [WARN] [1789537761.946348933] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537762.768041332] [osm_context]: Current Segment: 0 | Confidence: 0.31 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537763.187626946] [planner_server]: VASCO v3 generated NavFn path with 955 poses
+[planner_server-2] [WARN] [1789537763.187908765] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537764.421830856] [planner_server]: VASCO v3 generated NavFn path with 955 poses
+[planner_server-2] [WARN] [1789537764.422107588] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537765.625211409] [planner_server]: VASCO v3 generated NavFn path with 955 poses
+[planner_server-2] [WARN] [1789537765.625361514] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537765.865979561] [osm_context]: Current Segment: 0 | Confidence: 0.31 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537766.791150537] [planner_server]: VASCO v3 generated NavFn path with 955 poses
+[planner_server-2] [WARN] [1789537766.791278365] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537767.961478933] [planner_server]: VASCO v3 generated NavFn path with 1075 poses
+[planner_server-2] [WARN] [1789537767.961620147] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537768.900824380] [osm_context]: Current Segment: 0 | Confidence: 0.31 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537769.137313677] [planner_server]: VASCO v3 generated NavFn path with 1048 poses
+[planner_server-2] [WARN] [1789537769.137441973] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537769.500251350] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [ERROR] [1789537769.500312943] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1789537769.500371419] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1789537769.516512470] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[controller_server-1] [INFO] [1789537769.517800426] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537769.967980829] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [ERROR] [1789537769.968028533] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1789537769.968086998] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[behavior_server-4] [INFO] [1789537769.987028040] [behavior_server]: Running spin
+[behavior_server-4] [INFO] [1789537769.987131595] [behavior_server]: Turning 1.57 for spin behavior.
+[planner_server-2] [INFO] [1789537770.416702197] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 84.804 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[behavior_server-4] [INFO] [1789537771.887359177] [behavior_server]: spin completed successfully
+[osm_context-7] [INFO] [1789537771.983773553] [osm_context]: Current Segment: 0 | Confidence: 0.31 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537772.070480731] [planner_server]: VASCO v3 generated NavFn path with 1050 poses
+[planner_server-2] [WARN] [1789537772.070634088] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[smoother_server-3] [INFO] [1789537772.086731839] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537772.126905343] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537772.306824089] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537772.777530212] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537773.250235315] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537773.251249321] [planner_server]: VASCO v3 generated NavFn path with 1046 poses
+[planner_server-2] [WARN] [1789537773.251514616] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537773.720707427] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537774.193713935] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537774.398247449] [planner_server]: VASCO v3 generated NavFn path with 1048 poses
+[planner_server-2] [WARN] [1789537774.398396557] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537775.020064663] [osm_context]: Current Segment: 0 | Confidence: 0.39 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537775.139357302] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537775.543766180] [planner_server]: VASCO v3 generated NavFn path with 1025 poses
+[planner_server-2] [WARN] [1789537775.543930539] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537775.615054802] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537776.095810472] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537776.576979466] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537776.699349230] [planner_server]: VASCO v3 generated NavFn path with 1008 poses
+[planner_server-2] [WARN] [1789537776.699892219] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537777.041641284] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537777.519350910] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537777.883335179] [planner_server]: VASCO v3 generated NavFn path with 1097 poses
+[planner_server-2] [WARN] [1789537777.883522619] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537777.990924315] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537778.031046263] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537778.464241999] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537778.944082528] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537779.035574227] [planner_server]: VASCO v3 generated NavFn path with 1099 poses
+[planner_server-2] [WARN] [1789537779.035718200] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537779.407162320] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537779.834553378] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537780.217756700] [planner_server]: VASCO v3 generated NavFn path with 1091 poses
+[planner_server-2] [WARN] [1789537780.217915897] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537780.270627055] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537780.673785426] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537781.051427962] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537781.059494174] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537781.444992953] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537782.276923823] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537782.744205708] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537783.225606392] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [WARN] [1789537783.490920873] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537783.491349419] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537783.491362125] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537783.506510715] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[controller_server-1] [WARN] [1789537783.716872361] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [WARN] [1789537784.102254108] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537784.102309281] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537784.102321432] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[osm_context-7] [INFO] [1789537784.103107440] [osm_context]: Current Segment: 0 | Confidence: 0.37 | Visible Segments: 12 | Visible Intersections: 6
+[bt_navigator-5] [ERROR] [1789537784.136766288] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+[behavior_server-4] [INFO] [1789537784.137144416] [behavior_server]: Running wait
+[bt_navigator-5] [WARN] [1789537784.137429523] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[controller_server-1] [WARN] [1789537784.193485947] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1789537784.193513482] [controller_server]: Goal was canceled. Stopping the robot.
+[controller_server-1] [INFO] [1789537784.193518635] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[osm_context-7] [INFO] [1789537787.131541631] [osm_context]: Current Segment: 0 | Confidence: 0.36 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537787.489703237] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 99.971 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[behavior_server-4] [INFO] [1789537789.737293526] [behavior_server]: wait completed successfully
+[osm_context-7] [INFO] [1789537790.148575331] [osm_context]: Current Segment: 0 | Confidence: 0.36 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [WARN] [1789537790.233216880] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537790.233682796] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537790.233697247] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537790.247664462] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [INFO] [1789537790.913050222] [planner_server]: VASCO v3 generated NavFn path with 965 poses
+[planner_server-2] [WARN] [1789537790.913205405] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 1.6667 Hz
+[smoother_server-3] [INFO] [1789537790.927861540] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537790.967863079] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537791.161821388] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537791.626819607] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537792.080523405] [planner_server]: VASCO v3 generated NavFn path with 957 poses
+[planner_server-2] [WARN] [1789537792.080990305] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537792.103063126] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537792.594999367] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537793.066530286] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537793.205781531] [osm_context]: Current Segment: 23 | Confidence: 0.33 | Visible Segments: 14 | Visible Intersections: 6
+[planner_server-2] [WARN] [1789537793.518858153] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537793.518907108] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537793.518917146] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1789537793.535527348] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537793.537608782] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[controller_server-1] [WARN] [1789537794.021966372] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [WARN] [1789537794.164705834] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537794.164755786] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537794.164767105] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1789537794.178708970] [controller_server]: Goal was canceled. Stopping the robot.
+[controller_server-1] [INFO] [1789537794.178732743] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[behavior_server-4] [INFO] [1789537794.179070050] [behavior_server]: Running backup
+[behavior_server-4] [INFO] [1789537794.179136807] [behavior_server]: DriveOnHeading: no acceleration or deceleration limits set
+[osm_context-7] [INFO] [1789537796.225449165] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537799.325320792] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537802.428795139] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[behavior_server-4] [INFO] [1789537803.180768449] [behavior_server]: backup completed successfully
+[planner_server-2] [INFO] [1789537803.401762552] [planner_server]: VASCO v3 generated NavFn path with 1020 poses
+[planner_server-2] [WARN] [1789537803.402675446] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[smoother_server-3] [INFO] [1789537803.419472254] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537803.478087808] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537803.541711823] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537804.220363346] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537804.627004960] [planner_server]: VASCO v3 generated NavFn path with 953 poses
+[planner_server-2] [WARN] [1789537804.627874976] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537804.846412379] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537805.319623138] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537805.456279562] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537805.785765969] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [WARN] [1789537806.051614400] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537806.051664462] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537806.051673524] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537806.067640709] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[controller_server-1] [WARN] [1789537806.259570202] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537806.733899572] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537807.115321804] [planner_server]: VASCO v3 generated NavFn path with 877 poses
+[planner_server-2] [WARN] [1789537807.115467989] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 1.1111 Hz
+[controller_server-1] [WARN] [1789537807.672613061] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537808.042428985] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537808.515937459] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537808.543961779] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[planner_server-2] [WARN] [1789537808.563076963] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537808.563144344] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.51, 44.73)
+[planner_server-2] [WARN] [1789537808.563159373] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537808.577592443] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [INFO] [1789537808.776301829] [planner_server]: VASCO v3 generated NavFn path with 873 poses
+[planner_server-2] [WARN] [1789537808.776440353] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537808.978758605] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537809.464679583] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537809.948114277] [planner_server]: VASCO v3 generated NavFn path with 869 poses
+[planner_server-2] [WARN] [1789537809.948277336] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537809.961549293] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537810.430539093] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537810.907376167] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537811.155414681] [planner_server]: VASCO v3 generated NavFn path with 881 poses
+[planner_server-2] [WARN] [1789537811.155558180] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537811.381509498] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537811.636163617] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537811.842209355] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537812.313216259] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537812.314421819] [planner_server]: VASCO v3 generated NavFn path with 881 poses
+[planner_server-2] [WARN] [1789537812.314541003] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537812.780954010] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537813.210462508] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537813.513975237] [planner_server]: VASCO v3 generated NavFn path with 881 poses
+[planner_server-2] [WARN] [1789537813.514115758] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537813.641884856] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537814.003739283] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [ERROR] [1789537814.433031291] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.433100015] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537814.433218430] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [WARN] [1789537814.433312547] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [ERROR] [1789537814.436646275] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.436670526] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537814.436752876] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.490315543] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.490350666] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537814.490433647] [controller_server]: No valid trajectories out of 419! 
+[planner_server-2] [INFO] [1789537814.509146277] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 122.940 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [ERROR] [1789537814.542921906] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.542959569] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537814.543035277] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.597268497] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.597305573] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537814.597408946] [controller_server]: No valid trajectories out of 419! 
+[planner_server-2] [INFO] [1789537814.683073756] [planner_server]: VASCO v3 generated NavFn path with 883 poses
+[planner_server-2] [WARN] [1789537814.683215945] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537814.724065768] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [ERROR] [1789537814.840153444] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.840882266] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537814.841323333] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537814.841365385] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1789537814.841440626] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1789537814.857704114] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[controller_server-1] [INFO] [1789537814.858499370] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [ERROR] [1789537815.013681285] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.013726257] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537815.013805429] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [WARN] [1789537815.013875746] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [ERROR] [1789537815.018510710] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.018664253] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537815.019365722] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.071539698] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.071869111] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537815.072109804] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.124729188] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.125064562] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537815.125172322] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.178244691] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.178279236] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537815.178840551] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.231068678] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.231104010] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537815.231205671] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.284069776] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.284102332] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537815.284187410] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537815.284205590] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1789537815.284218916] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1789537815.297599012] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[planner_server-2] [INFO] [1789537815.297772118] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [INFO] [1789537816.159213680] [planner_server]: VASCO v3 generated NavFn path with 883 poses
+[planner_server-2] [WARN] [1789537816.159346463] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 1.4286 Hz
+[smoother_server-3] [INFO] [1789537816.177841472] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537816.217936672] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537816.309087086] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537816.672645071] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537817.063018983] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537817.331727415] [planner_server]: VASCO v3 generated NavFn path with 878 poses
+[planner_server-2] [WARN] [1789537817.332209426] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537817.430673016] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537817.788279699] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537817.811420049] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537818.456287813] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537818.505085499] [planner_server]: VASCO v3 generated NavFn path with 885 poses
+[planner_server-2] [WARN] [1789537818.505253792] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537819.457098322] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537819.677939357] [planner_server]: VASCO v3 generated NavFn path with 883 poses
+[planner_server-2] [WARN] [1789537819.678083254] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537820.473998465] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537820.852931007] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537820.854647632] [planner_server]: VASCO v3 generated NavFn path with 884 poses
+[planner_server-2] [WARN] [1789537820.854779509] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537820.927093478] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537821.385386773] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537821.845674240] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537822.024657320] [planner_server]: VASCO v3 generated NavFn path with 884 poses
+[planner_server-2] [WARN] [1789537822.024819892] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537822.311415838] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537822.795056312] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537823.195807951] [planner_server]: VASCO v3 generated NavFn path with 888 poses
+[planner_server-2] [WARN] [1789537823.195944545] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537823.290793428] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537823.770969194] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537823.926660747] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537824.252015307] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537824.365915399] [planner_server]: VASCO v3 generated NavFn path with 888 poses
+[planner_server-2] [WARN] [1789537824.366077749] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537824.737994893] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537825.204092794] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537825.532474566] [planner_server]: VASCO v3 generated NavFn path with 886 poses
+[planner_server-2] [WARN] [1789537825.532602088] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[bt_navigator-5] [WARN] [1789537826.373116592] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[controller_server-1] [INFO] [1789537826.666891711] [local_costmap.local_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 133.638 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [WARN] [1789537826.671195686] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537826.703379621] [planner_server]: VASCO v3 generated NavFn path with 891 poses
+[planner_server-2] [WARN] [1789537826.703516318] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537827.019948886] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537827.159835365] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537827.873384541] [planner_server]: VASCO v3 generated NavFn path with 890 poses
+[planner_server-2] [WARN] [1789537827.873912710] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537828.141763209] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537829.039148378] [planner_server]: VASCO v3 generated NavFn path with 891 poses
+[planner_server-2] [WARN] [1789537829.039298592] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537829.334723171] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537829.740904001] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537830.059762517] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537830.220045762] [planner_server]: VASCO v3 generated NavFn path with 892 poses
+[planner_server-2] [WARN] [1789537830.220166810] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537830.501272744] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 137.038 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [WARN] [1789537830.767122099] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537831.451562776] [planner_server]: VASCO v3 generated NavFn path with 892 poses
+[controller_server-1] [WARN] [1789537832.455259585] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537832.687943758] [planner_server]: VASCO v3 generated NavFn path with 885 poses
+[planner_server-2] [WARN] [1789537832.688117973] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537833.099956952] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537833.111418328] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537833.917304156] [planner_server]: VASCO v3 generated NavFn path with 887 poses
+[planner_server-2] [WARN] [1789537833.917854264] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537834.589173995] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537835.164148534] [planner_server]: VASCO v3 generated NavFn path with 886 poses
+[planner_server-2] [WARN] [1789537835.164309711] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537835.294341155] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537835.924236721] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537836.165179015] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537836.390610919] [planner_server]: VASCO v3 generated NavFn path with 885 poses
+[planner_server-2] [WARN] [1789537836.390765321] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537836.705745576] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537837.218579109] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537837.631213015] [planner_server]: VASCO v3 generated NavFn path with 888 poses
+[planner_server-2] [WARN] [1789537837.631395518] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537837.906983167] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537838.880915781] [planner_server]: VASCO v3 generated NavFn path with 889 poses
+[planner_server-2] [WARN] [1789537838.881085900] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537839.214462716] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537839.258754220] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1789537840.107929867] [local_costmap.local_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 144.538 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-2] [INFO] [1789537840.114267374] [planner_server]: VASCO v3 generated NavFn path with 962 poses
+[planner_server-2] [WARN] [1789537840.114445086] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537840.117267770] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [ERROR] [1789537840.117311611] [controller_server]: Failed to make progress
+[controller_server-1] [WARN] [1789537840.117349470] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1789537840.137658747] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[bt_navigator-5] [WARN] [1789537840.233189870] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to local_costmap/clear_entirely_local_costmap.
+[behavior_server-4] [INFO] [1789537840.234326205] [behavior_server]: Running spin
+[behavior_server-4] [INFO] [1789537840.234421307] [behavior_server]: Turning 1.57 for spin behavior.
+[behavior_server-4] [WARN] [1789537840.434733717] [behavior_server]: Collision Ahead - Exiting Spin
+[behavior_server-4] [WARN] [1789537840.434776538] [behavior_server]: spin failed
+[behavior_server-4] [WARN] [1789537840.434786540] [behavior_server]: [spin] [ActionServer] Aborting handle.
+[behavior_server-4] [INFO] [1789537840.457927351] [behavior_server]: Running wait
+[osm_context-7] [INFO] [1789537842.234480694] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[bt_navigator-5] [INFO] [1789537843.917511712] [bt_navigator]: Received goal preemption request
+[bt_navigator-5] [INFO] [1789537843.917696967] [bt_navigator]: Begin navigating from current location (19.19, 23.84) to (8.73, 9.38)
+[planner_server-2] [INFO] [1789537843.918181899] [planner_server]: VASCO v3 received OSM graph path with 5 poses
+[planner_server-2] [INFO] [1789537843.918356880] [planner_server]: VASCO v3 received OSM route #2 with 3 segments
+[osm_context-7] [INFO] [1789537845.280526990] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[behavior_server-4] [INFO] [1789537846.158102003] [behavior_server]: wait completed successfully
+[planner_server-2] [INFO] [1789537847.878522492] [planner_server]: VASCO v3 built cached OSM preference field for route #2 (4000 x 4000)
+[planner_server-2] [INFO] [1789537848.030317046] [planner_server]: VASCO v3 generated NavFn path with 713 poses
+[planner_server-2] [WARN] [1789537848.030464652] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 0.6667 Hz
+[smoother_server-3] [INFO] [1789537848.049220219] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537848.089757426] [controller_server]: Received a goal, begin computing control effort.
+[osm_context-7] [INFO] [1789537848.290116225] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537848.462785719] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537849.049939363] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537849.217341080] [planner_server]: VASCO v3 generated NavFn path with 715 poses
+[planner_server-2] [WARN] [1789537849.217483664] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537849.613728201] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537850.180436189] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537850.411009218] [planner_server]: VASCO v3 generated NavFn path with 720 poses
+[planner_server-2] [WARN] [1789537850.411139772] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537850.758903037] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537851.346749685] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537851.361145779] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537851.914737910] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [WARN] [1789537851.952100737] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537851.952452147] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (8.73, 9.38)
+[planner_server-2] [WARN] [1789537851.952465387] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537851.968258458] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[controller_server-1] [WARN] [1789537852.468268395] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537852.797853214] [planner_server]: VASCO v3 generated NavFn path with 722 poses
+[planner_server-2] [WARN] [1789537852.798002270] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 1.4286 Hz
+[controller_server-1] [WARN] [1789537853.028167541] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537853.582021545] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537853.996323962] [planner_server]: VASCO v3 generated NavFn path with 722 poses
+[planner_server-2] [WARN] [1789537853.996553432] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537854.123377133] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537854.378176913] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537854.564747381] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537855.019087578] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537855.196865660] [planner_server]: VASCO v3 generated NavFn path with 722 poses
+[planner_server-2] [WARN] [1789537855.197541189] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537855.496713887] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537855.946512612] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537856.392975473] [planner_server]: VASCO v3 generated NavFn path with 722 poses
+[planner_server-2] [WARN] [1789537856.393642130] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537856.420111614] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537856.901817268] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537857.394737089] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537857.591263297] [planner_server]: VASCO v3 generated NavFn path with 722 poses
+[planner_server-2] [WARN] [1789537857.591415851] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537857.596753844] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537858.706885633] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537858.781012082] [planner_server]: VASCO v3 generated NavFn path with 722 poses
+[planner_server-2] [WARN] [1789537858.781274289] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537859.184634743] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537859.184698527] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.234856383] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.285493444] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.335711787] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.386005087] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.436590146] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.486812204] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.537037194] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.587254404] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1789537859.639193381] [controller_server]: Received plan with zero length
+[controller_server-1] [ERROR] [1789537859.639233245] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1789537859.639273470] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1789537859.658292390] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[controller_server-1] [INFO] [1789537859.659561451] [controller_server]: Received a goal, begin computing control effort.
+[planner_server-2] [INFO] [1789537859.970094155] [planner_server]: VASCO v3 generated NavFn path with 716 poses
+[planner_server-2] [WARN] [1789537859.970691261] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537860.219812943] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [ERROR] [1789537860.219862764] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1789537860.219910796] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[bt_navigator-5] [WARN] [1789537860.247513549] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
+[bt_navigator-5] [ERROR] [1789537860.247590049] [bt_navigator]: Goal failed
+[osm_context-7] [INFO] [1789537860.470313477] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537863.582484483] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537866.594674090] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537869.618070590] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537872.621181679] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537872.950574921] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 172.838 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[osm_context-7] [INFO] [1789537875.626270285] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537878.649210049] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537881.680815573] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537884.706147927] [osm_context]: Current Segment: 23 | Confidence: 0.34 | Visible Segments: 14 | Visible Intersections: 6
+[bt_navigator-5] [INFO] [1789537885.123927887] [bt_navigator]: Begin navigating from current location (20.44, 22.94) to (6.14, 7.02)
+[planner_server-2] [INFO] [1789537885.127833785] [planner_server]: VASCO v3 received OSM graph path with 5 poses
+[planner_server-2] [INFO] [1789537885.127970892] [planner_server]: VASCO v3 received OSM route #3 with 3 segments
+[planner_server-2] [INFO] [1789537886.932884256] [planner_server]: VASCO v3 built cached OSM preference field for route #3 (4000 x 4000)
+[planner_server-2] [INFO] [1789537887.084826338] [planner_server]: VASCO v3 generated NavFn path with 882 poses
+[planner_server-2] [WARN] [1789537887.084952559] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 0.5882 Hz
+[smoother_server-3] [INFO] [1789537887.104500035] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537887.154484637] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537887.451881137] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537887.733785733] [osm_context]: Current Segment: 23 | Confidence: 0.31 | Visible Segments: 14 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537887.874929852] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537888.282127851] [planner_server]: VASCO v3 generated NavFn path with 876 poses
+[planner_server-2] [WARN] [1789537888.282277379] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537888.319274752] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537888.785864426] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537889.191578819] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537889.475232474] [planner_server]: VASCO v3 generated NavFn path with 858 poses
+[planner_server-2] [WARN] [1789537889.475380864] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537889.588196300] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537890.017733990] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537890.484418480] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537890.661963166] [planner_server]: VASCO v3 generated NavFn path with 839 poses
+[planner_server-2] [WARN] [1789537890.662108436] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537890.839743753] [osm_context]: Current Segment: 0 | Confidence: 0.41 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537890.909298075] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537891.363921538] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537891.796455852] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537891.853625255] [planner_server]: VASCO v3 generated NavFn path with 824 poses
+[planner_server-2] [WARN] [1789537891.854154983] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537892.224765029] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537892.679622138] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537893.051592172] [planner_server]: VASCO v3 generated NavFn path with 808 poses
+[planner_server-2] [WARN] [1789537893.052231313] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537893.849418829] [osm_context]: Current Segment: 0 | Confidence: 0.43 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537893.909859061] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537894.239314425] [planner_server]: VASCO v3 generated NavFn path with 791 poses
+[planner_server-2] [WARN] [1789537894.239452308] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537895.026925308] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [ERROR] [1789537895.031817700] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.039347624] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.039549299] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.093009360] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.093429713] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.093710664] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.148340730] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.148396465] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.148527464] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.203515454] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.203563241] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.203672502] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.258199086] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.258243508] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.258343651] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.313006749] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.313046396] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.313142792] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.367843444] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.367884082] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.368035384] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.423704705] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.423743420] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.423825945] [controller_server]: No valid trajectories out of 419! 
+[planner_server-2] [INFO] [1789537895.425215776] [planner_server]: VASCO v3 generated NavFn path with 778 poses
+[planner_server-2] [WARN] [1789537895.425367392] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [ERROR] [1789537895.480498524] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.480541398] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537895.480624752] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537895.480643671] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1789537895.481178967] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1789537895.496750327] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[controller_server-1] [INFO] [1789537895.497172229] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537896.587053630] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537896.618878248] [planner_server]: VASCO v3 generated NavFn path with 778 poses
+[planner_server-2] [WARN] [1789537896.619541815] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537896.943758846] [osm_context]: Current Segment: 0 | Confidence: 0.43 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [WARN] [1789537897.021670118] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537897.770973009] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537897.809618518] [planner_server]: VASCO v3 generated NavFn path with 766 poses
+[planner_server-2] [WARN] [1789537897.809769496] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537898.536686618] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537898.996785709] [planner_server]: VASCO v3 generated NavFn path with 807 poses
+[planner_server-2] [WARN] [1789537898.996927842] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537899.290538027] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537899.959820011] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[controller_server-1] [ERROR] [1789537900.050307692] [DWBLocalPlanner]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537900.050378130] [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+[controller_server-1] [WARN] [1789537900.050456252] [controller_server]: No valid trajectories out of 419! 
+[controller_server-1] [ERROR] [1789537900.050475682] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1789537900.050874253] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[bt_navigator-5] [ERROR] [1789537900.084886189] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for compute_path_to_pose in node halt!
+[behavior_server-4] [INFO] [1789537900.085098632] [behavior_server]: Running backup
+[bt_navigator-5] [WARN] [1789537900.085267694] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[behavior_server-4] [WARN] [1789537900.085293875] [behavior_server]: Collision Ahead - Exiting DriveOnHeading
+[behavior_server-4] [WARN] [1789537900.085303480] [behavior_server]: backup failed
+[behavior_server-4] [WARN] [1789537900.085308619] [behavior_server]: [backup] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1789537900.107442032] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[planner_server-2] [INFO] [1789537900.189511198] [planner_server]: VASCO v3 generated NavFn path with 771 poses
+[planner_server-2] [WARN] [1789537900.189651626] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[bt_navigator-5] [WARN] [1789537900.190880860] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to local_costmap/clear_entirely_local_costmap.
+[behavior_server-4] [INFO] [1789537900.191145707] [behavior_server]: Running spin
+[behavior_server-4] [INFO] [1789537900.191193411] [behavior_server]: Turning 1.57 for spin behavior.
+[behavior_server-4] [WARN] [1789537900.391338370] [behavior_server]: Collision Ahead - Exiting Spin
+[behavior_server-4] [WARN] [1789537900.391367367] [behavior_server]: spin failed
+[behavior_server-4] [WARN] [1789537900.391373538] [behavior_server]: [spin] [ActionServer] Aborting handle.
+[behavior_server-4] [INFO] [1789537900.415559687] [behavior_server]: Running wait
+[osm_context-7] [INFO] [1789537903.056156961] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537906.148515730] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[behavior_server-4] [INFO] [1789537906.215702930] [behavior_server]: wait completed successfully
+[planner_server-2] [WARN] [1789537906.740528633] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537906.740581681] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (6.14, 7.02)
+[planner_server-2] [WARN] [1789537906.740592264] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537906.755473529] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[bt_navigator-5] [WARN] [1789537906.840345158] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to global_costmap/clear_entirely_global_costmap.
+[behavior_server-4] [INFO] [1789537906.840725957] [behavior_server]: Running backup
+[osm_context-7] [INFO] [1789537909.261484328] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[osm_context-7] [INFO] [1789537912.356631571] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[behavior_server-4] [INFO] [1789537913.941382455] [behavior_server]: backup completed successfully
+[osm_context-7] [INFO] [1789537915.461866858] [osm_context]: Current Segment: 0 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537916.226523695] [planner_server]: VASCO v3 generated NavFn path with 761 poses
+[planner_server-2] [WARN] [1789537916.226658915] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 0.5263 Hz
+[smoother_server-3] [INFO] [1789537916.245734117] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1789537916.275720710] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1789537916.740145748] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1789537917.424110934] [planner_server]: VASCO v3 generated NavFn path with 757 poses
+[planner_server-2] [WARN] [1789537917.424264375] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [WARN] [1789537917.983411657] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1789537918.554463898] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537918.604230248] [planner_server]: VASCO v3 generated NavFn path with 752 poses
+[planner_server-2] [WARN] [1789537918.604375525] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[controller_server-1] [WARN] [1789537918.813691929] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537919.236758425] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1789537919.727204730] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [WARN] [1789537919.792813912] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537919.792858292] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (6.14, 7.02)
+[planner_server-2] [WARN] [1789537919.792868685] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537919.805481532] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[bt_navigator-5] [WARN] [1789537919.840371427] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to global_costmap/clear_entirely_global_costmap.
+[bt_navigator-5] [ERROR] [1789537919.862650620] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+[controller_server-1] [INFO] [1789537919.862877818] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[bt_navigator-5] [WARN] [1789537919.868027415] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[bt_navigator-5] [WARN] [1789537919.953371565] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to local_costmap/clear_entirely_local_costmap.
+[behavior_server-4] [INFO] [1789537919.954156558] [behavior_server]: Running spin
+[behavior_server-4] [INFO] [1789537919.954212969] [behavior_server]: Turning 1.57 for spin behavior.
+[controller_server-1] [WARN] [1789537920.159687618] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1789537920.159718131] [controller_server]: Goal was canceled. Stopping the robot.
+[controller_server-1] [INFO] [1789537920.159723678] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[osm_context-7] [INFO] [1789537921.573948919] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[behavior_server-4] [INFO] [1789537922.354382072] [behavior_server]: spin completed successfully
+[planner_server-2] [WARN] [1789537923.094936886] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1789537923.094998808] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (6.14, 7.02)
+[planner_server-2] [WARN] [1789537923.095010996] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1789537923.108224763] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [INFO] [1789537924.115329396] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537924.115478392] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 1.2500 Hz
+[smoother_server-3] [INFO] [1789537924.130188466] [smoother_server]: Received a path to smooth.
+[smoother_server-3] WARNING: Logging before InitGoogleLogging() is written to STDERR
+[smoother_server-3] W0916 05:52:04.138628 56661 residual_block.cc:129] 
+[smoother_server-3] 
+[smoother_server-3] Error in evaluating the ResidualBlock.
+[smoother_server-3] 
+[smoother_server-3] There are two possible reasons. Either the CostFunction did not evaluate and fill all    
+[smoother_server-3] residual and jacobians that were requested or there was a non-finite value (nan/infinite)
+[smoother_server-3] generated during the or jacobian computation. 
+[smoother_server-3] 
+[smoother_server-3] Residual Block size: 3 parameter blocks x 4 residuals
+[smoother_server-3] 
+[smoother_server-3] For each parameter block, the value of the parameters are printed in the first column   
+[smoother_server-3] and the value of the jacobian under the corresponding residual. If a ParameterBlock was 
+[smoother_server-3] held constant then the corresponding jacobian is printed as 'Not Computed'. If an entry 
+[smoother_server-3] of the Jacobian/residual array was requested but was not written to by user code, it is 
+[smoother_server-3] indicated by 'Uninitialized'. This is an error. Residuals or Jacobian values evaluating 
+[smoother_server-3] to Inf or NaN is also an error.  
+[smoother_server-3] 
+[smoother_server-3] Residuals:             -nan            0            0      8.77837 
+[smoother_server-3] 
+[smoother_server-3] Parameter Block 0, size: 2
+[smoother_server-3] 
+[smoother_server-3]        6.125 |         -nan            0            0            0 
+[smoother_server-3]        7.025 |         -nan            0            0            0 
+[smoother_server-3] 
+[smoother_server-3] Parameter Block 1, size: 2
+[smoother_server-3] 
+[smoother_server-3]        6.125 | Not Computed  Not Computed  Not Computed  Not Computed  
+[smoother_server-3]        7.025 | Not Computed  Not Computed  Not Computed  Not Computed  
+[smoother_server-3] 
+[smoother_server-3] Parameter Block 2, size: 2
+[smoother_server-3] 
+[smoother_server-3]        6.175 |         -nan            0            0            0 
+[smoother_server-3]        7.075 |         -nan            0            0            0 
+[smoother_server-3] 
+[smoother_server-3] 
+[smoother_server-3] E0916 05:52:04.139597 56661 trust_region_minimizer.cc:73] Terminating: Residual and Jacobian evaluation failed.
+[smoother_server-3] [WARN] [1789537924.139809265] [smoother_server]: SmoothPath: failed to smooth plan, Ceres could not find a usable solution to optimize.
+[osm_context-7] [INFO] [1789537924.589086827] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537925.304261742] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537925.304397485] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537926.488657635] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537926.488793540] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537927.673463027] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537927.673599700] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537927.707597605] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537928.890959214] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537928.891100757] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[controller_server-1] [INFO] [1789537929.007462299] [local_costmap.local_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 221.305 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-2] [INFO] [1789537930.085458517] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537930.085589562] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537930.790798072] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537931.275671554] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537931.276258029] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537932.472792296] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537932.472967707] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537933.661234342] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537933.661372291] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537933.811361246] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537934.856277691] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537934.856444157] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537936.044549155] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537936.044684587] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537936.881158138] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537937.231478248] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537937.231610637] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537938.421088400] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537938.421221510] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537939.624175165] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537939.624335972] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537939.971453541] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537940.809886306] [planner_server]: VASCO v3 generated NavFn path with 712 poses
+[planner_server-2] [WARN] [1789537940.810421180] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537942.001138737] [planner_server]: VASCO v3 generated NavFn path with 794 poses
+[planner_server-2] [WARN] [1789537942.001292496] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537943.074104408] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[bt_navigator-5] [INFO] [1789537943.088211533] [bt_navigator]: Received goal preemption request
+[bt_navigator-5] [INFO] [1789537943.088285619] [bt_navigator]: Begin navigating from current location (18.00, 20.33) to (6.30, 6.44)
+[planner_server-2] [INFO] [1789537943.090992607] [planner_server]: VASCO v3 received OSM graph path with 4 poses
+[planner_server-2] [INFO] [1789537943.091099785] [planner_server]: VASCO v3 received OSM route #4 with 2 segments
+[planner_server-2] [INFO] [1789537943.186510873] [planner_server]: VASCO v3 generated NavFn path with 740 poses
+[planner_server-2] [WARN] [1789537943.187207805] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537945.704270146] [planner_server]: VASCO v3 built cached OSM preference field for route #4 (4000 x 4000)
+[planner_server-2] [INFO] [1789537945.857174491] [planner_server]: VASCO v3 generated NavFn path with 750 poses
+[planner_server-2] [WARN] [1789537945.857319887] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 0.7143 Hz
+[osm_context-7] [INFO] [1789537946.118588196] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537947.047976208] [planner_server]: VASCO v3 generated NavFn path with 749 poses
+[planner_server-2] [WARN] [1789537947.048559115] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537948.276074547] [planner_server]: VASCO v3 generated NavFn path with 746 poses
+[planner_server-2] [WARN] [1789537948.276214455] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537949.195806476] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537949.465774543] [planner_server]: VASCO v3 generated NavFn path with 746 poses
+[planner_server-2] [WARN] [1789537949.465957704] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537950.659306020] [planner_server]: VASCO v3 generated NavFn path with 747 poses
+[planner_server-2] [WARN] [1789537950.659501801] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537951.893481152] [planner_server]: VASCO v3 generated NavFn path with 746 poses
+[planner_server-2] [WARN] [1789537951.893630024] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537952.285324317] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537953.076928119] [planner_server]: VASCO v3 generated NavFn path with 745 poses
+[planner_server-2] [WARN] [1789537953.077070948] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537954.259467455] [planner_server]: VASCO v3 generated NavFn path with 744 poses
+[planner_server-2] [WARN] [1789537954.259602720] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537955.286063141] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537955.452781080] [planner_server]: VASCO v3 generated NavFn path with 744 poses
+[planner_server-2] [WARN] [1789537955.452943733] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537956.606282558] [planner_server]: VASCO v3 generated NavFn path with 744 poses
+[planner_server-2] [WARN] [1789537956.606468946] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537957.802105058] [planner_server]: VASCO v3 generated NavFn path with 744 poses
+[planner_server-2] [WARN] [1789537957.802254871] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537958.346427541] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537959.038317578] [planner_server]: VASCO v3 generated NavFn path with 744 poses
+[planner_server-2] [WARN] [1789537959.038453022] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537960.222522379] [planner_server]: VASCO v3 generated NavFn path with 743 poses
+[planner_server-2] [WARN] [1789537960.222701859] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537961.401735656] [planner_server]: VASCO v3 generated NavFn path with 743 poses
+[planner_server-2] [WARN] [1789537961.401884548] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537961.422811763] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537962.592319714] [planner_server]: VASCO v3 generated NavFn path with 743 poses
+[planner_server-2] [WARN] [1789537962.592460734] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537963.796142468] [planner_server]: VASCO v3 generated NavFn path with 743 poses
+[planner_server-2] [WARN] [1789537963.796408614] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537964.424245596] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537964.986935966] [planner_server]: VASCO v3 generated NavFn path with 746 poses
+[planner_server-2] [WARN] [1789537964.987069271] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537966.142656182] [planner_server]: VASCO v3 generated NavFn path with 741 poses
+[planner_server-2] [WARN] [1789537966.142797660] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537967.306062201] [planner_server]: VASCO v3 generated NavFn path with 741 poses
+[planner_server-2] [WARN] [1789537967.306200978] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537967.503668065] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537968.502187570] [planner_server]: VASCO v3 generated NavFn path with 741 poses
+[planner_server-2] [WARN] [1789537968.502321704] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537969.653238173] [planner_server]: VASCO v3 generated NavFn path with 741 poses
+[planner_server-2] [WARN] [1789537969.653406670] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537970.591316786] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537970.844939105] [planner_server]: VASCO v3 generated NavFn path with 741 poses
+[planner_server-2] [WARN] [1789537970.845541298] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537972.004270223] [planner_server]: VASCO v3 generated NavFn path with 740 poses
+[planner_server-2] [WARN] [1789537972.004399709] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537973.191623645] [planner_server]: VASCO v3 generated NavFn path with 740 poses
+[planner_server-2] [WARN] [1789537973.191743372] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537973.695701399] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537974.414148903] [planner_server]: VASCO v3 generated NavFn path with 740 poses
+[planner_server-2] [WARN] [1789537974.414412424] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[bt_navigator-5] [WARN] [1789537974.420634708] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[planner_server-2] [INFO] [1789537975.581441886] [planner_server]: VASCO v3 generated NavFn path with 740 poses
+[planner_server-2] [WARN] [1789537975.582007558] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537976.777904610] [planner_server]: VASCO v3 generated NavFn path with 742 poses
+[planner_server-2] [WARN] [1789537976.778036474] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537976.808603738] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537977.963206643] [planner_server]: VASCO v3 generated NavFn path with 742 poses
+[planner_server-2] [WARN] [1789537977.963349961] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537979.174118687] [planner_server]: VASCO v3 generated NavFn path with 742 poses
+[planner_server-2] [WARN] [1789537979.174273952] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537979.923481257] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537980.368033030] [planner_server]: VASCO v3 generated NavFn path with 740 poses
+[planner_server-2] [WARN] [1789537980.368167106] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537981.112030892] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 266.738 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-2] [INFO] [1789537981.547983802] [planner_server]: VASCO v3 generated NavFn path with 735 poses
+[planner_server-2] [WARN] [1789537981.548118546] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537982.733580252] [planner_server]: VASCO v3 generated NavFn path with 736 poses
+[planner_server-2] [WARN] [1789537982.733712335] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537982.972208712] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537983.929802219] [planner_server]: VASCO v3 generated NavFn path with 739 poses
+[planner_server-2] [WARN] [1789537983.929954979] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537985.112494571] [planner_server]: VASCO v3 generated NavFn path with 738 poses
+[planner_server-2] [WARN] [1789537985.112750402] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[osm_context-7] [INFO] [1789537985.989193393] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537986.314732074] [planner_server]: VASCO v3 generated NavFn path with 738 poses
+[planner_server-2] [WARN] [1789537986.314875490] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537987.473428385] [planner_server]: VASCO v3 generated NavFn path with 738 poses
+[planner_server-2] [WARN] [1789537987.473566717] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537988.706699079] [planner_server]: VASCO v3 generated NavFn path with 738 poses
+[planner_server-2] [WARN] [1789537988.706850493] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[osm_context-7] [INFO] [1789537989.095792817] [osm_context]: Current Segment: 0 | Confidence: 0.40 | Visible Segments: 12 | Visible Intersections: 6
+[planner_server-2] [INFO] [1789537989.860724343] [planner_server]: VASCO v3 generated NavFn path with 738 poses
+[planner_server-2] [WARN] [1789537989.860853411] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 10.0000 Hz
+[planner_server-2] [INFO] [1789537991.066287425] [planner_server]: VASCO v3 generated NavFn path with 738 poses
+[planner_server-2] [WARN] [1789537991.066457909] [planner_server]: Planner loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.0000 Hz
+[planner_server-2] [INFO] [1789537992.254026487] [planner_server]: VASCO v3 generated NavFn path with 739 poses
+[planner_server-2] [INFO] [1789537993.393458135] [planner_server]: VASCO v3 generated NavFn path with 738 poses
+[planner_server-2] [INFO] [1789537994.521042267] [planner_server]: VASCO v3 generated NavFn path with 738 poses
