@@ -309,9 +309,6 @@ void VascoV3Navfn::matchedPoseCallback(
   std::lock_guard<std::mutex> lock(route_mutex_);
   latest_matched_pose_ = *msg;
   have_matched_pose_ = true;
-  // The guide must advance with the robot instead of remaining anchored at
-  // the original route start.
-  osm_field_valid_ = false;
 }
 
 void VascoV3Navfn::buildOsmCostField()
@@ -812,7 +809,7 @@ if (need_build) {
   navfn_->setCostmap(
     planner_costmap.data(),
     true,
-    false);  // allow_unknown_space
+    true);  // allow_unknown_space
 
   /*
    * ------------------------------------------------------------
@@ -921,7 +918,12 @@ for (int i = 0; i < actual_path_len; ++i)
 
   double yaw = 0.0;
 
-  if (actual_path_len >= 2) {
+  if (i == 0) {
+    // NavFn's first segment may point behind the robot. Preserve the actual
+    // robot heading at the start so the controller can rotate in place before
+    // following the route instead of asking the smoother to invent a cusp.
+    pose.pose.orientation = start.pose.orientation;
+  } else if (actual_path_len >= 2) {
     if (i < actual_path_len - 1) {
       yaw = std::atan2(
         static_cast<double>(path_y[i + 1]) - path_y[i],
@@ -933,10 +935,12 @@ for (int i = 0; i < actual_path_len; ++i)
     }
   }
 
-  pose.pose.orientation.x = 0.0;
-  pose.pose.orientation.y = 0.0;
-  pose.pose.orientation.z = std::sin(yaw * 0.5);
-  pose.pose.orientation.w = std::cos(yaw * 0.5);
+  if (i != 0) {
+    pose.pose.orientation.x = 0.0;
+    pose.pose.orientation.y = 0.0;
+    pose.pose.orientation.z = std::sin(yaw * 0.5);
+    pose.pose.orientation.w = std::cos(yaw * 0.5);
+  }
 
   plan.poses.push_back(pose);
 }
