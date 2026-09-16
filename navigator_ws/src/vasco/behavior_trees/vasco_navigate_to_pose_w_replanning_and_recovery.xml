@@ -28,7 +28,7 @@
         <SmoothPath
           unsmoothed_path="{path}"
           smoothed_path="{path}"
-          smoother_id="SmoothPath"/>
+          smoother_id="simple_smoother"/>
 
         <RecoveryNode number_of_retries="1" name="FollowPath">
 
