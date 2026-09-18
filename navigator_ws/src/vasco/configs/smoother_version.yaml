@@ -326,7 +326,7 @@ planner_server:
       plugin: "vasco_v3_navfn/VascoV3Navfn"
       allow_unknown: false
       osm_preference_enabled: true
-      osm_route_weight: 80.0
+      osm_route_weight: 20.0
       osm_route_sigma: 1.5
       osm_corridor_width: 4.0
       route_lookahead_m: 80.0

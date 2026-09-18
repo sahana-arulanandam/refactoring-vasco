@@ -167,6 +167,16 @@ class OSMPlanner(Node):
     #
     # It does NOT use segment midpoints to construct the path.
     # ----------------------------------------------------------------------
+    
+    def segment_cost(self, a, b):
+        ax, ay = self.segment_midpoint(a)
+        bx, by = self.segment_midpoint(b)
+
+        return math.hypot(
+            bx - ax,
+            by - ay,
+        )
+
 
     def compute_segment_directions(
         self,
@@ -190,81 +200,102 @@ class OSMPlanner(Node):
             )
 
         # --------------------------------------------------------------
-        # Special case: start and goal lie on the same segment.
+        # One segment:
         #
-        # Determine direction from the projected start toward the
-        # projected goal rather than blindly choosing p1 -> p2.
+        # Here there is no neighboring segment to tell us the direction,
+        # so use projected start -> projected goal.
         # --------------------------------------------------------------
+
         if n == 1:
             start_pt, end_pt = self.get_segment_endpoints(path_segments[0])
 
-            segment_dx = end_pt[0] - start_pt[0]
-            segment_dy = end_pt[1] - start_pt[1]
+            dx = end_pt[0] - start_pt[0]
+            dy = end_pt[1] - start_pt[1]
 
-            segment_len_sq = segment_dx * segment_dx + segment_dy * segment_dy
+            length_sq = dx * dx + dy * dy
 
-            if segment_len_sq < 1e-12:
-                directions[0] = 1
-                return directions
+            if length_sq < 1e-12:
+                return [1]
 
             start_t = (
-                (px_start - start_pt[0]) * segment_dx
-                + (py_start - start_pt[1]) * segment_dy
-            ) / segment_len_sq
+                (px_start - start_pt[0]) * dx
+                + (py_start - start_pt[1]) * dy
+            ) / length_sq
 
             goal_t = (
-                (px_goal - start_pt[0]) * segment_dx
-                + (py_goal - start_pt[1]) * segment_dy
-            ) / segment_len_sq
+                (px_goal - start_pt[0]) * dx
+                + (py_goal - start_pt[1]) * dy
+            ) / length_sq
 
-            directions[0] = 1 if goal_t >= start_t else -1
-
-            return directions
+            return [1 if goal_t >= start_t else -1]
 
         # --------------------------------------------------------------
-        # First segment.
+        # Multi-segment route.
         #
-        # Choose the endpoint closest to the projected start.
+        # Determine the first segment from its connection to segment 1.
+        #
+        # We do NOT use robot proximity here.
         # --------------------------------------------------------------
 
         first_s, first_e = self.get_segment_endpoints(path_segments[0])
+        second_s, second_e = self.get_segment_endpoints(path_segments[1])
 
-        d_start_to_s = dist(
-            (px_start, py_start),
-            first_s,
+        # Which endpoint of segment 0 is connected to segment 1?
+        d_ss = dist(first_s, second_s)
+        d_se = dist(first_s, second_e)
+        d_es = dist(first_e, second_s)
+        d_ee = dist(first_e, second_e)
+
+        connections = [
+            (d_ss, 0, 0),
+            (d_se, 0, 1),
+            (d_es, 1, 0),
+            (d_ee, 1, 1),
+        ]
+
+        _, first_exit, second_entry = min(
+            connections,
+            key=lambda item: item[0],
         )
 
-        d_start_to_e = dist(
-            (px_start, py_start),
-            first_e,
-        )
-
-        if d_start_to_s <= d_start_to_e:
+        # Segment 0 exits through:
+        #
+        #   p2 -> p1  if first_exit == 0
+        #   p1 -> p2  if first_exit == 1
+        #
+        if first_exit == 0:
+            directions[0] = -1
+        else:
             directions[0] = 1
+
+        # --------------------------------------------------------------
+        # Now walk through the remaining segments.
+        #
+        # connection_point is the endpoint where the current segment
+        # must ENTER.
+        # --------------------------------------------------------------
+
+        if directions[0] == 1:
             connection_point = first_e
         else:
-            directions[0] = -1
             connection_point = first_s
 
-        # --------------------------------------------------------------
-        # Remaining segments.
-        #
-        # Each segment is entered from the endpoint connected to the
-        # previous segment.
-        # --------------------------------------------------------------
-
         for i in range(1, n):
+
             s_pt, e_pt = self.get_segment_endpoints(path_segments[i])
 
             d_s = dist(
-                s_pt,
                 connection_point,
+                s_pt,
             )
 
             d_e = dist(
-                e_pt,
                 connection_point,
+                e_pt,
             )
+
+            # Enter this segment through whichever endpoint connects
+            # to the previous segment.
 
             if d_s <= d_e:
                 directions[i] = 1
@@ -274,23 +305,6 @@ class OSMPlanner(Node):
                 connection_point = s_pt
 
         return directions
-
-    # ----------------------------------------------------------------------
-    # Segment-to-segment A* cost.
-    #
-    # Midpoints are used ONLY for the graph-search cost.
-    #
-    # They are NOT used to construct /graph_path.
-    # ----------------------------------------------------------------------
-
-    def segment_cost(self, a, b):
-        ax, ay = self.segment_midpoint(a)
-        bx, by = self.segment_midpoint(b)
-
-        return math.hypot(
-            bx - ax,
-            by - ay,
-        )
 
     # ----------------------------------------------------------------------
     # A* over OSM segments.
