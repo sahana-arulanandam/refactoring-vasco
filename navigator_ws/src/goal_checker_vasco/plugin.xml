@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<library path="goal_checker_vasco">
+  <class
+    name="goal_checker_vasco/GoalCheckerVasco"
+    type="goal_checker_vasco::GoalCheckerVasco"
+    base_class_type="nav2_core::GoalChecker">
+    <description>
+      VASCO route-aware Nav2 goal checker.
+    </description>
+  </class>
+</library>

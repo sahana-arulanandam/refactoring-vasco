@@ -10,7 +10,7 @@ from rclpy.node import Node
 from geometry_msgs.msg import Point, Pose, PoseStamped
 from nav_msgs.msg import Path
 from visualization_msgs.msg import Marker
-from vasco_msgs.msg import Route
+from vasco_msgs.msg import Route, RouteSegment, RouteSegments
 
 from osm_graph.graph_io import edge_to_dict, load_road_graph_from_legacy
 
@@ -27,15 +27,14 @@ class OSMPlanner(Node):
 
         self.path_pub = self.create_publisher(Path, "/graph_path", 10)
         self.route_pub = self.create_publisher(Route, "/route", 10)
-        self.path_marker_pub = self.create_publisher(
-            Marker, "/graph_path_marker", 10
+        self.route_segments_pub = self.create_publisher(
+            RouteSegments,
+            "/route_segments",
+            10,
         )
-        self.projected_start_pub = self.create_publisher(
-            Marker, "/projected_start", 10
-        )
-        self.projected_goal_pub = self.create_publisher(
-            Marker, "/projected_goal", 10
-        )
+        self.path_marker_pub = self.create_publisher(Marker, "/graph_path_marker", 10)
+        self.projected_start_pub = self.create_publisher(Marker, "/projected_start", 10)
+        self.projected_goal_pub = self.create_publisher(Marker, "/projected_goal", 10)
 
         self.matched_sub = self.create_subscription(
             PoseStamped,
@@ -84,8 +83,7 @@ class OSMPlanner(Node):
         self.route_id = 0
 
         edge_count = sum(
-            len(self.road_graph.neighbors(i))
-            for i in range(self.road_graph.n)
+            len(self.road_graph.neighbors(i)) for i in range(self.road_graph.n)
         )
 
         self.get_logger().info("Loaded RoadGraph:")
@@ -107,9 +105,7 @@ class OSMPlanner(Node):
         )
 
         if len(candidate_ids) == 0:
-            raise RuntimeError(
-                "No road segments available for projection"
-            )
+            raise RuntimeError("No road segments available for projection")
 
         best_segment_id = None
         best_projection = None
@@ -123,9 +119,7 @@ class OSMPlanner(Node):
                 segment_id,
             )
 
-            distance = float(
-                np.linalg.norm(position - projection)
-            )
+            distance = float(np.linalg.norm(position - projection))
 
             if distance < best_distance:
                 best_segment_id = segment_id
@@ -202,17 +196,12 @@ class OSMPlanner(Node):
         # projected goal rather than blindly choosing p1 -> p2.
         # --------------------------------------------------------------
         if n == 1:
-            start_pt, end_pt = self.get_segment_endpoints(
-                path_segments[0]
-            )
+            start_pt, end_pt = self.get_segment_endpoints(path_segments[0])
 
             segment_dx = end_pt[0] - start_pt[0]
             segment_dy = end_pt[1] - start_pt[1]
 
-            segment_len_sq = (
-                segment_dx * segment_dx
-                + segment_dy * segment_dy
-            )
+            segment_len_sq = segment_dx * segment_dx + segment_dy * segment_dy
 
             if segment_len_sq < 1e-12:
                 directions[0] = 1
@@ -238,9 +227,7 @@ class OSMPlanner(Node):
         # Choose the endpoint closest to the projected start.
         # --------------------------------------------------------------
 
-        first_s, first_e = self.get_segment_endpoints(
-            path_segments[0]
-        )
+        first_s, first_e = self.get_segment_endpoints(path_segments[0])
 
         d_start_to_s = dist(
             (px_start, py_start),
@@ -267,9 +254,7 @@ class OSMPlanner(Node):
         # --------------------------------------------------------------
 
         for i in range(1, n):
-            s_pt, e_pt = self.get_segment_endpoints(
-                path_segments[i]
-            )
+            s_pt, e_pt = self.get_segment_endpoints(path_segments[i])
 
             d_s = dist(
                 s_pt,
@@ -358,12 +343,9 @@ class OSMPlanner(Node):
 
             for neighbor in self.road_graph.neighbors(current):
 
-                tentative = (
-                    g_score[current]
-                    + self.segment_cost(
-                        current,
-                        neighbor,
-                    )
+                tentative = g_score[current] + self.segment_cost(
+                    current,
+                    neighbor,
                 )
 
                 if tentative < g_score.get(
@@ -470,9 +452,7 @@ class OSMPlanner(Node):
         x = msg.pose.position.x
         y = msg.pose.position.y
 
-        self.get_logger().debug(
-            f"Matched pose: ({x:.2f}, {y:.2f})"
-        )
+        self.get_logger().debug(f"Matched pose: ({x:.2f}, {y:.2f})")
 
     # ----------------------------------------------------------------------
     # /goal_pose callback.
@@ -485,9 +465,7 @@ class OSMPlanner(Node):
     def goal_callback(self, msg):
 
         if self.current_pose is None:
-            self.get_logger().warn(
-                "No matched pose received yet"
-            )
+            self.get_logger().warn("No matched pose received yet")
             return
 
         # --------------------------------------------------------------
@@ -520,9 +498,7 @@ class OSMPlanner(Node):
 
         except Exception as exc:
 
-            self.get_logger().error(
-                f"Failed to project start: {exc}"
-            )
+            self.get_logger().error(f"Failed to project start: {exc}")
 
             return
 
@@ -580,9 +556,7 @@ class OSMPlanner(Node):
 
         except Exception as exc:
 
-            self.get_logger().error(
-                f"Failed to project goal: {exc}"
-            )
+            self.get_logger().error(f"Failed to project goal: {exc}")
 
             return
 
@@ -656,6 +630,37 @@ class OSMPlanner(Node):
 
         path_msg.poses.append(pose)
 
+    def publish_route_segments(self, path_segments, segment_directions, route_id):
+        route_segments_msg = RouteSegments()
+        route_segments_msg.route_id = int(route_id)
+
+        for segment_id, direction in zip(
+            path_segments,
+            segment_directions,
+        ):
+            p1, p2 = self.get_segment_endpoints(segment_id)
+
+            segment_msg = RouteSegment()
+
+            segment_msg.segment_id = int(segment_id)
+            segment_msg.direction = int(direction)
+
+            if direction == 1:
+                points = [p1, p2]
+            else:
+                points = [p2, p1]
+
+            for x, y in points:
+                point = Point()
+                point.x = float(x)
+                point.y = float(y)
+                point.z = 0.0
+                segment_msg.points.append(point)
+
+            route_segments_msg.segments.append(segment_msg)
+
+        self.route_segments_pub.publish(route_segments_msg)
+
     # ----------------------------------------------------------------------
     # Construct and publish the route.
     # ----------------------------------------------------------------------
@@ -668,21 +673,15 @@ class OSMPlanner(Node):
             or self.raw_start is None
             or self.raw_goal is None
         ):
-            self.get_logger().warn(
-                "Start and goal not both set"
-            )
+            self.get_logger().warn("Start and goal not both set")
             return
 
         start_edge = self.projected_start_edge
         goal_edge = self.projected_goal_edge
 
-        start_segment = int(
-            start_edge["id"]
-        )
+        start_segment = int(start_edge["id"])
 
-        goal_segment = int(
-            goal_edge["id"]
-        )
+        goal_segment = int(goal_edge["id"])
 
         px_start, py_start = self.projected_start
         px_goal, py_goal = self.projected_goal
@@ -705,9 +704,7 @@ class OSMPlanner(Node):
 
         if path_segments is None:
 
-            self.get_logger().warn(
-                "No OSM path found"
-            )
+            self.get_logger().warn("No OSM path found")
 
             return
 
@@ -720,22 +717,16 @@ class OSMPlanner(Node):
         total_length = graph_length
 
         total_length += math.hypot(
-            px_start
-            - self.road_graph.mid[start_segment][0],
-            py_start
-            - self.road_graph.mid[start_segment][1],
+            px_start - self.road_graph.mid[start_segment][0],
+            py_start - self.road_graph.mid[start_segment][1],
         )
 
         total_length += math.hypot(
-            px_goal
-            - self.road_graph.mid[goal_segment][0],
-            py_goal
-            - self.road_graph.mid[goal_segment][1],
+            px_goal - self.road_graph.mid[goal_segment][0],
+            py_goal - self.road_graph.mid[goal_segment][1],
         )
 
-        self.get_logger().info(
-            "=================================="
-        )
+        self.get_logger().info("==================================")
 
         self.get_logger().info(
             "Matched Start: ({:.2f}, {:.2f})".format(
@@ -765,29 +756,17 @@ class OSMPlanner(Node):
             )
         )
 
-        self.get_logger().info(
-            f"START Segment: {start_segment}"
-        )
+        self.get_logger().info(f"START Segment: {start_segment}")
 
-        self.get_logger().info(
-            f"GOAL Segment: {goal_segment}"
-        )
+        self.get_logger().info(f"GOAL Segment: {goal_segment}")
 
-        self.get_logger().info(
-            f"A* Expansions: {expansions}"
-        )
+        self.get_logger().info(f"A* Expansions: {expansions}")
 
-        self.get_logger().info(
-            f"Path Length: {total_length:.2f} m"
-        )
+        self.get_logger().info(f"Path Length: {total_length:.2f} m")
 
-        self.get_logger().info(
-            f"Segment Count: {len(path_segments)}"
-        )
+        self.get_logger().info(f"Segment Count: {len(path_segments)}")
 
-        self.get_logger().info(
-            "=================================="
-        )
+        self.get_logger().info("==================================")
 
         # --------------------------------------------------------------
         # Determine actual traversal direction of each OSM segment.
@@ -795,26 +774,19 @@ class OSMPlanner(Node):
 
         try:
 
-            segment_directions = (
-                self.compute_segment_directions(
-                    path_segments,
-                    px_start,
-                    py_start,
-                    px_goal,
-                    py_goal,
-                )
+            segment_directions = self.compute_segment_directions(
+                path_segments,
+                px_start,
+                py_start,
+                px_goal,
+                py_goal,
             )
 
         except AttributeError as exc:
 
-            self.get_logger().error(
-                f"Direction computation failed: {exc}"
-            )
+            self.get_logger().error(f"Direction computation failed: {exc}")
 
-            segment_directions = [
-                1
-                for _ in path_segments
-            ]
+            segment_directions = [1 for _ in path_segments]
 
         # --------------------------------------------------------------
         # Construct /graph_path.
@@ -837,9 +809,7 @@ class OSMPlanner(Node):
         path_msg = Path()
 
         path_msg.header.frame_id = "map"
-        path_msg.header.stamp = (
-            self.get_clock().now().to_msg()
-        )
+        path_msg.header.stamp = self.get_clock().now().to_msg()
 
         # --------------------------------------------------------------
         # 1. Actual matched robot position.
@@ -857,10 +827,13 @@ class OSMPlanner(Node):
 
         previous = path_msg.poses[-1].pose.position
 
-        if math.hypot(
-            previous.x - px_start,
-            previous.y - py_start,
-        ) > 1e-6:
+        if (
+            math.hypot(
+                previous.x - px_start,
+                previous.y - py_start,
+            )
+            > 1e-6
+        ):
 
             self.append_pose(
                 path_msg,
@@ -880,9 +853,7 @@ class OSMPlanner(Node):
             segment_directions,
         ):
 
-            p1, p2 = self.get_segment_endpoints(
-                segment_id
-            )
+            p1, p2 = self.get_segment_endpoints(segment_id)
 
             if direction == 1:
 
@@ -899,15 +870,15 @@ class OSMPlanner(Node):
             # point.
             # ----------------------------------------------------------
 
-            previous = (
-                path_msg.poses[-1]
-                .pose.position
-            )
+            previous = path_msg.poses[-1].pose.position
 
-            if math.hypot(
-                previous.x - start_pt[0],
-                previous.y - start_pt[1],
-            ) > 1e-6:
+            if (
+                math.hypot(
+                    previous.x - start_pt[0],
+                    previous.y - start_pt[1],
+                )
+                > 1e-6
+            ):
 
                 self.append_pose(
                     path_msg,
@@ -919,15 +890,15 @@ class OSMPlanner(Node):
             # Add segment end.
             # ----------------------------------------------------------
 
-            previous = (
-                path_msg.poses[-1]
-                .pose.position
-            )
+            previous = path_msg.poses[-1].pose.position
 
-            if math.hypot(
-                previous.x - end_pt[0],
-                previous.y - end_pt[1],
-            ) > 1e-6:
+            if (
+                math.hypot(
+                    previous.x - end_pt[0],
+                    previous.y - end_pt[1],
+                )
+                > 1e-6
+            ):
 
                 self.append_pose(
                     path_msg,
@@ -939,15 +910,15 @@ class OSMPlanner(Node):
         # 4. Projected goal routing anchor.
         # --------------------------------------------------------------
 
-        previous = (
-            path_msg.poses[-1]
-            .pose.position
-        )
+        previous = path_msg.poses[-1].pose.position
 
-        if math.hypot(
-            previous.x - px_goal,
-            previous.y - py_goal,
-        ) > 1e-6:
+        if (
+            math.hypot(
+                previous.x - px_goal,
+                previous.y - py_goal,
+            )
+            > 1e-6
+        ):
 
             self.append_pose(
                 path_msg,
@@ -959,15 +930,15 @@ class OSMPlanner(Node):
         # 5. Actual clicked RViz goal.
         # --------------------------------------------------------------
 
-        previous = (
-            path_msg.poses[-1]
-            .pose.position
-        )
+        previous = path_msg.poses[-1].pose.position
 
-        if math.hypot(
-            previous.x - gx,
-            previous.y - gy,
-        ) > 1e-6:
+        if (
+            math.hypot(
+                previous.x - gx,
+                previous.y - gy,
+            )
+            > 1e-6
+        ):
 
             self.append_pose(
                 path_msg,
@@ -981,9 +952,7 @@ class OSMPlanner(Node):
 
         self.path_pub.publish(path_msg)
 
-        self.publish_path_marker(
-            path_msg
-        )
+        self.publish_path_marker(path_msg)
 
         # --------------------------------------------------------------
         # Publish /route.
@@ -1001,54 +970,40 @@ class OSMPlanner(Node):
         route_msg = Route()
 
         route_msg.header.frame_id = "map"
-        route_msg.header.stamp = (
-            path_msg.header.stamp
-        )
+        route_msg.header.stamp = path_msg.header.stamp
 
         route_msg.projected_start = Pose()
 
-        route_msg.projected_start.position.x = (
-            px_start
-        )
+        route_msg.projected_start.position.x = px_start
 
-        route_msg.projected_start.position.y = (
-            py_start
-        )
+        route_msg.projected_start.position.y = py_start
 
         route_msg.projected_start.orientation.w = 1.0
 
         route_msg.projected_goal = Pose()
 
-        route_msg.projected_goal.position.x = (
-            px_goal
-        )
+        route_msg.projected_goal.position.x = px_goal
 
-        route_msg.projected_goal.position.y = (
-            py_goal
-        )
+        route_msg.projected_goal.position.y = py_goal
 
         route_msg.projected_goal.orientation.w = 1.0
 
-        route_msg.segment_ids = [
-            int(segment_id)
-            for segment_id in path_segments
-        ]
+        route_msg.segment_ids = [int(segment_id) for segment_id in path_segments]
 
         route_msg.segment_directions = [
-            int(direction)
-            for direction in segment_directions
+            int(direction) for direction in segment_directions
         ]
 
         route_msg.route_id = self.route_id
 
-        self.route_pub.publish(
-            route_msg
+        self.route_pub.publish(route_msg)
+        self.publish_route_segments(
+            path_segments,
+            segment_directions,
+            self.route_id,
         )
 
-        self.get_logger().info(
-            f"Published path with "
-            f"{len(path_msg.poses)} poses"
-        )
+        self.get_logger().info(f"Published path with " f"{len(path_msg.poses)} poses")
 
         self.get_logger().info(
             f"Published route #{self.route_id} "

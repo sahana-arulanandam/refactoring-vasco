@@ -2,7 +2,7 @@
   "metadata": {
     "origin_lat": 13.0267685,
     "origin_lon": 77.5627031,
-    "osm_file": "/root/osm_ws/src/osm_visualizer/maps/baylands.osm",
+    "osm_file": "/root/refactor_vasco/osm_ws/src/osm_visualizer/maps/baylands.osm",
     "roadgraph_logic": "vasco",
     "max_segment_length_m": 25.0,
     "adjacency_radius_m": 1.5

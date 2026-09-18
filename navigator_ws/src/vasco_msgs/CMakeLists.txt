@@ -12,6 +12,9 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Route.msg"
   "msg/RoadState.msg"
   "msg/RoadStateArray.msg"
+  "msg/RouteSegments.msg"
+  "msg/RouteSegment.msg"
+  "msg/VascoRouteStatus.msg"
   DEPENDENCIES std_msgs geometry_msgs
 )
 

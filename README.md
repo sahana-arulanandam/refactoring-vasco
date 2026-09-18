@@ -1,3 +1,5 @@
+note to self - recheck plugin. its just going around costmaps??
+
 # refactoring-vasco
 
 sourcing: 
