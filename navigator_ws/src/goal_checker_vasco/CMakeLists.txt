@@ -17,6 +17,7 @@ find_package(nav2_core REQUIRED)
 find_package(nav2_controller REQUIRED)
 find_package(nav2_costmap_2d REQUIRED)
 find_package(pluginlib REQUIRED)
+find_package(vasco_msgs REQUIRED)
 
 add_library(goal_checker_vasco SHARED
   src/goal_checker_vasco.cpp
@@ -35,6 +36,7 @@ ament_target_dependencies(goal_checker_vasco
   nav2_controller
   nav2_costmap_2d
   pluginlib
+  vasco_msgs
 )
 
 pluginlib_export_plugin_description_file(nav2_core plugin.xml)

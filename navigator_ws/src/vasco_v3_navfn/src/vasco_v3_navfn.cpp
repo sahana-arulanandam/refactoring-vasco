@@ -594,9 +594,23 @@ publishRouteStatus(
     // Reject the malformed route in full. Mark geometry not-ready so
     // ordered progression is not attempted against a route whose
     // latest update was rejected, but otherwise leave previously-held
-    // state untouched.
+    // state (route_segment_geometry_, current_segment_index_, etc.)
+    // untouched.
     std::lock_guard<std::mutex> lock(route_mutex_);
     route_geometry_ready_ = false;
+
+    // A rejected route can never be used for ordered progression, so
+    // the goal checker must not be left thinking an old route is
+    // still active/usable. Publish this explicitly rather than
+    // relying on the last (possibly now-stale) status message.
+    publishRouteStatus(msg->route_id, false, false);
+
+    RCLCPP_WARN(
+      node->get_logger(),
+      "VASCO v3: route #%u rejected as malformed; ordered progression "
+      "disabled until a valid /route_segments message is received",
+      msg->route_id);
+
     return;
   }
 
@@ -664,14 +678,14 @@ publishRouteStatus(
 
   RCLCPP_INFO(
     node->get_logger(),
-    "VASCO v3 received /route_segments route #%u with %zu ordered segments",
+    "VASCO route #%u activated (%zu ordered segments)",
     latest_route_id_,
     num_route_segments_);
 
-publishRouteStatus(
-  latest_route_id_,
-  true,
-  false);
+  publishRouteStatus(
+    latest_route_id_,
+    true,
+    false);
 }
 
 void VascoV3Navfn::matchedPoseCallback(
@@ -702,7 +716,7 @@ bool VascoV3Navfn::updateRouteProgressLocked()
   const SegmentGeometry & active = route_segment_geometry_[current_segment_index_];
 
   if (!active.valid) {
-    return;
+    return false;
   }
 
   const double px = latest_matched_pose_.pose.position.x;
@@ -716,7 +730,7 @@ bool VascoV3Navfn::updateRouteProgressLocked()
     // (e.g. mid-obstacle detour, or the matched pose has not caught
     // up yet). Hold progress -- do not reset it, and do not treat
     // this as completion or as license to jump segments.
-    return;
+    return false;
   }
 
   // Forward-only progress: a projection landing behind previously
@@ -739,10 +753,14 @@ bool VascoV3Navfn::updateRouteProgressLocked()
 
     // The cached guidance field described the segment we just left.
     osm_field_valid_ = false;
-  return current_segment_index_ >= num_route_segments_;
 
+    // Tell the caller whether THIS call is the one that just finished
+    // consuming the entire ordered route, so it (and only it) can
+    // publish the active=true/consumed=true transition exactly once.
+    return current_segment_index_ >= num_route_segments_;
   }
-return false;
+
+  return false;
 }
 
 void VascoV3Navfn::buildOsmCostField(
@@ -1131,10 +1149,21 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   size_t active_segment_index = 0;
   double active_segment_progress_s = 0.0;
 
+  // True only on the single createPlan() cycle whose call to
+  // updateRouteProgressLocked() is the one that advances
+  // current_segment_index_ to num_route_segments_ -- i.e. the exact
+  // cycle the ordered route becomes consumed. This is what lets us
+  // publish/log the active=true,consumed=true transition exactly
+  // once, without introducing any separate "consumed" bit that could
+  // diverge from current_segment_index_ >= num_route_segments_.
+  bool just_consumed = false;
+  uint32_t consumed_route_id = 0;
+
   {
     std::lock_guard<std::mutex> lock(route_mutex_);
 
-    updateRouteProgressLocked();
+    just_consumed = updateRouteProgressLocked();
+    consumed_route_id = latest_route_id_;
 
     if (have_route_ &&
       route_geometry_ready_ &&
@@ -1151,6 +1180,20 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       active_segment_index = current_segment_index_;
       active_segment_progress_s = current_segment_progress_s_;
     }
+  }
+
+  if (just_consumed) {
+    // The existing matched-pose progression logic (unchanged above)
+    // has just confirmed that every ordered RouteSegment has genuinely
+    // been traversed. Publish this exactly once, here, so the goal
+    // checker's cached state can never diverge from
+    // current_segment_index_ >= num_route_segments_.
+    publishRouteStatus(consumed_route_id, true, true);
+
+    RCLCPP_INFO(
+      node->get_logger(),
+      "VASCO route #%u consumed",
+      consumed_route_id);
   }
 
   /*
