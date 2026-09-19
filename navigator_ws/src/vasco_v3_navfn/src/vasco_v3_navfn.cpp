@@ -188,6 +188,50 @@ bool pointAtArcLength(
   return true;
 }
 
+// Estimates the local direction of travel (yaw, radians) of the
+// polyline at arc-length `s` by sampling the polyline `half_window`
+// metres before and after `s` (each sample clamped to [0, total
+// length], so it is safe at the very start/end of the polyline) and
+// taking the chord between the two samples. Built on
+// pointAtArcLength(). Returns false if the polyline is unusable or the
+// sampled chord is degenerate.
+bool tangentYawAtArcLength(
+  const std::vector<std::pair<double, double>> & points,
+  const std::vector<double> & cumdist,
+  double s,
+  double half_window,
+  double & out_yaw)
+{
+  if (points.size() < 2 || cumdist.size() != points.size()) {
+    return false;
+  }
+
+  const double total = cumdist.back();
+  const double s_before = std::clamp(s - half_window, 0.0, total);
+  const double s_after = std::clamp(s + half_window, 0.0, total);
+
+  double bx = 0.0;
+  double by = 0.0;
+  double ax = 0.0;
+  double ay = 0.0;
+
+  if (!pointAtArcLength(points, cumdist, s_before, bx, by) ||
+    !pointAtArcLength(points, cumdist, s_after, ax, ay))
+  {
+    return false;
+  }
+
+  const double dx = ax - bx;
+  const double dy = ay - by;
+
+  if (std::hypot(dx, dy) < 1e-6) {
+    return false;
+  }
+
+  out_yaw = std::atan2(dy, dx);
+  return true;
+}
+
 // A cell is treated as traversable for the purposes of nudging an
 // OSM-derived target point if it is not (inflated-)lethal. Cells with
 // NO_INFORMATION are treated as traversable too, consistent with this
@@ -202,7 +246,7 @@ inline bool isTraversableForTargetSearch(unsigned char cost)
 
 // Spiral/ring search outward from (cx, cy) for the nearest traversable
 // cell, up to max_radius_cells away. This is what turns "the OSM
-// segment boundary says drive through that wall" into "drive toward
+// target point says drive through that wall" into "drive toward
 // the nearest traversable space near that point" -- i.e. guided, not
 // exact-line, OSM following.
 bool findNearestTraversableCell(
@@ -330,6 +374,22 @@ void VascoV3Navfn::configure(
       name_ + ".max_route_deviation_m",
       6.0);
 
+  route_lookahead_m_ =
+    node->declare_parameter<double>(
+      name_ + ".route_lookahead_m",
+      15.0);
+
+  if (!std::isfinite(route_lookahead_m_) || route_lookahead_m_ <= 0.0) {
+    RCLCPP_WARN(
+      node->get_logger(),
+      "VASCO v3: %s.route_lookahead_m=%.2f is not a positive finite "
+      "distance; using the default of 15.0 m",
+      name_.c_str(),
+      route_lookahead_m_);
+
+    route_lookahead_m_ = 15.0;
+  }
+
   /*
    * ------------------------------------------------------------
    * NavFn
@@ -403,12 +463,13 @@ route_status_pub_ =
     node->get_logger(),
     "VASCO v3 OSM parameters: weight=%.2f sigma=%.2f "
     "corridor=%.2f m matched_tolerance=%.2f m "
-    "max_deviation=%.2f m",
+    "max_deviation=%.2f m route_lookahead=%.2f m",
     osm_route_weight_,
     osm_route_sigma_,
     osm_corridor_width_,
     matched_pose_tolerance_m_,
-    max_route_deviation_m_);
+    max_route_deviation_m_,
+    route_lookahead_m_);
 }
 
 void VascoV3Navfn::cleanup()
@@ -942,10 +1003,11 @@ void VascoV3Navfn::buildOsmCostField(
   //     already-lethal cells (see createPlan()).
   //
   // NOTE: this bias is a SECONDARY effect. It does not decide which
-  // OSM segment is active -- createPlan()'s NavFn target (the end of
-  // the current segment, from route_segment_geometry_) does that. This
-  // field only shapes NavFn's preference for HOW to traverse the
-  // currently active segment.
+  // OSM segment is active -- current_segment_index_ (driven by
+  // matched-pose progress along route_segment_geometry_) does that, and
+  // createPlan()'s NavFn target (a lookahead point on the active
+  // segment) is derived from it. This field only shapes NavFn's
+  // preference for HOW to traverse the currently active segment.
   // ------------------------------------------------------------
 
   std::vector<unsigned char> field(static_cast<size_t>(size_x) * size_y, 0);
@@ -1070,8 +1132,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * 1. Convert start to map cells.
    *
    * The NavFn target (goal cell) is resolved further down, since it
-   * is normally the end of the currently active ordered OSM segment,
-   * not the final goal.
+   * is normally a lookahead point on the currently active ordered OSM
+   * segment, not the final goal.
    * ------------------------------------------------------------
    */
 
@@ -1203,21 +1265,43 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * THIS IS THE CENTRAL MECHANISM OF VASCO v3.
    *
    * NavFn's target is NEVER simply the final goal (that would make
-   * this an ordinary free-space planner). It is the END OF THE
-   * CURRENTLY ACTIVE ORDERED OSM SEGMENT, where the segment's own
-   * directed geometry comes straight from /route_segments -- and
-   * "currently active" is derived from the robot's actual
+   * this an ordinary free-space planner). While an ordered OSM
+   * segment is active it is a TEMPORARY LOOKAHEAD TARGET ON THAT
+   * SEGMENT:
+   *
+   *   matched_s = matched-pose progress along the ACTIVE segment's
+   *               own directed geometry (step 5), clamped to
+   *               [0, segment length]
+   *   target_s  = min(matched_s + route_lookahead_m_, segment length)
+   *
+   * and the target point/orientation are interpolated from that same
+   * segment geometry (points/cumdist, exactly as published on
+   * /route_segments) at target_s. As matched-pose progress increases,
+   * the target moves forward with it; near the end of the segment it
+   * is clamped to the segment's directed end.
+   *
+   * The temporary target is ONLY a planning target. The segment's
+   * directed END remains the COMPLETION boundary, and completion is
+   * decided exclusively by updateRouteProgressLocked() (step 5) from
+   * matched-pose progress. Nothing here -- including NavFn reaching
+   * the temporary target -- ever advances current_segment_index_.
+   * "Currently active" is still derived from the robot's actual
    * matched-pose progress ALONG THAT SEGMENT'S OWN GEOMETRY,
-   * advancing by AT MOST ONE segment per planning cycle (step 5,
-   * above).
+   * advancing by AT MOST ONE segment per planning cycle.
+   *
+   * NOTE: /matched_pose is only used (via step 5) to locate progress
+   * along the OSM geometry. The NavFn START is still the physical
+   * robot pose passed in as `start`; matched_s is an arc-length
+   * along OSM geometry, never a costmap position for the robot.
    *
    * This guarantees:
    *   - a geometrically closer final goal on a later/wrong branch
    *     cannot pull NavFn off the required segment sequence (it isn't
    *     even NavFn's target until the whole route is consumed).
-   *   - a 90-degree turn cannot be cut across, because NavFn is never
-   *     asked to reach anything beyond the end of the segment leading
-   *     up to that turn.
+   *   - a sharp bend inside a segment, or a 90-degree turn at its
+   *     end, cannot be cut across by optimising toward a distant
+   *     point past the bend: NavFn only ever looks a bounded distance
+   *     ahead along the segment, and never beyond its end.
    *   - the robot cannot be interpreted as having skipped a required
    *     segment, because current_segment_index_ only ever advances by
    *     one ordered step at a time.
@@ -1235,12 +1319,19 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   bool targeting_final_goal = true;
   geometry_msgs::msg::Pose target_pose = goal.pose;
 
+  // Arc-length (along the ACTIVE segment) of the temporary NavFn
+  // target; only meaningful while !targeting_final_goal. Kept at this
+  // scope for the summary log at the end of createPlan().
+  double active_target_s = 0.0;
+
   if (use_route_progression && active_segment_index < num_segments_snapshot) {
     targeting_final_goal = false;
 
     const SegmentGeometry & target_geom = segment_geometry_snapshot[active_segment_index];
 
-    if (!target_geom.valid || target_geom.points.size() < 2) {
+    if (!target_geom.valid || target_geom.points.size() < 2 ||
+      target_geom.cumdist.size() != target_geom.points.size())
+    {
       RCLCPP_WARN(
         node->get_logger(),
         "VASCO v3: no valid geometry for active OSM segment "
@@ -1251,17 +1342,65 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       return plan;
     }
 
-    target_pose.position.x = target_geom.points.back().first;
-    target_pose.position.y = target_geom.points.back().second;
+    // Clamp matched progress into the segment. Progress is normally
+    // already within [0, length] (it comes from a projection onto this
+    // segment), but never trust it blindly.
+    const double matched_s = std::isfinite(active_segment_progress_s) ?
+      std::clamp(active_segment_progress_s, 0.0, target_geom.length) :
+      0.0;
+
+    // route_lookahead_m_ is guaranteed finite and > 0 by configure().
+    active_target_s = std::min(matched_s + route_lookahead_m_, target_geom.length);
+
+    double target_x = 0.0;
+    double target_y = 0.0;
+
+    if (!pointAtArcLength(
+        target_geom.points, target_geom.cumdist, active_target_s, target_x, target_y) ||
+      !std::isfinite(target_x) || !std::isfinite(target_y))
+    {
+      // Same failure semantics as an invalid active segment: this is
+      // NOT a reason to fall back to the final goal.
+      RCLCPP_WARN(
+        node->get_logger(),
+        "VASCO v3: could not interpolate lookahead target at %.1f m along "
+        "active OSM segment %zu/%zu; reporting planning failure",
+        active_target_s,
+        active_segment_index + 1,
+        num_segments_snapshot);
+
+      return plan;
+    }
+
+    target_pose.position.x = target_x;
+    target_pose.position.y = target_y;
     target_pose.position.z = 0.0;
 
     // Derive the target orientation from the active segment's own
-    // directed geometry -- NEVER from the final clicked goal, which
-    // has nothing to do with this intermediate waypoint.
-    const auto & p0 = target_geom.points[target_geom.points.size() - 2];
-    const auto & p1 = target_geom.points.back();
+    // directed geometry at the target -- NEVER from the final clicked
+    // goal, which has nothing to do with this intermediate waypoint.
+    // Sample slightly before/after the target along the segment
+    // (clamped at both ends of the segment) and use that chord.
+    constexpr double kTangentHalfWindowM = 1.0;
 
-    const double yaw = std::atan2(p1.second - p0.second, p1.first - p0.first);
+    double yaw = 0.0;
+
+    if (!tangentYawAtArcLength(
+        target_geom.points, target_geom.cumdist, active_target_s,
+        kTangentHalfWindowM, yaw))
+    {
+      // Degenerate local chord (e.g. geometry that doubles back on
+      // itself right at the target). Fall back to the segment's
+      // overall directed heading; if even that is degenerate, keep 0.
+      const auto & first = target_geom.points.front();
+      const auto & last = target_geom.points.back();
+
+      if (std::hypot(last.first - first.first, last.second - first.second) > 1e-6) {
+        yaw = std::atan2(last.second - first.second, last.first - first.first);
+      } else {
+        yaw = 0.0;
+      }
+    }
 
     target_pose.orientation.x = 0.0;
     target_pose.orientation.y = 0.0;
@@ -1273,8 +1412,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    * 7. Resolve the target to a map cell.
    *
-   * This applies uniformly whether the target is an intermediate OSM
-   * segment boundary or the real final goal.
+   * This applies uniformly whether the target is the temporary
+   * lookahead point on the active OSM segment or the real final goal.
    * ------------------------------------------------------------
    */
 
@@ -1292,14 +1431,15 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
         node->get_logger(),
         "VASCO v3: goal position is outside global costmap");
     } else {
-      // The end of the currently active OSM segment falls outside the
-      // known costmap. Per the ordered-segment design, this is NOT a
-      // reason to fall back to the final goal -- report a planning
-      // failure for this cycle instead.
+      // The lookahead target on the currently active OSM segment falls
+      // outside the known costmap. Per the ordered-segment design, this
+      // is NOT a reason to fall back to the final goal -- report a
+      // planning failure for this cycle instead.
       RCLCPP_WARN(
         node->get_logger(),
-        "VASCO v3: end of active OSM segment %zu/%zu is outside global costmap; "
-        "reporting planning failure",
+        "VASCO v3: lookahead target (%.1f m along active OSM segment %zu/%zu) "
+        "is outside global costmap; reporting planning failure",
+        active_target_s,
         active_segment_index + 1,
         num_segments_snapshot);
     }
@@ -1309,7 +1449,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   if (!targeting_final_goal) {
     /*
      * ------------------------------------------------------------
-     * 7a. Nudge the segment-boundary target onto the nearest
+     * 7a. Nudge the OSM-derived lookahead target onto the nearest
      * traversable cell if needed (OSM offset from the real road, or
      * an obstacle sitting exactly on the OSM line at that point).
      *
@@ -1334,10 +1474,11 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     {
       RCLCPP_WARN(
         node->get_logger(),
-        "VASCO v3: no traversable cell found within %.1f m of the end of active "
-        "OSM segment %zu/%zu; reporting planning failure (NOT falling back to "
-        "the final goal)",
+        "VASCO v3: no traversable cell found within %.1f m of the lookahead "
+        "target (%.1f m along active OSM segment %zu/%zu); reporting planning "
+        "failure (NOT falling back to the final goal)",
         max_route_deviation_m_,
+        active_target_s,
         active_segment_index + 1,
         num_segments_snapshot);
 
@@ -1348,7 +1489,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     target_my = nudged_my;
 
     // Keep target_pose consistent with the actual (possibly nudged)
-    // cell NavFn is being asked to reach, so that step 13 below
+    // cell NavFn is being asked to reach, so that step 14 below
     // appends the true target rather than the original, un-nudged
     // OSM point.
     costmap_->mapToWorld(target_mx, target_my, target_pose.position.x, target_pose.position.y);
@@ -1463,15 +1604,18 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    * 10. Configure NavFn start/goal.
    *
-   * The "goal" handed to NavFn is either the end of the currently
-   * active ordered OSM segment (its real, directed end point as
-   * published on /route_segments), or (only once the route is
-   * genuinely consumed) the real final goal. Either way, NavFn
-   * performs the exact same Dijkstra/A* search over the live
+   * The START handed to NavFn is always the physical robot pose
+   * supplied to createPlan() (never /matched_pose). The "goal" is
+   * either the temporary lookahead target on the currently active
+   * ordered OSM segment (route_lookahead_m_ ahead of matched-pose
+   * progress, clamped to the segment's directed end, interpolated from
+   * the geometry published on /route_segments), or (only once the
+   * route is genuinely consumed) the real final goal. Either way,
+   * NavFn performs the exact same Dijkstra/A* search over the live
    * (OSM-biased) costmap that it always did -- obstacle avoidance and
    * HOW to traverse the segment are still 100% NavFn's decision, over
    * 100% current costmap data. VASCO only ever decides WHICH segment
-   * comes next.
+   * comes next and how far ahead along it NavFn is asked to plan.
    * ------------------------------------------------------------
    */
 
@@ -1498,8 +1642,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       "VASCO v3: NavFn failed to calculate a path (%s)",
       targeting_final_goal ?
       "targeting final goal" :
-      "targeting end of active OSM segment -- reporting planning failure, "
-      "NOT falling back to the final goal");
+      "targeting lookahead point on active OSM segment -- reporting planning "
+      "failure, NOT falling back to the final goal");
 
     return plan;
   }
@@ -1581,15 +1725,16 @@ pose.pose.orientation.w = std::cos(yaw * 0.5);
    * 14. Make sure the resolved target is exactly represented.
    *
    * target_pose already holds the CORRECT target for this cycle --
-   * either the (possibly nudged) end of the active OSM segment, or
-   * the real final goal -- never the final goal while an intermediate
-   * segment is active. Appending it here just guarantees the plan
-   * ends exactly there, without silently reintroducing the "cut
+   * either the (possibly nudged) lookahead point on the active OSM
+   * segment, or the real final goal -- never the final goal while an
+   * ordered segment is active. Appending it here just guarantees the
+   * plan ends exactly there, without silently reintroducing the "cut
    * straight across to the goal" behavior this planner exists to
-   * prevent: when targeting an intermediate segment, the path
-   * legitimately ends at that segment's real directed endpoint, and
-   * the next planning cycle will extend it further once matched-pose
-   * progress along that segment's own geometry confirms it is done.
+   * prevent: while a segment is active, the path legitimately ends at
+   * the lookahead point (at most the segment's real directed end),
+   * and each later planning cycle moves that point forward as
+   * matched-pose progress along the segment's own geometry increases.
+   * Reaching it does NOT complete the segment.
    * ------------------------------------------------------------
    */
 
@@ -1617,12 +1762,15 @@ pose.pose.orientation.w = std::cos(yaw * 0.5);
   } else {
     RCLCPP_INFO(
       node->get_logger(),
-      "VASCO v3 generated NavFn path with %zu poses (targeting end of ordered "
-      "OSM segment %zu/%zu, progress=%.1f/%.1f m along that segment's real geometry)",
+      "VASCO v3 generated NavFn path with %zu poses (targeting lookahead point "
+      "on ordered OSM segment %zu/%zu: matched progress=%.1f m, target=%.1f m, "
+      "lookahead=%.1f m, segment length=%.1f m)",
       plan.poses.size(),
       active_segment_index + 1,
       num_segments_snapshot,
       active_segment_progress_s,
+      active_target_s,
+      route_lookahead_m_,
       segment_geometry_snapshot[active_segment_index].length);
   }
 

@@ -19,7 +19,6 @@ def generate_launch_description():
         ),
         launch_arguments={
             "model": "/root/road_seg.pt",
-            "device": "cpu",
             "input_image_topic": "/depth_camera/image_raw",
             "use_tracking": "False",
             "use_debug": "True",
