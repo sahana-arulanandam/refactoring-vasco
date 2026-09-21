@@ -45,6 +45,11 @@ namespace vasco_v3_navfn
 // reaching the segment's directed end does. Only once the ordered
 // route has genuinely been consumed does the real, final goal become
 // NavFn's target.
+// Both kinds of target (the lookahead point and the final goal) are
+// resolved against the live costmap before NavFn runs: a target on a
+// non-traversable cell is moved to the nearest traversable cell within
+// max_route_deviation_m_, or the cycle is reported as a planning
+// failure.
 //
 // Responsibilities:
 //   - VASCO (this class): WHICH OSM segment comes next, and whether it
@@ -301,14 +306,17 @@ void publishRouteStatus(
 
   double route_off_corridor_penalty_{180.0};
 
-  // Radius (metres) searched outward from the OSM-derived lookahead
-  // target point for the nearest traversable cell, used when
-  // the OSM geometry itself sits on non-traversable space (offset
-  // route, obstacle exactly on the route). This is what allows
+  // Radius (metres) searched outward from the NavFn target for the
+  // nearest traversable cell in the live costmap. This applies to
+  // BOTH the OSM-derived lookahead target and the real final goal,
+  // which may sit on non-traversable space (offset route, OSM point on
+  // grass, obstacle exactly on the route). This is what allows
   // "guided", not "exact-line", OSM following. If no traversable cell
   // exists within this radius, this is treated as a genuine planning
-  // failure for this cycle -- it is NOT a trigger to abandon the
-  // ordered route and aim at the final goal instead.
+  // failure for this cycle -- NavFn is never asked to reach the
+  // non-traversable cell, and a failed lookahead target is NOT a
+  // trigger to abandon the ordered route and aim at the final goal
+  // instead.
   double max_route_deviation_m_{6.0};
 
   // Distance (metres) AHEAD of the current matched-pose progress, measured

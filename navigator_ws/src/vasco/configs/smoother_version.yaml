@@ -181,7 +181,7 @@ controller_server:
       PathAlign.forward_point_distance: 0.1
       GoalAlign.scale: 24.0
       GoalAlign.forward_point_distance: 0.1
-      PathDist.scale: 32.0
+      PathDist.scale: 52.0
       GoalDist.scale: 24.0
       RotateToGoal.scale: 32.0
       RotateToGoal.slowing_factor: 5.0
@@ -200,7 +200,7 @@ local_costmap:
       height: 8
       resolution: 0.05
       robot_radius: 0.22
-      plugins: ["semantic_segmentation_layer", "inflation_layer"]
+      plugins: ["semantic_segmentation_layer", "yolo_costmap_layer", "inflation_layer"]
       semantic_segmentation_layer:
         plugin: "semantic_segmentation_layer::SemanticSegmentationLayer"
         enabled: True
@@ -237,6 +237,11 @@ local_costmap:
             mark_confidence: 0
             samples_to_max_cost: 0
             dominant_priority: False
+      yolo_costmap_layer:
+        plugin: "yolo_plugin::YoloCostmapLayer"
+        enabled: True
+        occupancy_topic: "/road_mask/occupancy_grid"
+        costmap_topic: "/road_mask/costmap"
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
@@ -257,8 +262,8 @@ global_costmap:
       robot_radius: 0.22
       resolution: 0.05
       track_unknown_space: true
-      #plugins: ["semantic_segmentation_layer", "yolo_costmap_layer", "inflation_layer"]
-      plugins: ["semantic_segmentation_layer", "inflation_layer"]
+      plugins: ["semantic_segmentation_layer", "yolo_costmap_layer", "inflation_layer"]
+      #plugins: ["semantic_segmentation_layer", "inflation_layer"]
       semantic_segmentation_layer:
         plugin: "semantic_segmentation_layer::SemanticSegmentationLayer"
         enabled: True
@@ -336,7 +341,7 @@ planner_server:
       osm_route_weight: 20.0
       osm_route_sigma: 1.5
       osm_corridor_width: 4.0
-      route_lookahead_m: 80.0
+      route_lookahead_m: 8.0
       matched_pose_tolerance_m: 2.0
       route_off_corridor_penalty: 180.0
 

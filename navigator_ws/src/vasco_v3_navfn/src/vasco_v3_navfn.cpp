@@ -232,16 +232,22 @@ bool tangentYawAtArcLength(
   return true;
 }
 
-// A cell is treated as traversable for the purposes of nudging an
-// OSM-derived target point if it is not (inflated-)lethal. Cells with
-// NO_INFORMATION are treated as traversable too, consistent with this
+// A cell is treated as traversable for the purposes of resolving a
+// NavFn target (OSM lookahead point or final goal) if NavFn itself can
+// route to it. NavFn::setCostmap() maps every cost >= 253
+// (INSCRIBED_INFLATED_OBSTACLE, i.e. the inflation ring right around
+// a lethal obstacle, and LETHAL_OBSTACLE) to its internal obstacle
+// cost, so only costs BELOW INSCRIBED_INFLATED_OBSTACLE are usable
+// targets. Accepting 253 here would let the search "resolve" a target
+// onto an inflation-ring cell that NavFn then cannot plan to.
+// NO_INFORMATION is treated as traversable, consistent with this
 // planner calling NavFn with allow_unknown_space = true.
 inline bool isTraversableForTargetSearch(unsigned char cost)
 {
   if (cost == nav2_costmap_2d::NO_INFORMATION) {
     return true;
   }
-  return cost < nav2_costmap_2d::LETHAL_OBSTACLE;
+  return cost < nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE;
 }
 
 // Spiral/ring search outward from (cx, cy) for the nearest traversable
@@ -1313,6 +1319,9 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * The final clicked goal is NEVER selected merely because the robot
    * is close to the end of the last segment -- only once
    * current_segment_index_ has actually reached num_segments_snapshot.
+   *
+   * Whichever target is chosen here is only a REQUEST: step 7 resolves
+   * it against the live costmap (final goal included) before NavFn runs.
    * ------------------------------------------------------------
    */
 
@@ -1410,10 +1419,33 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
   /*
    * ------------------------------------------------------------
-   * 7. Resolve the target to a map cell.
+   * 7. Resolve the target to a map cell AGAINST THE LIVE COSTMAP.
    *
-   * This applies uniformly whether the target is the temporary
-   * lookahead point on the active OSM segment or the real final goal.
+   * This applies uniformly to BOTH kinds of target:
+   *   - the temporary lookahead point on the active OSM segment, and
+   *   - the real final goal (once the ordered route is consumed, or
+   *     when no valid route is loaded and this is a plain NavFn plan).
+   *
+   * OSM-derived coordinates (and a clicked final goal that was snapped
+   * from OSM) are only a guide: they may sit on grass, or under an
+   * obstacle, a little off the physical road. NavFn must never be
+   * asked to reach a cell the live costmap says is not traversable.
+   *
+   *   - target cell traversable  -> keep it.
+   *   - otherwise                -> nearest traversable cell within
+   *                                 max_route_deviation_m_.
+   *   - none within that radius  -> planning failure for this cycle.
+   *                                 There is NO fallback to the literal
+   *                                 (unsafe) coordinate, and while an
+   *                                 OSM segment is active there is also
+   *                                 NO fallback to the final goal.
+   *
+   * The search runs on planner_costmap BEFORE the soft OSM bias is
+   * added (step 8). Every cell it accepts (cost < INSCRIBED_INFLATED_
+   * OBSTACLE, or NO_INFORMATION) stays passable for NavFn after the
+   * bias, because the bias is clamped to <= INSCRIBED_INFLATED_OBSTACLE
+   * - 1 and never touches NO_INFORMATION cells. So the resolved target
+   * is always a cell NavFn can plan to.
    * ------------------------------------------------------------
    */
 
@@ -1446,53 +1478,85 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     return plan;
   }
 
-  if (!targeting_final_goal) {
-    /*
-     * ------------------------------------------------------------
-     * 7a. Nudge the OSM-derived lookahead target onto the nearest
-     * traversable cell if needed (OSM offset from the real road, or
-     * an obstacle sitting exactly on the OSM line at that point).
-     *
-     * If no traversable cell exists nearby, this is a genuine planning
-     * failure -- NOT a trigger to abandon the ordered route and aim
-     * at the final goal instead. Either way, this NEVER changes which
-     * OSM segment is active.
-     * ------------------------------------------------------------
-     */
-
+  {
     const double resolution = costmap_->getResolution();
+
+    // Guard against a misconfigured (NaN / negative) max_route_deviation_m_:
+    // casting such a value to unsigned int is undefined behaviour.
+    const double search_radius_m = std::isfinite(max_route_deviation_m_) ?
+      std::max(max_route_deviation_m_, 0.0) :
+      0.0;
+
     const unsigned int max_radius_cells = resolution > 1e-6 ?
-      static_cast<unsigned int>(std::ceil(max_route_deviation_m_ / resolution)) :
+      static_cast<unsigned int>(std::ceil(search_radius_m / resolution)) :
       0;
 
-    unsigned int nudged_mx = target_mx;
-    unsigned int nudged_my = target_my;
+    const unsigned int requested_mx = target_mx;
+    const unsigned int requested_my = target_my;
+
+    unsigned int resolved_mx = requested_mx;
+    unsigned int resolved_my = requested_my;
 
     if (!findNearestTraversableCell(
-        planner_costmap, size_x, size_y, target_mx, target_my,
-        max_radius_cells, nudged_mx, nudged_my))
+        planner_costmap, size_x, size_y, requested_mx, requested_my,
+        max_radius_cells, resolved_mx, resolved_my))
     {
-      RCLCPP_WARN(
-        node->get_logger(),
-        "VASCO v3: no traversable cell found within %.1f m of the lookahead "
-        "target (%.1f m along active OSM segment %zu/%zu); reporting planning "
-        "failure (NOT falling back to the final goal)",
-        max_route_deviation_m_,
-        active_target_s,
-        active_segment_index + 1,
-        num_segments_snapshot);
+      if (targeting_final_goal) {
+        RCLCPP_WARN(
+          node->get_logger(),
+          "VASCO v3: no traversable cell found within %.1f m of the final goal "
+          "(%.2f, %.2f); reporting planning failure (NOT targeting the "
+          "non-traversable goal cell)",
+          search_radius_m,
+          target_pose.position.x,
+          target_pose.position.y);
+      } else {
+        RCLCPP_WARN(
+          node->get_logger(),
+          "VASCO v3: no traversable cell found within %.1f m of the lookahead "
+          "target (%.1f m along active OSM segment %zu/%zu); reporting planning "
+          "failure (NOT falling back to the final goal)",
+          search_radius_m,
+          active_target_s,
+          active_segment_index + 1,
+          num_segments_snapshot);
+      }
 
       return plan;
     }
 
-    target_mx = nudged_mx;
-    target_my = nudged_my;
+    const bool target_moved =
+      (resolved_mx != requested_mx) || (resolved_my != requested_my);
 
-    // Keep target_pose consistent with the actual (possibly nudged)
-    // cell NavFn is being asked to reach, so that step 14 below
-    // appends the true target rather than the original, un-nudged
-    // OSM point.
-    costmap_->mapToWorld(target_mx, target_my, target_pose.position.x, target_pose.position.y);
+    if (targeting_final_goal && target_moved) {
+      RCLCPP_INFO(
+        node->get_logger(),
+        "VASCO v3: final goal (%.2f, %.2f) is not traversable in the live "
+        "costmap; targeting nearest traversable cell (%.2f m away, limit %.1f m)",
+        target_pose.position.x,
+        target_pose.position.y,
+        std::hypot(
+          static_cast<double>(resolved_mx) - static_cast<double>(requested_mx),
+          static_cast<double>(resolved_my) - static_cast<double>(requested_my)) * resolution,
+        search_radius_m);
+    }
+
+    target_mx = resolved_mx;
+    target_my = resolved_my;
+
+    // Keep target_pose consistent with the actual cell NavFn is being
+    // asked to reach, so that step 14 appends the true target rather
+    // than the original OSM point / clicked goal. Orientation is left
+    // untouched (segment tangent, or the clicked goal's own heading).
+    //
+    // The intermediate lookahead target has always been snapped to its
+    // cell centre. The final goal is only re-positioned when it was
+    // actually moved, so a goal that already sits on a traversable
+    // cell keeps its exact requested coordinates.
+    if (!targeting_final_goal || target_moved) {
+      costmap_->mapToWorld(
+        target_mx, target_my, target_pose.position.x, target_pose.position.y);
+    }
   }
 
   /*
@@ -1726,8 +1790,9 @@ pose.pose.orientation.w = std::cos(yaw * 0.5);
    *
    * target_pose already holds the CORRECT target for this cycle --
    * either the (possibly nudged) lookahead point on the active OSM
-   * segment, or the real final goal -- never the final goal while an
-   * ordered segment is active. Appending it here just guarantees the
+   * segment, or the (possibly nudged) real final goal -- never the
+   * final goal while an ordered segment is active. Appending it here
+   * just guarantees the
    * plan ends exactly there, without silently reintroducing the "cut
    * straight across to the goal" behavior this planner exists to
    * prevent: while a segment is active, the path legitimately ends at
@@ -1750,6 +1815,12 @@ pose.pose.orientation.w = std::cos(yaw * 0.5);
       target_stamped.header = plan.header;
       target_stamped.pose = target_pose;
       plan.poses.push_back(target_stamped);
+    } else if (targeting_final_goal) {
+      // NavFn's last path point already coincides with the resolved final
+      // goal (always the case when the goal was moved onto a traversable
+      // cell centre). Nothing to append, but the final pose must still
+      // carry the clicked goal's heading rather than the path tangent.
+      plan.poses.back().pose.orientation = target_pose.orientation;
     }
   }
 
