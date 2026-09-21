@@ -68,7 +68,7 @@ def generate_launch_description():
                 "/root",
                 "refactor_vasco",
                 "navigator_ws",
-                "road_seg.pt",
+                "best.pt",
             ),
         ),
         DeclareLaunchArgument("yolo_costmap_width", default_value="200"),

@@ -257,6 +257,7 @@ global_costmap:
       robot_radius: 0.22
       resolution: 0.05
       track_unknown_space: true
+      #plugins: ["semantic_segmentation_layer", "yolo_costmap_layer", "inflation_layer"]
       plugins: ["semantic_segmentation_layer", "inflation_layer"]
       semantic_segmentation_layer:
         plugin: "semantic_segmentation_layer::SemanticSegmentationLayer"
@@ -294,6 +295,12 @@ global_costmap:
             mark_confidence: 0
             samples_to_max_cost: 0
             dominant_priority: False
+      yolo_costmap_layer:
+        plugin: "yolo_plugin::YoloCostmapLayer"
+        enabled: True
+        occupancy_topic: "/road_mask/occupancy_grid"
+        costmap_topic: "/road_mask/costmap"
+        observation_timeout: 0.75
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<library path="yolo_costmap_layer">
+  <class
+    type="yolo_plugin::YoloCostmapLayer"
+    base_class_type="nav2_costmap_2d::Layer">
+    <description>
+      YOLO drivable-area costmap layer for Nav2.
+      Consumes /road_mask/occupancy_grid and /road_mask/costmap.
+    </description>
+  </class>
+</library>
