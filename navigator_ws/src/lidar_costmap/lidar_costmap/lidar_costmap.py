@@ -108,12 +108,17 @@ class LidarCostmap(Node):
             self.publish_outputs(msg.header.stamp, grid, inflated)
             return
 
-        transform = self.lookup_transform(msg)
-        if transform is None:
-            return
+        source_frame = (msg.header.frame_id or "velodyne").lstrip("/")
+        target_frame = self.frame_id.lstrip("/")
 
-        #points_base = self.transform_points(points, transform)
-        points_base = points
+        if source_frame == target_frame:
+            points_base = points
+        else:
+            transform = self.lookup_transform(msg)
+            if transform is None:
+                return
+            points_base = self.transform_points(points, transform)
+
         grid = self.points_to_grid(points_base)
         inflated = self.inflate_grid(grid)
 
@@ -144,18 +149,19 @@ class LidarCostmap(Node):
         return points[:, :3]
 
     def lookup_transform(self, msg):
-        source_frame = msg.header.frame_id or "velodyne"
+        source_frame = (msg.header.frame_id or "velodyne").lstrip("/")
+        target_frame = self.frame_id.lstrip("/")
 
         try:
             return self.tf_buffer.lookup_transform(
-                self.frame_id,
+                target_frame,
                 source_frame,
                 msg.header.stamp,
                 timeout=Duration(seconds=0.1),
             )
         except TransformException as exc:
             self.get_logger().warn(
-                f"TF lookup failed {source_frame} -> {self.frame_id}: {exc}"
+                f"TF lookup failed {source_frame} -> {target_frame}: {exc}"
             )
             return None
 

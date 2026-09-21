@@ -1,6 +1,7 @@
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 from ament_index_python.packages import get_package_share_directory
@@ -8,6 +9,11 @@ import os
 
 
 def generate_launch_description():
+    yolo_model = LaunchConfiguration("yolo_model")
+    yolo_costmap_width = LaunchConfiguration("yolo_costmap_width")
+    yolo_costmap_height = LaunchConfiguration("yolo_costmap_height")
+    yolo_costmap_resolution = LaunchConfiguration("yolo_costmap_resolution")
+    yolo_costmap_publish_frequency = LaunchConfiguration("yolo_costmap_publish_frequency")
 
     yolo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -18,7 +24,7 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            "model": "/root/road_seg.pt",
+            "model": yolo_model,
             "input_image_topic": "/depth_camera/image_raw",
             "use_tracking": "False",
             "use_debug": "True",
@@ -41,9 +47,34 @@ def generate_launch_description():
         package="costmap_fusion",
         executable="costmap_fusion",
         output="screen",
+        parameters=[
+            {
+                "output_topic": "/yolo_costmap",
+                "visual_topic": "/yolo_costmap_visual",
+                "global_frame": "map",
+                "robot_base_frame": "base_link",
+                "width": yolo_costmap_width,
+                "height": yolo_costmap_height,
+                "resolution": yolo_costmap_resolution,
+                "publish_frequency": yolo_costmap_publish_frequency,
+            }
+        ],
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument(
+            "yolo_model",
+            default_value=os.path.join(
+                "/root",
+                "refactor_vasco",
+                "navigator_ws",
+                "road_seg.pt",
+            ),
+        ),
+        DeclareLaunchArgument("yolo_costmap_width", default_value="200"),
+        DeclareLaunchArgument("yolo_costmap_height", default_value="200"),
+        DeclareLaunchArgument("yolo_costmap_resolution", default_value="0.05"),
+        DeclareLaunchArgument("yolo_costmap_publish_frequency", default_value="5.0"),
         yolo_launch,
         road_costmap,
         lidar_costmap,
