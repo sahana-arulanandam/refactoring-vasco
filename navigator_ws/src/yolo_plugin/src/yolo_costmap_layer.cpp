@@ -786,9 +786,12 @@ void YoloCostmapLayer::updateCosts(
        * Occupancy semantics:
        *
        *   0   = explicitly road / allowed
-       *   -1  = not represented by road mask
+       *   >0  = explicitly non-road / forbidden
+       *   -1  = unknown / unobserved
        *
-       * The YOLO costmap provides the graded cost INSIDE road.
+       * The YOLO costmap provides the graded cost inside road.
+       * Unknown cells are intentionally a no-op here; they must not
+       * erase or inflate costs from semantic, LiDAR, or other layers.
        */
       const int occupancy_value =
         static_cast<int>(occupancy->data[index]);
@@ -800,20 +803,30 @@ void YoloCostmapLayer::updateCosts(
         const int raw_cost =
           static_cast<int>(costmap->data[index]);
 
+        if (raw_cost < 0) {
+          continue;
+        }
+
         const int clamped_cost =
           std::clamp(raw_cost, 0, 100);
 
         yolo_cost =
           static_cast<unsigned char>(clamped_cost);
 
-      } else {
+      } else if (occupancy_value > 0) {
 
         /*
-         * Anything that is not explicitly road is forbidden
-         * by the YOLO road model.
+         * Only explicitly represented non-road is forbidden by
+         * the YOLO road model.
          */
         yolo_cost =
           nav2_costmap_2d::LETHAL_OBSTACLE;
+      } else {
+        /*
+         * Unknown/unobserved YOLO cells leave the master costmap
+         * untouched. This includes the unprojected gap near the robot.
+         */
+        continue;
       }
 
       const unsigned char master_cost =

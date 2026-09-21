@@ -218,7 +218,21 @@ private:
         any_road = true;
     }
     }
-    if (!any_road) return;
+    if (!any_road) {
+      nav_msgs::msg::OccupancyGrid og;
+      og.header.stamp    = msg->header.stamp;
+      og.header.frame_id = base_frame_;
+      og.info.resolution = static_cast<float>(res_);
+      og.info.width      = map_w_cells_;
+      og.info.height     = map_h_cells_;
+      og.info.origin.position.x = 0.0;
+      og.info.origin.position.y = -map_h_m_ / 2.0;
+      og.info.origin.position.z = 0.0;
+      og.info.origin.orientation.w = 1.0;
+      og.data.assign(map_w_cells_ * map_h_cells_, -1);
+      grid_pub_->publish(og);
+      return;
+    }
     const int n_valid = col;
 
     // ---- Transform rays into base_link ----
@@ -266,6 +280,7 @@ private:
     og.info.origin.position.x = origin_x;
     og.info.origin.position.y = origin_y;
     og.info.origin.position.z = 0.0;
+    og.info.origin.orientation.w = 1.0;
     og.data = std::move(grid);
 
     grid_pub_->publish(og);

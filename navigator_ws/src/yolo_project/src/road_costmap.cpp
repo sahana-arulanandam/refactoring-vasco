@@ -76,7 +76,8 @@ private:
     const int min_cost,
     const int max_cost,
     const double mean_cost,
-    const std::array<int, 5> & histogram)
+    const std::array<int, 5> & histogram,
+    const int unknown_cells)
   {
     RCLCPP_INFO_THROTTLE(
       this->get_logger(),
@@ -87,7 +88,8 @@ private:
       "21-40   : %d cells\n"
       "41-60   : %d cells\n"
       "61-80   : %d cells\n"
-      "81-100  : %d cells",
+      "81-100  : %d cells\n"
+      "Unknown : %d cells",
       min_cost,
       max_cost,
       mean_cost,
@@ -95,7 +97,8 @@ private:
       histogram[1],
       histogram[2],
       histogram[3],
-      histogram[4]);
+      histogram[4],
+      unknown_cells);
   }
 
   void gridCb(const nav_msgs::msg::OccupancyGrid::SharedPtr msg)
@@ -125,46 +128,41 @@ private:
     }
 
     cv::Mat road_mask(height, width, CV_8UC1, cv::Scalar(0));
-    cv::Mat inverse_mask(height, width, CV_8UC1, cv::Scalar(0));
 
     for (int y = 0; y < height; ++y) {
       auto * road_row = road_mask.ptr<uint8_t>(y);
-      auto * inverse_row = inverse_mask.ptr<uint8_t>(y);
       const std::size_t row_offset = static_cast<std::size_t>(y) *
         static_cast<std::size_t>(width);
       for (int x = 0; x < width; ++x) {
         const bool is_road = msg->data[row_offset + static_cast<std::size_t>(x)] == 0;
         road_row[x] = is_road ? 255 : 0;
-        inverse_row[x] = is_road ? 0 : 255;
       }
     }
 
     const cv::Mat inside_distance = paddedDistanceTransform(road_mask);
-    const cv::Mat outside_distance = paddedDistanceTransform(inverse_mask);
 
     double max_inside_distance = 0.0;
-    double max_outside_distance = 0.0;
     cv::minMaxLoc(inside_distance, nullptr, &max_inside_distance, nullptr, nullptr, road_mask);
-    cv::minMaxLoc(outside_distance, nullptr, &max_outside_distance, nullptr, nullptr, inverse_mask);
 
     nav_msgs::msg::OccupancyGrid costmap = *msg;
-    costmap.data.assign(expected_size, 100);
+    costmap.data.assign(expected_size, -1);
 
     int min_cost = std::numeric_limits<int>::max();
     int max_cost = std::numeric_limits<int>::min();
     long long total_cost = 0;
+    int known_cost_cells = 0;
+    int unknown_cells = 0;
     std::array<int, 5> histogram{{0, 0, 0, 0, 0}};
 
     for (int y = 0; y < height; ++y) {
       const auto * road_row = road_mask.ptr<uint8_t>(y);
       const auto * inside_row = inside_distance.ptr<float>(y);
-      const auto * outside_row = outside_distance.ptr<float>(y);
       const std::size_t row_offset = static_cast<std::size_t>(y) *
         static_cast<std::size_t>(width);
 
       for (int x = 0; x < width; ++x) {
         const std::size_t idx = row_offset + static_cast<std::size_t>(x);
-        int cost = 100;
+        const int occupancy_value = static_cast<int>(msg->data[idx]);
 
         if (road_row[x] != 0) {
           double inside_norm = 0.0;
@@ -172,42 +170,48 @@ private:
             inside_norm = static_cast<double>(inside_row[x]) / max_inside_distance;
           }
           inside_norm = clampUnit(inside_norm);
-          cost = static_cast<int>(std::lround(50.0 * std::pow(1.0 - inside_norm, 2.0)));
-        } else {
-          double outside_norm = 1.0;
-          if (max_outside_distance > 1e-6) {
-            outside_norm = static_cast<double>(outside_row[x]) / max_outside_distance;
-          }
-          outside_norm = clampUnit(outside_norm);
-          cost = static_cast<int>(std::lround(50.0 + 50.0 * (1.0 - std::exp(-3.0 * outside_norm))));
-          if (outside_norm >= 0.999) {
-            cost = 100;
-          }
-        }
+          const int cost = clampCost(
+            static_cast<int>(std::lround(50.0 * std::pow(1.0 - inside_norm, 2.0))));
+          costmap.data[idx] = static_cast<int8_t>(cost);
+          min_cost = std::min(min_cost, cost);
+          max_cost = std::max(max_cost, cost);
+          total_cost += cost;
+          ++known_cost_cells;
 
-        cost = clampCost(cost);
-        costmap.data[idx] = static_cast<int8_t>(cost);
-        min_cost = std::min(min_cost, cost);
-        max_cost = std::max(max_cost, cost);
-        total_cost += cost;
-
-        if (cost <= 20) {
-          ++histogram[0];
-        } else if (cost <= 40) {
-          ++histogram[1];
-        } else if (cost <= 60) {
-          ++histogram[2];
-        } else if (cost <= 80) {
-          ++histogram[3];
-        } else {
+          if (cost <= 20) {
+            ++histogram[0];
+          } else if (cost <= 40) {
+            ++histogram[1];
+          } else if (cost <= 60) {
+            ++histogram[2];
+          } else if (cost <= 80) {
+            ++histogram[3];
+          } else {
+            ++histogram[4];
+          }
+        } else if (occupancy_value > 0) {
+          costmap.data[idx] = 100;
+          min_cost = std::min(min_cost, 100);
+          max_cost = std::max(max_cost, 100);
+          total_cost += 100;
+          ++known_cost_cells;
           ++histogram[4];
+        } else {
+          costmap.data[idx] = -1;
+          ++unknown_cells;
         }
       }
     }
 
-    const double mean_cost = static_cast<double>(total_cost) /
-      static_cast<double>(expected_size);
-    logStats(min_cost, max_cost, mean_cost, histogram);
+    if (known_cost_cells == 0) {
+      min_cost = 0;
+      max_cost = 0;
+    }
+
+    const double mean_cost = known_cost_cells > 0 ?
+      static_cast<double>(total_cost) / static_cast<double>(known_cost_cells) :
+      0.0;
+    logStats(min_cost, max_cost, mean_cost, histogram, unknown_cells);
 
     costmap_pub_->publish(costmap);
     visual_pub_->publish(costmap);
