@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 #include <vector>
 
 #include "nav2_costmap_2d/cost_values.hpp"
@@ -232,23 +233,89 @@ bool tangentYawAtArcLength(
   return true;
 }
 
-// A cell is treated as traversable for the purposes of resolving the
-// temporary OSM LOOKAHEAD target if NavFn itself can route to it. (The
-// final goal uses the stricter, road-aware resolveGoalOntoRoad().)
+// A cell is treated as traversable for target selection only if the
+// live costmap has actually observed it and NavFn can route to it.
+// Unknown is never accepted here: VASCO must not choose a target simply
+// because unobserved space happens to be closer to the OSM/final goal.
+//
 // NavFn::setCostmap() maps every cost >= 253
 // (INSCRIBED_INFLATED_OBSTACLE, i.e. the inflation ring right around
 // a lethal obstacle, and LETHAL_OBSTACLE) to its internal obstacle
 // cost, so only costs BELOW INSCRIBED_INFLATED_OBSTACLE are usable
 // targets. Accepting 253 here would let the search "resolve" a target
 // onto an inflation-ring cell that NavFn then cannot plan to.
-// NO_INFORMATION is treated as traversable, consistent with this
-// planner calling NavFn with allow_unknown_space = true.
 inline bool isTraversableForTargetSearch(unsigned char cost)
 {
   if (cost == nav2_costmap_2d::NO_INFORMATION) {
-    return true;
+    return false;
   }
   return cost < nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE;
+}
+
+std::vector<unsigned char> buildReachableTraversableMask(
+  const std::vector<unsigned char> & costmap_data,
+  unsigned int size_x,
+  unsigned int size_y,
+  unsigned int start_mx,
+  unsigned int start_my)
+{
+  std::vector<unsigned char> reachable(
+    static_cast<size_t>(size_x) * size_y, 0);
+
+  if (size_x == 0 || size_y == 0 || start_mx >= size_x || start_my >= size_y) {
+    return reachable;
+  }
+
+  const size_t start_index =
+    static_cast<size_t>(start_my) * size_x + start_mx;
+
+  if (!isTraversableForTargetSearch(costmap_data[start_index])) {
+    return reachable;
+  }
+
+  std::vector<std::pair<unsigned int, unsigned int>> queue;
+  queue.reserve(reachable.size());
+  queue.emplace_back(start_mx, start_my);
+  reachable[start_index] = 1;
+
+  size_t head = 0;
+  while (head < queue.size()) {
+    const auto [mx, my] = queue[head++];
+
+    for (int dy = -1; dy <= 1; ++dy) {
+      for (int dx = -1; dx <= 1; ++dx) {
+        if (dx == 0 && dy == 0) {
+          continue;
+        }
+
+        const int nx = static_cast<int>(mx) + dx;
+        const int ny = static_cast<int>(my) + dy;
+
+        if (nx < 0 || ny < 0 ||
+          nx >= static_cast<int>(size_x) ||
+          ny >= static_cast<int>(size_y))
+        {
+          continue;
+        }
+
+        const size_t ni =
+          static_cast<size_t>(ny) * size_x + static_cast<size_t>(nx);
+
+        if (reachable[ni] != 0 ||
+          !isTraversableForTargetSearch(costmap_data[ni]))
+        {
+          continue;
+        }
+
+        reachable[ni] = 1;
+        queue.emplace_back(
+          static_cast<unsigned int>(nx),
+          static_cast<unsigned int>(ny));
+      }
+    }
+  }
+
+  return reachable;
 }
 
 // Spiral/ring search outward from (cx, cy) for the nearest traversable
@@ -263,6 +330,7 @@ bool findNearestTraversableCell(
   unsigned int cx,
   unsigned int cy,
   unsigned int max_radius_cells,
+  const std::vector<unsigned char> * reachable,
   unsigned int & out_x,
   unsigned int & out_y)
 {
@@ -272,8 +340,13 @@ bool findNearestTraversableCell(
       {
         return false;
       }
+      const size_t index =
+        static_cast<size_t>(y) * size_x + static_cast<size_t>(x);
+      if (reachable != nullptr && (*reachable)[index] == 0) {
+        return false;
+      }
       const unsigned char cost =
-        costmap_data[static_cast<size_t>(y) * size_x + static_cast<size_t>(x)];
+        costmap_data[index];
       return isTraversableForTargetSearch(cost);
     };
 
@@ -319,212 +392,115 @@ bool findNearestTraversableCell(
   return false;
 }
 
-// Resolves the FINAL GOAL onto the middle of the road, using only the
-// live costmap.
-//
-// A cell counts as "road" only if it is KNOWN (not NO_INFORMATION) and
-// its cost is <= max_road_cost. That deliberately excludes:
-//   - lethal / inscribed cells,
-//   - high-cost but non-lethal cells (e.g. semantically-labelled grass),
-//   - unknown space (e.g. grass beyond the range the semantic layer
-//     covers), even though NavFn itself is allowed to plan through it.
-//
-//   1. Goal cell is road                -> keep it as-is.
-//   2. Otherwise find the Euclidean-nearest road cell within
-//      max_radius_cells of the goal.  (That is the road EDGE.)
-//   3. Move inward to the road's centre: walk uphill on the distance-to-
-//      non-road ("clearance") field, starting from that edge cell, until
-//      clearance stops increasing (the medial axis) OR reaches
-//      max_clearance_cells (comfortably inside; there is no point walking
-//      into the middle of a huge open area). On a straight road this is
-//      the perpendicular projection of the goal onto its centre line.
-//
-// Returns false if no road cell exists within max_radius_cells (the
-// caller then reports a planning failure).
-bool resolveGoalOntoRoad(
+bool resolveFurthestReachableOnSegment(
+  nav2_costmap_2d::Costmap2D * costmap,
   const std::vector<unsigned char> & costmap_data,
+  const std::vector<unsigned char> & reachable,
   unsigned int size_x,
   unsigned int size_y,
-  unsigned int goal_mx,
-  unsigned int goal_my,
+  const SegmentGeometry & segment,
+  double desired_s,
+  double min_s,
   unsigned int max_radius_cells,
-  unsigned int max_clearance_cells,
-  unsigned char max_road_cost,
   unsigned int & out_x,
   unsigned int & out_y,
-  double & out_clearance_cells,
-  double & out_edge_distance_cells)
+  double & out_s)
 {
-  // NavFn forces the outermost ring of costmap cells to obstacle, so the
-  // map border is never road either.
-  auto is_road = [&](unsigned int mx, unsigned int my) -> bool {
-      if (mx == 0 || my == 0 || mx + 1 >= size_x || my + 1 >= size_y) {
-        return false;
-      }
-      const unsigned char c = costmap_data[static_cast<size_t>(my) * size_x + mx];
-      return c != nav2_costmap_2d::NO_INFORMATION && c <= max_road_cost;
-    };
-
-  out_x = goal_mx;
-  out_y = goal_my;
-  out_clearance_cells = 0.0;
-  out_edge_distance_cells = 0.0;
-
-  if (is_road(goal_mx, goal_my)) {
-    return true;
-  }
-
-  // The centre walk only ever needs to reach max_clearance_cells of
-  // clearance; bound how far from the edge cell it may wander.
-  const long long clearance_cap = static_cast<long long>(max_clearance_cells);
-  const long long climb_radius = 2LL * clearance_cap + 4LL;
-
-  // Window: nearest-road search radius + centre-walk radius + margin for
-  // the clearance field to see the far edge of the road.
-  const long long win = std::min<long long>(
-    static_cast<long long>(max_radius_cells) + climb_radius + clearance_cap + 2LL,
-    1024LL);
-
-  const int gx = static_cast<int>(goal_mx);
-  const int gy = static_cast<int>(goal_my);
-  const int x0 = static_cast<int>(std::max<long long>(0LL, gx - win));
-  const int y0 = static_cast<int>(std::max<long long>(0LL, gy - win));
-  const int x1 = static_cast<int>(
-    std::min<long long>(static_cast<long long>(size_x) - 1LL, gx + win));
-  const int y1 = static_cast<int>(
-    std::min<long long>(static_cast<long long>(size_y) - 1LL, gy + win));
-  const int W = x1 - x0 + 1;
-  const int H = y1 - y0 + 1;
-
-  // Clearance field: distance (cells) from each road cell to the nearest
-  // non-road cell in the window. Non-road cells are 0. Cells outside the
-  // window are not seeded, i.e. they do not shrink clearance.
-  constexpr float kInf = 1e9f;
-  constexpr float kDiag = 1.41421356f;
-
-  std::vector<float> clearance(static_cast<size_t>(W) * H, kInf);
-
-  for (int y = 0; y < H; ++y) {
-    for (int x = 0; x < W; ++x) {
-      if (!is_road(static_cast<unsigned int>(x0 + x), static_cast<unsigned int>(y0 + y))) {
-        clearance[static_cast<size_t>(y) * W + x] = 0.0f;
-      }
-    }
-  }
-
-  for (int y = 0; y < H; ++y) {
-    for (int x = 0; x < W; ++x) {
-      const size_t i = static_cast<size_t>(y) * W + x;
-      float d = clearance[i];
-      if (d == 0.0f) {continue;}
-      if (x > 0) {d = std::min(d, clearance[i - 1] + 1.0f);}
-      if (y > 0) {
-        d = std::min(d, clearance[i - W] + 1.0f);
-        if (x > 0) {d = std::min(d, clearance[i - W - 1] + kDiag);}
-        if (x < W - 1) {d = std::min(d, clearance[i - W + 1] + kDiag);}
-      }
-      clearance[i] = d;
-    }
-  }
-
-  for (int y = H - 1; y >= 0; --y) {
-    for (int x = W - 1; x >= 0; --x) {
-      const size_t i = static_cast<size_t>(y) * W + x;
-      float d = clearance[i];
-      if (d == 0.0f) {continue;}
-      if (x < W - 1) {d = std::min(d, clearance[i + 1] + 1.0f);}
-      if (y < H - 1) {
-        d = std::min(d, clearance[i + W] + 1.0f);
-        if (x < W - 1) {d = std::min(d, clearance[i + W + 1] + kDiag);}
-        if (x > 0) {d = std::min(d, clearance[i + W - 1] + kDiag);}
-      }
-      clearance[i] = d;
-    }
-  }
-
-  auto clr = [&](int ax, int ay) -> float {
-      return clearance[static_cast<size_t>(ay - y0) * W + static_cast<size_t>(ax - x0)];
-    };
-
-  // 2. Euclidean-nearest road cell to the goal (the road edge).
-  const long long r = static_cast<long long>(max_radius_cells);
-  long long best_d2 = std::numeric_limits<long long>::max();
-  int ex = 0;
-  int ey = 0;
-
-  for (long long dy = -r; dy <= r; ++dy) {
-    const int ay = gy + static_cast<int>(dy);
-    if (ay < y0 || ay > y1) {continue;}
-    for (long long dx = -r; dx <= r; ++dx) {
-      const long long d2 = dx * dx + dy * dy;
-      if (d2 > r * r || d2 >= best_d2) {continue;}
-      const int ax = gx + static_cast<int>(dx);
-      if (ax < x0 || ax > x1) {continue;}
-      if (clr(ax, ay) > 0.0f) {
-        best_d2 = d2;
-        ex = ax;
-        ey = ay;
-      }
-    }
-  }
-
-  if (best_d2 == std::numeric_limits<long long>::max()) {
+  if (costmap == nullptr || !segment.valid || segment.points.size() < 2 ||
+    segment.cumdist.size() != segment.points.size())
+  {
     return false;
   }
 
-  // 3. Walk uphill on clearance to the middle of the road.
-  int cx = ex;
-  int cy = ey;
-  const int max_steps = static_cast<int>(climb_radius + 8);
+  const double resolution = costmap->getResolution();
+  const double step = std::max(resolution * 0.5, 0.05);
+  const double start_s = std::clamp(desired_s, 0.0, segment.length);
+  const double stop_s = std::clamp(min_s, 0.0, start_s);
 
-  for (int step = 0; step < max_steps; ++step) {
-    if (clr(cx, cy) >= static_cast<float>(max_clearance_cells)) {break;}
+  const unsigned int max_steps =
+    static_cast<unsigned int>(std::ceil((start_s - stop_s) / step));
 
-    const float here = clr(cx, cy);
-    float best = here;
-    long long best_goal_d2 = std::numeric_limits<long long>::max();
-    int bx = cx;
-    int by = cy;
+  for (unsigned int k = 0; k <= max_steps; ++k) {
+    const double s =
+      (k == max_steps) ? stop_s : std::max(stop_s, start_s - k * step);
 
-    for (int dy = -1; dy <= 1; ++dy) {
-      for (int dx = -1; dx <= 1; ++dx) {
-        if (dx == 0 && dy == 0) {continue;}
-        const int ax = cx + dx;
-        const int ay = cy + dy;
-        if (ax < x0 || ax > x1 || ay < y0 || ay > y1) {continue;}
-        const long long ddx = ax - ex;
-        const long long ddy = ay - ey;
-        if (ddx * ddx + ddy * ddy > climb_radius * climb_radius) {continue;}
-        const float c = clr(ax, ay);
-        if (c <= here + 1e-4f) {continue;}
+    double wx = 0.0;
+    double wy = 0.0;
 
-        // Highest clearance wins. Among equal-clearance neighbours (e.g.
-        // straight in vs. diagonally in from a straight edge), take the
-        // one nearest the requested goal, so the goal is projected
-        // straight across the road instead of drifting along it.
-        const long long gdx = ax - gx;
-        const long long gdy = ay - gy;
-        const long long goal_d2 = gdx * gdx + gdy * gdy;
-
-        if (c > best + 1e-4f || (c > best - 1e-4f && goal_d2 < best_goal_d2)) {
-          best = std::max(best, c);
-          best_goal_d2 = goal_d2;
-          bx = ax;
-          by = ay;
-        }
-      }
+    if (!pointAtArcLength(segment.points, segment.cumdist, s, wx, wy)) {
+      continue;
     }
 
-    if (bx == cx && by == cy) {break;}
-    cx = bx;
-    cy = by;
+    unsigned int mx;
+    unsigned int my;
+
+    if (!costmap->worldToMap(wx, wy, mx, my)) {
+      continue;
+    }
+
+    if (findNearestTraversableCell(
+        costmap_data, size_x, size_y, mx, my, max_radius_cells,
+        &reachable, out_x, out_y))
+    {
+      out_s = s;
+      return true;
+    }
   }
 
-  out_x = static_cast<unsigned int>(cx);
-  out_y = static_cast<unsigned int>(cy);
-  out_clearance_cells = static_cast<double>(clr(cx, cy));
-  out_edge_distance_cells = std::sqrt(static_cast<double>(best_d2));
-  return true;
+  return false;
+}
+
+bool resolveFurthestReachableTowardPoint(
+  nav2_costmap_2d::Costmap2D * costmap,
+  const std::vector<unsigned char> & costmap_data,
+  const std::vector<unsigned char> & reachable,
+  unsigned int size_x,
+  unsigned int size_y,
+  double start_x,
+  double start_y,
+  double desired_x,
+  double desired_y,
+  unsigned int max_radius_cells,
+  unsigned int & out_x,
+  unsigned int & out_y,
+  double & out_fraction)
+{
+  if (costmap == nullptr) {
+    return false;
+  }
+
+  const double dx = desired_x - start_x;
+  const double dy = desired_y - start_y;
+  const double distance = std::hypot(dx, dy);
+  const double resolution = costmap->getResolution();
+  const double step = std::max(resolution * 0.5, 0.05);
+  const unsigned int steps =
+    std::max(1U, static_cast<unsigned int>(std::ceil(distance / step)));
+
+  for (unsigned int k = 0; k <= steps; ++k) {
+    const double fraction =
+      1.0 - static_cast<double>(k) / static_cast<double>(steps);
+
+    const double wx = start_x + fraction * dx;
+    const double wy = start_y + fraction * dy;
+
+    unsigned int mx;
+    unsigned int my;
+
+    if (!costmap->worldToMap(wx, wy, mx, my)) {
+      continue;
+    }
+
+    if (findNearestTraversableCell(
+        costmap_data, size_x, size_y, mx, my, max_radius_cells,
+        &reachable, out_x, out_y))
+    {
+      out_fraction = fraction;
+      return true;
+    }
+  }
+
+  return false;
 }
 
 }  // namespace
@@ -1676,58 +1652,31 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    *
    * (a) FINAL GOAL (once the ordered route is consumed, or when no valid
    *     route is loaded and this is a plain NavFn plan):
-   *       - goal cell is ROAD (known, cost <= goal_road_max_cost_)
-   *                            -> keep the requested goal as-is.
-   *       - otherwise          -> project it onto the MIDDLE of the
-   *                               nearest road (resolveGoalOntoRoad()).
-   *     High-cost non-lethal cells (grass) and UNKNOWN cells are NOT
-   *     road, even though NavFn is allowed to plan through them.
+   *       - select the furthest currently known, traversable,
+   *         robot-reachable cell toward the requested goal.
    *
    * (b) Temporary LOOKAHEAD target on the active OSM segment:
-   *       - target cell traversable for NavFn -> keep it.
-   *       - otherwise          -> nearest such cell (unchanged).
+   *       - select the furthest currently known, traversable,
+   *         robot-reachable cell toward the desired lookahead point,
+   *         walking backward along the active ordered segment as needed.
    *
-   * In both cases, if nothing suitable exists within
-   * max_route_deviation_m_ the cycle is a planning failure. There is NO
-   * fallback to the literal (unsafe) coordinate, and while an OSM
-   * segment is active there is also NO fallback to the final goal.
+   * In both cases, NO_INFORMATION is not a valid target and not valid
+   * connecting space. If nothing suitable exists within
+   * max_route_deviation_m_ of the route/final-goal direction, the cycle
+   * is a planning failure. There is NO fallback to the literal unsafe
+   * coordinate, and while an OSM segment is active there is also NO
+   * fallback to the final goal.
    *
    * The search runs on planner_costmap BEFORE the soft OSM bias is
    * added (step 8). Every cell it accepts stays passable for NavFn
    * after the bias, because the bias is clamped to <=
-   * INSCRIBED_INFLATED_OBSTACLE - 1 and never touches NO_INFORMATION
-   * cells.
+   * INSCRIBED_INFLATED_OBSTACLE - 1 and unknown space is treated as
+   * obstacle by NavFn in step 9.
    * ------------------------------------------------------------
    */
 
-  unsigned int target_mx;
-  unsigned int target_my;
-
-  if (!costmap_->worldToMap(
-      target_pose.position.x,
-      target_pose.position.y,
-      target_mx,
-      target_my))
-  {
-    if (targeting_final_goal) {
-      RCLCPP_WARN(
-        node->get_logger(),
-        "VASCO v3: goal position is outside global costmap");
-    } else {
-      // The lookahead target on the currently active OSM segment falls
-      // outside the known costmap. Per the ordered-segment design, this
-      // is NOT a reason to fall back to the final goal -- report a
-      // planning failure for this cycle instead.
-      RCLCPP_WARN(
-        node->get_logger(),
-        "VASCO v3: lookahead target (%.1f m along active OSM segment %zu/%zu) "
-        "is outside global costmap; reporting planning failure",
-        active_target_s,
-        active_segment_index + 1,
-        num_segments_snapshot);
-    }
-    return plan;
-  }
+  unsigned int target_mx = start_mx;
+  unsigned int target_my = start_my;
 
   {
     const double resolution = costmap_->getResolution();
@@ -1742,68 +1691,156 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       static_cast<unsigned int>(std::ceil(search_radius_m / resolution)) :
       0;
 
+    const std::vector<unsigned char> reachable =
+      buildReachableTraversableMask(
+        planner_costmap, size_x, size_y, start_mx, start_my);
+
+    const bool desired_in_map =
+      costmap_->worldToMap(
+        target_pose.position.x,
+        target_pose.position.y,
+        target_mx,
+        target_my);
+
     const unsigned int requested_mx = target_mx;
     const unsigned int requested_my = target_my;
-    const unsigned char requested_cost =
-      planner_costmap[static_cast<size_t>(requested_my) * size_x + requested_mx];
+    const unsigned char requested_cost = desired_in_map ?
+      planner_costmap[static_cast<size_t>(requested_my) * size_x + requested_mx] :
+      nav2_costmap_2d::NO_INFORMATION;
 
     unsigned int resolved_mx = requested_mx;
     unsigned int resolved_my = requested_my;
-    double clearance_m = 0.0;
-    double edge_distance_m = 0.0;
     bool found = false;
 
     if (targeting_final_goal) {
-      double clearance_cells = 0.0;
-      double edge_distance_cells = 0.0;
+      double resolved_fraction = 0.0;
 
-      const unsigned int max_clearance_cells = resolution > 1e-6 ?
-        static_cast<unsigned int>(std::ceil(goal_road_center_clearance_m_ / resolution)) :
-        0;
+      found = resolveFurthestReachableTowardPoint(
+        costmap_,
+        planner_costmap,
+        reachable,
+        size_x,
+        size_y,
+        start.pose.position.x,
+        start.pose.position.y,
+        target_pose.position.x,
+        target_pose.position.y,
+        max_radius_cells,
+        resolved_mx,
+        resolved_my,
+        resolved_fraction);
 
-      found = resolveGoalOntoRoad(
-        planner_costmap, size_x, size_y, requested_mx, requested_my,
-        max_radius_cells, max_clearance_cells,
-        static_cast<unsigned char>(goal_road_max_cost_),
-        resolved_mx, resolved_my, clearance_cells, edge_distance_cells);
-
-      clearance_m = clearance_cells * resolution;
-      edge_distance_m = edge_distance_cells * resolution;
+      if (found && resolved_fraction < 1.0 - 1e-6) {
+        RCLCPP_INFO(
+          node->get_logger(),
+          "VASCO v3: final goal (%.2f, %.2f; requested cell %s, cost %u) "
+          "is not currently supported by known reachable traversable space; "
+          "targeting furthest supported point %.1f%% of the way toward it "
+          "(limit %.1f m)",
+          target_pose.position.x,
+          target_pose.position.y,
+          desired_in_map ? "in map" : "outside map",
+          static_cast<unsigned int>(requested_cost),
+          100.0 * resolved_fraction,
+          search_radius_m);
+      }
     } else {
-      found = findNearestTraversableCell(
-        planner_costmap, size_x, size_y, requested_mx, requested_my,
-        max_radius_cells, resolved_mx, resolved_my);
+      const SegmentGeometry & active_geom =
+        segment_geometry_snapshot[active_segment_index];
+
+      double resolved_s = 0.0;
+
+      found = resolveFurthestReachableOnSegment(
+        costmap_,
+        planner_costmap,
+        reachable,
+        size_x,
+        size_y,
+        active_geom,
+        active_target_s,
+        active_segment_progress_s,
+        max_radius_cells,
+        resolved_mx,
+        resolved_my,
+        resolved_s);
+
+      if (found && resolved_s < active_target_s - 1e-6) {
+        RCLCPP_INFO(
+          node->get_logger(),
+          "VASCO v3: lookahead target %.1f m on active OSM segment %zu/%zu "
+          "is not currently supported by known reachable traversable space; "
+          "targeting furthest supported point at %.1f m instead "
+          "(limit %.1f m)",
+          active_target_s,
+          active_segment_index + 1,
+          num_segments_snapshot,
+          resolved_s,
+          search_radius_m);
+
+        active_target_s = resolved_s;
+      }
     }
 
     if (!found) {
       if (targeting_final_goal) {
         RCLCPP_WARN(
           node->get_logger(),
-          "VASCO v3: no road cell (known, cost <= %d) found within %.1f m of the "
-          "final goal (%.2f, %.2f; cell cost %u); reporting planning failure "
-          "(NOT targeting the goal cell)",
-          goal_road_max_cost_,
-          search_radius_m,
+          "VASCO v3: no known reachable traversable cell found toward the "
+          "final goal (%.2f, %.2f; requested cell %s, cost %u); reporting "
+          "planning failure (NOT targeting unknown/unobserved space)",
           target_pose.position.x,
           target_pose.position.y,
+          desired_in_map ? "in map" : "outside map",
           static_cast<unsigned int>(requested_cost));
       } else {
         RCLCPP_WARN(
           node->get_logger(),
-          "VASCO v3: no traversable cell found within %.1f m of the lookahead "
-          "target (%.1f m along active OSM segment %zu/%zu); reporting planning "
-          "failure (NOT falling back to the final goal)",
-          search_radius_m,
+          "VASCO v3: no known reachable traversable cell found toward the "
+          "lookahead target (%.1f m along active OSM segment %zu/%zu, "
+          "limit %.1f m); reporting planning failure (NOT falling back to "
+          "the final goal)",
           active_target_s,
           active_segment_index + 1,
-          num_segments_snapshot);
+          num_segments_snapshot,
+          search_radius_m);
       }
 
       return plan;
     }
 
     const bool target_moved =
-      (resolved_mx != requested_mx) || (resolved_my != requested_my);
+      !desired_in_map ||
+      (resolved_mx != requested_mx) ||
+      (resolved_my != requested_my);
+
+    if (!target_moved) {
+      const size_t resolved_index =
+        static_cast<size_t>(resolved_my) * size_x + resolved_mx;
+
+      if (reachable[resolved_index] == 0 ||
+        !isTraversableForTargetSearch(planner_costmap[resolved_index]))
+      {
+        RCLCPP_WARN(
+          node->get_logger(),
+          "VASCO v3: resolved target unexpectedly failed known-reachable "
+          "traversability validation; reporting planning failure");
+
+        return plan;
+      }
+    }
+
+    if (!targeting_final_goal && target_moved) {
+      RCLCPP_DEBUG(
+        node->get_logger(),
+        "VASCO v3: lookahead target cell moved from %s (%u,%u; cost %u) "
+        "to reachable known traversable cell (%u,%u)",
+        desired_in_map ? "requested cell" : "outside-map target",
+        requested_mx,
+        requested_my,
+        static_cast<unsigned int>(requested_cost),
+        resolved_mx,
+        resolved_my);
+    }
 
     if (targeting_final_goal && target_moved) {
       const unsigned char resolved_cost =
@@ -1811,21 +1848,14 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
       RCLCPP_INFO(
         node->get_logger(),
-        "VASCO v3: final goal (%.2f, %.2f) is not on the road (cell cost %u, "
-        "road = known & cost <= %d); projected onto road centre: cell cost %u, "
-        "%.2f m clear of non-road; nearest road was %.2f m away (limit %.1f m), "
-        "target moved %.2f m in total",
-        target_pose.position.x,
-        target_pose.position.y,
-        static_cast<unsigned int>(requested_cost),
-        goal_road_max_cost_,
+        "VASCO v3: selected known reachable final target cell cost %u; "
+        "target moved %.2f m from requested final goal",
         static_cast<unsigned int>(resolved_cost),
-        clearance_m,
-        edge_distance_m,
-        search_radius_m,
+        desired_in_map ?
         std::hypot(
           static_cast<double>(resolved_mx) - static_cast<double>(requested_mx),
-          static_cast<double>(resolved_my) - static_cast<double>(requested_my)) * resolution);
+          static_cast<double>(resolved_my) - static_cast<double>(requested_my)) * resolution :
+        std::numeric_limits<double>::quiet_NaN());
     }
 
     target_mx = resolved_mx;
@@ -1835,15 +1865,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     // asked to reach, so that step 14 appends the true target rather
     // than the original OSM point / clicked goal. Orientation is left
     // untouched (segment tangent, or the clicked goal's own heading).
-    //
-    // The intermediate lookahead target has always been snapped to its
-    // cell centre. The final goal is only re-positioned when it was
-    // actually moved, so a goal that already sits on the road keeps its
-    // exact requested coordinates.
-    if (!targeting_final_goal || target_moved) {
-      costmap_->mapToWorld(
-        target_mx, target_my, target_pose.position.x, target_pose.position.y);
-    }
+    costmap_->mapToWorld(
+      target_mx, target_my, target_pose.position.x, target_pose.position.y);
   }
 
   /*
@@ -1949,7 +1972,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   navfn_->setCostmap(
     planner_costmap.data(),
     true,
-    true);  // allow_unknown_space
+    false);  // allow_unknown_space: unknown is not currently traversable
 
   /*
    * ------------------------------------------------------------

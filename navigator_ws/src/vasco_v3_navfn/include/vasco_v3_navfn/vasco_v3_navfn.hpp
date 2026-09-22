@@ -46,12 +46,11 @@ namespace vasco_v3_navfn
 // route has genuinely been consumed does the real, final goal become
 // NavFn's target.
 // Both kinds of target (the lookahead point and the final goal) are
-// resolved against the live costmap before NavFn runs. The lookahead
-// point is moved off cells NavFn cannot route to. The final goal must
-// be on the ROAD (known, cost <= goal_road_max_cost_); otherwise it is
-// projected onto the middle of the nearest road within
-// max_route_deviation_m_, or the cycle is reported as a planning
-// failure.
+// resolved against the live costmap before NavFn runs. Unknown space is
+// not considered valid. If the desired lookahead/final goal is not
+// currently supported by known traversable space reachable from the
+// robot, the target is pulled back to the furthest currently reachable
+// safe point toward it, or the cycle is reported as a planning failure.
 //
 // Responsibilities:
 //   - VASCO (this class): WHICH OSM segment comes next, and whether it
@@ -308,33 +307,21 @@ void publishRouteStatus(
 
   double route_off_corridor_penalty_{180.0};
 
-  // Radius (metres) searched outward from the NavFn target for the
-  // nearest traversable cell in the live costmap. This applies to
-  // BOTH the OSM-derived lookahead target and the real final goal,
-  // which may sit on non-traversable space (offset route, OSM point on
-  // grass, obstacle exactly on the route). This is what allows
-  // "guided", not "exact-line", OSM following. If no traversable cell
-  // exists within this radius, this is treated as a genuine planning
-  // failure for this cycle -- NavFn is never asked to reach the
-  // non-traversable cell, and a failed lookahead target is NOT a
-  // trigger to abandon the ordered route and aim at the final goal
-  // instead.
+  // Radius (metres) searched outward from sampled OSM/final-goal
+  // points while resolving the NavFn target. Accepted cells must be
+  // known, traversable, and connected to the robot through known
+  // traversable space. This is what allows "guided", not "exact-line",
+  // OSM following while staying information-limited. If no suitable
+  // cell exists within this radius, this is a genuine planning failure
+  // for the cycle; a failed lookahead target is NOT a trigger to
+  // abandon the ordered route and aim at the final goal instead.
   double max_route_deviation_m_{6.0};
 
-  // Highest costmap cost (0..252) that still counts as "road" when the
-  // FINAL GOAL is resolved. A goal cell that is unknown, or costs more
-  // than this (e.g. semantically-labelled grass, inflation near an
-  // obstacle), is not road: the goal is projected onto the middle of the
-  // nearest road cell region within max_route_deviation_m_ instead. This
-  // is deliberately stricter than NavFn's own passability, which lets
-  // the planner drive over high-cost and unknown cells.
+  // Legacy road-centering parameters are still declared for YAML
+  // compatibility, but target selection is now governed by known
+  // reachable traversability rather than a separate road projection.
   int goal_road_max_cost_{100};
 
-  // How far (metres) from the nearest non-road cell the final goal is
-  // moved when it is projected onto the road: it walks inward from the
-  // road edge until it is this far from non-road cells (comfortably
-  // inside the road) or reaches the road's centre line, whichever comes
-  // first. 0 = stop at the nearest road cell (road edge).
   double goal_road_center_clearance_m_{2.5};
 
   // Distance (metres) AHEAD of the current matched-pose progress, measured
