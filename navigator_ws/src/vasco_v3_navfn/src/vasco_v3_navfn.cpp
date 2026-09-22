@@ -232,9 +232,10 @@ bool tangentYawAtArcLength(
   return true;
 }
 
-// A cell is treated as traversable for the purposes of resolving a
-// NavFn target (OSM lookahead point or final goal) if NavFn itself can
-// route to it. NavFn::setCostmap() maps every cost >= 253
+// A cell is treated as traversable for the purposes of resolving the
+// temporary OSM LOOKAHEAD target if NavFn itself can route to it. (The
+// final goal uses the stricter, road-aware resolveGoalOntoRoad().)
+// NavFn::setCostmap() maps every cost >= 253
 // (INSCRIBED_INFLATED_OBSTACLE, i.e. the inflation ring right around
 // a lethal obstacle, and LETHAL_OBSTACLE) to its internal obstacle
 // cost, so only costs BELOW INSCRIBED_INFLATED_OBSTACLE are usable
@@ -318,6 +319,214 @@ bool findNearestTraversableCell(
   return false;
 }
 
+// Resolves the FINAL GOAL onto the middle of the road, using only the
+// live costmap.
+//
+// A cell counts as "road" only if it is KNOWN (not NO_INFORMATION) and
+// its cost is <= max_road_cost. That deliberately excludes:
+//   - lethal / inscribed cells,
+//   - high-cost but non-lethal cells (e.g. semantically-labelled grass),
+//   - unknown space (e.g. grass beyond the range the semantic layer
+//     covers), even though NavFn itself is allowed to plan through it.
+//
+//   1. Goal cell is road                -> keep it as-is.
+//   2. Otherwise find the Euclidean-nearest road cell within
+//      max_radius_cells of the goal.  (That is the road EDGE.)
+//   3. Move inward to the road's centre: walk uphill on the distance-to-
+//      non-road ("clearance") field, starting from that edge cell, until
+//      clearance stops increasing (the medial axis) OR reaches
+//      max_clearance_cells (comfortably inside; there is no point walking
+//      into the middle of a huge open area). On a straight road this is
+//      the perpendicular projection of the goal onto its centre line.
+//
+// Returns false if no road cell exists within max_radius_cells (the
+// caller then reports a planning failure).
+bool resolveGoalOntoRoad(
+  const std::vector<unsigned char> & costmap_data,
+  unsigned int size_x,
+  unsigned int size_y,
+  unsigned int goal_mx,
+  unsigned int goal_my,
+  unsigned int max_radius_cells,
+  unsigned int max_clearance_cells,
+  unsigned char max_road_cost,
+  unsigned int & out_x,
+  unsigned int & out_y,
+  double & out_clearance_cells,
+  double & out_edge_distance_cells)
+{
+  // NavFn forces the outermost ring of costmap cells to obstacle, so the
+  // map border is never road either.
+  auto is_road = [&](unsigned int mx, unsigned int my) -> bool {
+      if (mx == 0 || my == 0 || mx + 1 >= size_x || my + 1 >= size_y) {
+        return false;
+      }
+      const unsigned char c = costmap_data[static_cast<size_t>(my) * size_x + mx];
+      return c != nav2_costmap_2d::NO_INFORMATION && c <= max_road_cost;
+    };
+
+  out_x = goal_mx;
+  out_y = goal_my;
+  out_clearance_cells = 0.0;
+  out_edge_distance_cells = 0.0;
+
+  if (is_road(goal_mx, goal_my)) {
+    return true;
+  }
+
+  // The centre walk only ever needs to reach max_clearance_cells of
+  // clearance; bound how far from the edge cell it may wander.
+  const long long clearance_cap = static_cast<long long>(max_clearance_cells);
+  const long long climb_radius = 2LL * clearance_cap + 4LL;
+
+  // Window: nearest-road search radius + centre-walk radius + margin for
+  // the clearance field to see the far edge of the road.
+  const long long win = std::min<long long>(
+    static_cast<long long>(max_radius_cells) + climb_radius + clearance_cap + 2LL,
+    1024LL);
+
+  const int gx = static_cast<int>(goal_mx);
+  const int gy = static_cast<int>(goal_my);
+  const int x0 = static_cast<int>(std::max<long long>(0LL, gx - win));
+  const int y0 = static_cast<int>(std::max<long long>(0LL, gy - win));
+  const int x1 = static_cast<int>(
+    std::min<long long>(static_cast<long long>(size_x) - 1LL, gx + win));
+  const int y1 = static_cast<int>(
+    std::min<long long>(static_cast<long long>(size_y) - 1LL, gy + win));
+  const int W = x1 - x0 + 1;
+  const int H = y1 - y0 + 1;
+
+  // Clearance field: distance (cells) from each road cell to the nearest
+  // non-road cell in the window. Non-road cells are 0. Cells outside the
+  // window are not seeded, i.e. they do not shrink clearance.
+  constexpr float kInf = 1e9f;
+  constexpr float kDiag = 1.41421356f;
+
+  std::vector<float> clearance(static_cast<size_t>(W) * H, kInf);
+
+  for (int y = 0; y < H; ++y) {
+    for (int x = 0; x < W; ++x) {
+      if (!is_road(static_cast<unsigned int>(x0 + x), static_cast<unsigned int>(y0 + y))) {
+        clearance[static_cast<size_t>(y) * W + x] = 0.0f;
+      }
+    }
+  }
+
+  for (int y = 0; y < H; ++y) {
+    for (int x = 0; x < W; ++x) {
+      const size_t i = static_cast<size_t>(y) * W + x;
+      float d = clearance[i];
+      if (d == 0.0f) {continue;}
+      if (x > 0) {d = std::min(d, clearance[i - 1] + 1.0f);}
+      if (y > 0) {
+        d = std::min(d, clearance[i - W] + 1.0f);
+        if (x > 0) {d = std::min(d, clearance[i - W - 1] + kDiag);}
+        if (x < W - 1) {d = std::min(d, clearance[i - W + 1] + kDiag);}
+      }
+      clearance[i] = d;
+    }
+  }
+
+  for (int y = H - 1; y >= 0; --y) {
+    for (int x = W - 1; x >= 0; --x) {
+      const size_t i = static_cast<size_t>(y) * W + x;
+      float d = clearance[i];
+      if (d == 0.0f) {continue;}
+      if (x < W - 1) {d = std::min(d, clearance[i + 1] + 1.0f);}
+      if (y < H - 1) {
+        d = std::min(d, clearance[i + W] + 1.0f);
+        if (x < W - 1) {d = std::min(d, clearance[i + W + 1] + kDiag);}
+        if (x > 0) {d = std::min(d, clearance[i + W - 1] + kDiag);}
+      }
+      clearance[i] = d;
+    }
+  }
+
+  auto clr = [&](int ax, int ay) -> float {
+      return clearance[static_cast<size_t>(ay - y0) * W + static_cast<size_t>(ax - x0)];
+    };
+
+  // 2. Euclidean-nearest road cell to the goal (the road edge).
+  const long long r = static_cast<long long>(max_radius_cells);
+  long long best_d2 = std::numeric_limits<long long>::max();
+  int ex = 0;
+  int ey = 0;
+
+  for (long long dy = -r; dy <= r; ++dy) {
+    const int ay = gy + static_cast<int>(dy);
+    if (ay < y0 || ay > y1) {continue;}
+    for (long long dx = -r; dx <= r; ++dx) {
+      const long long d2 = dx * dx + dy * dy;
+      if (d2 > r * r || d2 >= best_d2) {continue;}
+      const int ax = gx + static_cast<int>(dx);
+      if (ax < x0 || ax > x1) {continue;}
+      if (clr(ax, ay) > 0.0f) {
+        best_d2 = d2;
+        ex = ax;
+        ey = ay;
+      }
+    }
+  }
+
+  if (best_d2 == std::numeric_limits<long long>::max()) {
+    return false;
+  }
+
+  // 3. Walk uphill on clearance to the middle of the road.
+  int cx = ex;
+  int cy = ey;
+  const int max_steps = static_cast<int>(climb_radius + 8);
+
+  for (int step = 0; step < max_steps; ++step) {
+    if (clr(cx, cy) >= static_cast<float>(max_clearance_cells)) {break;}
+
+    const float here = clr(cx, cy);
+    float best = here;
+    long long best_goal_d2 = std::numeric_limits<long long>::max();
+    int bx = cx;
+    int by = cy;
+
+    for (int dy = -1; dy <= 1; ++dy) {
+      for (int dx = -1; dx <= 1; ++dx) {
+        if (dx == 0 && dy == 0) {continue;}
+        const int ax = cx + dx;
+        const int ay = cy + dy;
+        if (ax < x0 || ax > x1 || ay < y0 || ay > y1) {continue;}
+        const long long ddx = ax - ex;
+        const long long ddy = ay - ey;
+        if (ddx * ddx + ddy * ddy > climb_radius * climb_radius) {continue;}
+        const float c = clr(ax, ay);
+        if (c <= here + 1e-4f) {continue;}
+
+        // Highest clearance wins. Among equal-clearance neighbours (e.g.
+        // straight in vs. diagonally in from a straight edge), take the
+        // one nearest the requested goal, so the goal is projected
+        // straight across the road instead of drifting along it.
+        const long long gdx = ax - gx;
+        const long long gdy = ay - gy;
+        const long long goal_d2 = gdx * gdx + gdy * gdy;
+
+        if (c > best + 1e-4f || (c > best - 1e-4f && goal_d2 < best_goal_d2)) {
+          best = std::max(best, c);
+          best_goal_d2 = goal_d2;
+          bx = ax;
+          by = ay;
+        }
+      }
+    }
+
+    if (bx == cx && by == cy) {break;}
+    cx = bx;
+    cy = by;
+  }
+
+  out_x = static_cast<unsigned int>(cx);
+  out_y = static_cast<unsigned int>(cy);
+  out_clearance_cells = static_cast<double>(clr(cx, cy));
+  out_edge_distance_cells = std::sqrt(static_cast<double>(best_d2));
+  return true;
+}
+
 }  // namespace
 
 void VascoV3Navfn::configure(
@@ -384,6 +593,42 @@ void VascoV3Navfn::configure(
     node->declare_parameter<double>(
       name_ + ".route_lookahead_m",
       15.0);
+
+  goal_road_max_cost_ =
+    node->declare_parameter<int>(
+      name_ + ".goal_road_max_cost",
+      100);
+
+  if (goal_road_max_cost_ < 0 ||
+    goal_road_max_cost_ >= static_cast<int>(nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE))
+  {
+    RCLCPP_WARN(
+      node->get_logger(),
+      "VASCO v3: %s.goal_road_max_cost=%d is outside [0, %d]; clamping",
+      name_.c_str(),
+      goal_road_max_cost_,
+      static_cast<int>(nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE) - 1);
+
+    goal_road_max_cost_ = std::clamp(
+      goal_road_max_cost_, 0,
+      static_cast<int>(nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE) - 1);
+  }
+
+  goal_road_center_clearance_m_ =
+    node->declare_parameter<double>(
+      name_ + ".goal_road_center_clearance_m",
+      2.5);
+
+  if (!std::isfinite(goal_road_center_clearance_m_) || goal_road_center_clearance_m_ < 0.0) {
+    RCLCPP_WARN(
+      node->get_logger(),
+      "VASCO v3: %s.goal_road_center_clearance_m=%.2f is not a non-negative "
+      "finite distance; using the default of 2.5 m",
+      name_.c_str(),
+      goal_road_center_clearance_m_);
+
+    goal_road_center_clearance_m_ = 2.5;
+  }
 
   if (!std::isfinite(route_lookahead_m_) || route_lookahead_m_ <= 0.0) {
     RCLCPP_WARN(
@@ -469,13 +714,16 @@ route_status_pub_ =
     node->get_logger(),
     "VASCO v3 OSM parameters: weight=%.2f sigma=%.2f "
     "corridor=%.2f m matched_tolerance=%.2f m "
-    "max_deviation=%.2f m route_lookahead=%.2f m",
+    "max_deviation=%.2f m route_lookahead=%.2f m goal_road_max_cost=%d "
+    "goal_road_center_clearance=%.2f m",
     osm_route_weight_,
     osm_route_sigma_,
     osm_corridor_width_,
     matched_pose_tolerance_m_,
     max_route_deviation_m_,
-    route_lookahead_m_);
+    route_lookahead_m_,
+    goal_road_max_cost_,
+    goal_road_center_clearance_m_);
 }
 
 void VascoV3Navfn::cleanup()
@@ -1421,31 +1669,34 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    * 7. Resolve the target to a map cell AGAINST THE LIVE COSTMAP.
    *
-   * This applies uniformly to BOTH kinds of target:
-   *   - the temporary lookahead point on the active OSM segment, and
-   *   - the real final goal (once the ordered route is consumed, or
-   *     when no valid route is loaded and this is a plain NavFn plan).
+   * OSM-derived coordinates (and a clicked goal snapped from OSM) are
+   * only a guide: they may sit on grass, beyond the range the semantic
+   * layer covers, or under an obstacle, a little off the physical road.
+   * NavFn must never be asked to reach such a point literally.
    *
-   * OSM-derived coordinates (and a clicked final goal that was snapped
-   * from OSM) are only a guide: they may sit on grass, or under an
-   * obstacle, a little off the physical road. NavFn must never be
-   * asked to reach a cell the live costmap says is not traversable.
+   * (a) FINAL GOAL (once the ordered route is consumed, or when no valid
+   *     route is loaded and this is a plain NavFn plan):
+   *       - goal cell is ROAD (known, cost <= goal_road_max_cost_)
+   *                            -> keep the requested goal as-is.
+   *       - otherwise          -> project it onto the MIDDLE of the
+   *                               nearest road (resolveGoalOntoRoad()).
+   *     High-cost non-lethal cells (grass) and UNKNOWN cells are NOT
+   *     road, even though NavFn is allowed to plan through them.
    *
-   *   - target cell traversable  -> keep it.
-   *   - otherwise                -> nearest traversable cell within
-   *                                 max_route_deviation_m_.
-   *   - none within that radius  -> planning failure for this cycle.
-   *                                 There is NO fallback to the literal
-   *                                 (unsafe) coordinate, and while an
-   *                                 OSM segment is active there is also
-   *                                 NO fallback to the final goal.
+   * (b) Temporary LOOKAHEAD target on the active OSM segment:
+   *       - target cell traversable for NavFn -> keep it.
+   *       - otherwise          -> nearest such cell (unchanged).
+   *
+   * In both cases, if nothing suitable exists within
+   * max_route_deviation_m_ the cycle is a planning failure. There is NO
+   * fallback to the literal (unsafe) coordinate, and while an OSM
+   * segment is active there is also NO fallback to the final goal.
    *
    * The search runs on planner_costmap BEFORE the soft OSM bias is
-   * added (step 8). Every cell it accepts (cost < INSCRIBED_INFLATED_
-   * OBSTACLE, or NO_INFORMATION) stays passable for NavFn after the
-   * bias, because the bias is clamped to <= INSCRIBED_INFLATED_OBSTACLE
-   * - 1 and never touches NO_INFORMATION cells. So the resolved target
-   * is always a cell NavFn can plan to.
+   * added (step 8). Every cell it accepts stays passable for NavFn
+   * after the bias, because the bias is clamped to <=
+   * INSCRIBED_INFLATED_OBSTACLE - 1 and never touches NO_INFORMATION
+   * cells.
    * ------------------------------------------------------------
    */
 
@@ -1493,23 +1744,49 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
     const unsigned int requested_mx = target_mx;
     const unsigned int requested_my = target_my;
+    const unsigned char requested_cost =
+      planner_costmap[static_cast<size_t>(requested_my) * size_x + requested_mx];
 
     unsigned int resolved_mx = requested_mx;
     unsigned int resolved_my = requested_my;
+    double clearance_m = 0.0;
+    double edge_distance_m = 0.0;
+    bool found = false;
 
-    if (!findNearestTraversableCell(
+    if (targeting_final_goal) {
+      double clearance_cells = 0.0;
+      double edge_distance_cells = 0.0;
+
+      const unsigned int max_clearance_cells = resolution > 1e-6 ?
+        static_cast<unsigned int>(std::ceil(goal_road_center_clearance_m_ / resolution)) :
+        0;
+
+      found = resolveGoalOntoRoad(
         planner_costmap, size_x, size_y, requested_mx, requested_my,
-        max_radius_cells, resolved_mx, resolved_my))
-    {
+        max_radius_cells, max_clearance_cells,
+        static_cast<unsigned char>(goal_road_max_cost_),
+        resolved_mx, resolved_my, clearance_cells, edge_distance_cells);
+
+      clearance_m = clearance_cells * resolution;
+      edge_distance_m = edge_distance_cells * resolution;
+    } else {
+      found = findNearestTraversableCell(
+        planner_costmap, size_x, size_y, requested_mx, requested_my,
+        max_radius_cells, resolved_mx, resolved_my);
+    }
+
+    if (!found) {
       if (targeting_final_goal) {
         RCLCPP_WARN(
           node->get_logger(),
-          "VASCO v3: no traversable cell found within %.1f m of the final goal "
-          "(%.2f, %.2f); reporting planning failure (NOT targeting the "
-          "non-traversable goal cell)",
+          "VASCO v3: no road cell (known, cost <= %d) found within %.1f m of the "
+          "final goal (%.2f, %.2f; cell cost %u); reporting planning failure "
+          "(NOT targeting the goal cell)",
+          goal_road_max_cost_,
           search_radius_m,
           target_pose.position.x,
-          target_pose.position.y);
+          target_pose.position.y,
+          static_cast<unsigned int>(requested_cost));
       } else {
         RCLCPP_WARN(
           node->get_logger(),
@@ -1529,16 +1806,26 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       (resolved_mx != requested_mx) || (resolved_my != requested_my);
 
     if (targeting_final_goal && target_moved) {
+      const unsigned char resolved_cost =
+        planner_costmap[static_cast<size_t>(resolved_my) * size_x + resolved_mx];
+
       RCLCPP_INFO(
         node->get_logger(),
-        "VASCO v3: final goal (%.2f, %.2f) is not traversable in the live "
-        "costmap; targeting nearest traversable cell (%.2f m away, limit %.1f m)",
+        "VASCO v3: final goal (%.2f, %.2f) is not on the road (cell cost %u, "
+        "road = known & cost <= %d); projected onto road centre: cell cost %u, "
+        "%.2f m clear of non-road; nearest road was %.2f m away (limit %.1f m), "
+        "target moved %.2f m in total",
         target_pose.position.x,
         target_pose.position.y,
+        static_cast<unsigned int>(requested_cost),
+        goal_road_max_cost_,
+        static_cast<unsigned int>(resolved_cost),
+        clearance_m,
+        edge_distance_m,
+        search_radius_m,
         std::hypot(
           static_cast<double>(resolved_mx) - static_cast<double>(requested_mx),
-          static_cast<double>(resolved_my) - static_cast<double>(requested_my)) * resolution,
-        search_radius_m);
+          static_cast<double>(resolved_my) - static_cast<double>(requested_my)) * resolution);
     }
 
     target_mx = resolved_mx;
@@ -1551,8 +1838,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     //
     // The intermediate lookahead target has always been snapped to its
     // cell centre. The final goal is only re-positioned when it was
-    // actually moved, so a goal that already sits on a traversable
-    // cell keeps its exact requested coordinates.
+    // actually moved, so a goal that already sits on the road keeps its
+    // exact requested coordinates.
     if (!targeting_final_goal || target_moved) {
       costmap_->mapToWorld(
         target_mx, target_my, target_pose.position.x, target_pose.position.y);

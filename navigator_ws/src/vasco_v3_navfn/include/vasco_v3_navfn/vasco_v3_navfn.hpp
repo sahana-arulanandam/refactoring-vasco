@@ -46,8 +46,10 @@ namespace vasco_v3_navfn
 // route has genuinely been consumed does the real, final goal become
 // NavFn's target.
 // Both kinds of target (the lookahead point and the final goal) are
-// resolved against the live costmap before NavFn runs: a target on a
-// non-traversable cell is moved to the nearest traversable cell within
+// resolved against the live costmap before NavFn runs. The lookahead
+// point is moved off cells NavFn cannot route to. The final goal must
+// be on the ROAD (known, cost <= goal_road_max_cost_); otherwise it is
+// projected onto the middle of the nearest road within
 // max_route_deviation_m_, or the cycle is reported as a planning
 // failure.
 //
@@ -318,6 +320,22 @@ void publishRouteStatus(
   // trigger to abandon the ordered route and aim at the final goal
   // instead.
   double max_route_deviation_m_{6.0};
+
+  // Highest costmap cost (0..252) that still counts as "road" when the
+  // FINAL GOAL is resolved. A goal cell that is unknown, or costs more
+  // than this (e.g. semantically-labelled grass, inflation near an
+  // obstacle), is not road: the goal is projected onto the middle of the
+  // nearest road cell region within max_route_deviation_m_ instead. This
+  // is deliberately stricter than NavFn's own passability, which lets
+  // the planner drive over high-cost and unknown cells.
+  int goal_road_max_cost_{100};
+
+  // How far (metres) from the nearest non-road cell the final goal is
+  // moved when it is projected onto the road: it walks inward from the
+  // road edge until it is this far from non-road cells (comfortably
+  // inside the road) or reaches the road's centre line, whichever comes
+  // first. 0 = stop at the nearest road cell (road edge).
+  double goal_road_center_clearance_m_{2.5};
 
   // Distance (metres) AHEAD of the current matched-pose progress, measured
   // along the ACTIVE segment's own directed geometry, at which the
