@@ -34,23 +34,11 @@ namespace vasco_v3_navfn
 // traversed in order, one at a time, based on the robot's actual
 // matched-pose progress ALONG THE REAL GEOMETRY OF THE CURRENTLY
 // ACTIVE SEGMENT. NavFn is never simply pointed at the final goal and
-// left to find whatever is cheapest -- it is always pointed at a
-// temporary target on the CURRENT active OSM segment: the point
-// route_lookahead_m_ metres ahead of the matched-pose progress along
-// that segment's own geometry, clamped to the segment's directed end.
-// The target therefore cannot cut across a junction or shortcut past
-// segments the route says must be traversed first, and it moves
-// forward as matched-pose progress increases. Reaching that temporary
-// target never completes a segment; only matched-pose progress
-// reaching the segment's directed end does. Only once the ordered
-// route has genuinely been consumed does the real, final goal become
-// NavFn's target.
-// Both kinds of target (the lookahead point and the final goal) are
-// resolved against the live costmap before NavFn runs. Unknown space is
-// not considered valid. If the desired lookahead/final goal is not
-// currently supported by known traversable space reachable from the
-// robot, the target is pulled back to the furthest currently reachable
-// safe point toward it, or the cycle is reported as a planning failure.
+// left to find whatever is cheapest -- it is always pointed at the
+// end of the CURRENT active OSM segment, so it cannot cut across a
+// junction or shortcut past segments the route says must be traversed
+// first. Only once the ordered route has genuinely been consumed does
+// the real, final goal become NavFn's target.
 //
 // Responsibilities:
 //   - VASCO (this class): WHICH OSM segment comes next, and whether it
@@ -74,11 +62,8 @@ namespace vasco_v3_navfn
 // route segment, exactly as published on /route_segments.
 //
 // points.front() is the directed traversal START of this segment,
-// points.back() is the directed traversal END -- the segment
-// COMPLETION boundary. While this segment is active, NavFn is
-// targeted at a point on this geometry route_lookahead_m_ ahead of
-// matched-pose progress (clamped to points.back()), interpolated via
-// cumdist.
+// points.back() is the directed traversal END -- i.e. the point NavFn
+// is targeted at while this segment is the active one.
 struct SegmentGeometry
 {
   std::vector<std::pair<double, double>> points;
@@ -307,34 +292,24 @@ void publishRouteStatus(
 
   double route_off_corridor_penalty_{180.0};
 
-  // Radius (metres) searched outward from sampled OSM/final-goal
-  // points while resolving the NavFn target. Accepted cells must be
-  // known, traversable, and connected to the robot through known
-  // traversable space. This is what allows "guided", not "exact-line",
-  // OSM following while staying information-limited. If no suitable
-  // cell exists within this radius, this is a genuine planning failure
-  // for the cycle; a failed lookahead target is NOT a trigger to
-  // abandon the ordered route and aim at the final goal instead.
+  // Radius (metres) searched around an OSM-derived segment-boundary
+  // or final goal point for the safest traversable target cell, used when
+  // the OSM geometry itself sits on non-traversable space (offset
+  // route, obstacle exactly on the route). This is what allows
+  // "guided", not "exact-line", OSM following. If no traversable cell
+  // exists within this radius, this is treated as a genuine planning
+  // failure for this cycle -- it is NOT a trigger to abandon the
+  // ordered route and aim at the final goal instead. Target selection itself
+  // never changes the active ordered segment.
   double max_route_deviation_m_{6.0};
 
-  // Legacy road-centering parameters are still declared for YAML
-  // compatibility, but target selection is now governed by known
-  // reachable traversability rather than a separate road projection.
-  int goal_road_max_cost_{100};
-
-  double goal_road_center_clearance_m_{2.5};
-
-  // Distance (metres) AHEAD of the current matched-pose progress, measured
-  // along the ACTIVE segment's own directed geometry, at which the
-  // temporary NavFn target is placed:
-  //
-  //   target_s = min(matched_progress_s + route_lookahead_m_, segment_length)
-  //
-  // This is ONLY a planning target. It never decides segment completion --
-  // that remains exclusively updateRouteProgressLocked()'s job (matched-pose
-  // progress reaching the segment's directed end). Must be > 0; configure()
-  // resets a non-finite or non-positive value to the 15.0 m default.
-  double route_lookahead_m_{15.0};
+  // Mirrors the NavFn/ROS planner parameter. When false, unknown cells are
+  // normally impassable. However, if the requested target itself is
+  // NO_INFORMATION, VASCO keeps that target rather than relocating it and
+  // temporarily allows unknown space for that planning cycle so a
+  // forward-facing semantic camera does not force the robot to rotate in
+  // place before the planner can move toward an unobserved destination.
+  bool allow_unknown_{false};
 
   bool osm_preference_enabled_{true};
 };
