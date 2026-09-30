@@ -11,24 +11,28 @@
       <PipelineSequence name="NavigateWithReplanning">
 
         <RateController hz="1.0">
-          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+          <Sequence name="PlanAndSmooth">
 
-            <ComputePathToPose
-              goal="{goal}"
-              path="{path}"
-              planner_id="VascoV3"/>
+            <RecoveryNode number_of_retries="1" name="ComputePathToPose">
 
-            <ClearEntireCostmap
-              name="ClearGlobalCostmap-Context"
-              service_name="global_costmap/clear_entirely_global_costmap"/>
+              <ComputePathToPose
+                goal="{goal}"
+                path="{path}"
+                planner_id="VascoV3"/>
 
-          </RecoveryNode>
+              <ClearEntireCostmap
+                name="ClearGlobalCostmap-Context"
+                service_name="global_costmap/clear_entirely_global_costmap"/>
+
+            </RecoveryNode>
+
+            <SmoothPath
+              unsmoothed_path="{path}"
+              smoothed_path="{path}"
+              smoother_id="constrained_smoother"/>
+
+          </Sequence>
         </RateController>
-
-        <SmoothPath
-          unsmoothed_path="{path}"
-          smoothed_path="{path}"
-          smoother_id="simple_smoother"/>
 
         <RecoveryNode number_of_retries="1" name="FollowPath">
 
@@ -77,3 +81,4 @@
     </RecoveryNode>
   </BehaviorTree>
 </root>
+

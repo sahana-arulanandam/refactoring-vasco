@@ -1941,6 +1941,23 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    */
 
+  /*
+   * ------------------------------------------------------------
+   * 13. Convert NavFn path into nav_msgs/Path and sanitize it.
+   *
+   * NavFn can occasionally return repeated map cells. ConstrainedSmoother
+   * cannot optimize a zero-length path segment because its geometric
+   * residuals require a valid direction/length. Therefore we remove
+   * duplicate / near-duplicate points BEFORE publishing the path.
+   *
+   * Orientations are computed only after filtering, so every published
+   * pose has an orientation derived from the actual neighboring points
+   * that remain in the path.
+   * ------------------------------------------------------------
+   */
+
+  constexpr double kMinPathPointSpacingM = 1.0e-3;
+
   plan.poses.reserve(static_cast<size_t>(actual_path_len));
 
   for (int i = 0; i < actual_path_len; ++i) {
@@ -1956,26 +1973,62 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
     pose.pose.position.z = 0.0;
 
+    if (!plan.poses.empty()) {
+      const auto & previous = plan.poses.back();
+      const double dx =
+        pose.pose.position.x - previous.pose.position.x;
+      const double dy =
+        pose.pose.position.y - previous.pose.position.y;
+
+      if (std::hypot(dx, dy) < kMinPathPointSpacingM) {
+        continue;
+      }
+    }
+
+    // Orientation is intentionally filled in during a second pass, after
+    // duplicate filtering, so no orientation can be based on a removed
+    // point.
+    plan.poses.push_back(pose);
+  }
+
+  if (plan.poses.empty()) {
+    RCLCPP_WARN(
+      node->get_logger(),
+      "VASCO v3: NavFn path became empty after duplicate-point filtering");
+
+    return plan;
+  }
+
+  for (size_t i = 0; i < plan.poses.size(); ++i) {
     double yaw = 0.0;
 
-if (actual_path_len >= 2) {
-  if (i < actual_path_len - 1) {
-    yaw = std::atan2(
-      static_cast<double>(path_y[i + 1]) - path_y[i],
-      static_cast<double>(path_x[i + 1]) - path_x[i]);
-  } else {
-    yaw = std::atan2(
-      static_cast<double>(path_y[i]) - path_y[i - 1],
-      static_cast<double>(path_x[i]) - path_x[i - 1]);
+    if (plan.poses.size() >= 2) {
+      if (i + 1 < plan.poses.size()) {
+        yaw = std::atan2(
+          plan.poses[i + 1].pose.position.y - plan.poses[i].pose.position.y,
+          plan.poses[i + 1].pose.position.x - plan.poses[i].pose.position.x);
+      } else {
+        yaw = std::atan2(
+          plan.poses[i].pose.position.y - plan.poses[i - 1].pose.position.y,
+          plan.poses[i].pose.position.x - plan.poses[i - 1].pose.position.x);
+      }
+    }
+
+    plan.poses[i].pose.orientation.x = 0.0;
+    plan.poses[i].pose.orientation.y = 0.0;
+    plan.poses[i].pose.orientation.z = std::sin(yaw * 0.5);
+    plan.poses[i].pose.orientation.w = std::cos(yaw * 0.5);
   }
-}
 
-pose.pose.orientation.x = 0.0;
-pose.pose.orientation.y = 0.0;
-pose.pose.orientation.z = std::sin(yaw * 0.5);
-pose.pose.orientation.w = std::cos(yaw * 0.5);
+  const size_t filtered_duplicates =
+    static_cast<size_t>(actual_path_len) - plan.poses.size();
 
-    plan.poses.push_back(pose);
+  if (filtered_duplicates > 0) {
+    RCLCPP_DEBUG(
+      node->get_logger(),
+      "VASCO v3: removed %zu duplicate/near-duplicate NavFn path points "
+      "before smoothing",
+      filtered_duplicates);
   }
 
   /*
@@ -2002,11 +2055,17 @@ pose.pose.orientation.w = std::cos(yaw * 0.5);
     const double dy = target_pose.position.y - last.pose.position.y;
     const double distance_sq = dx * dx + dy * dy;
 
-    if (distance_sq > 1e-8) {
+    if (distance_sq >= kMinPathPointSpacingM * kMinPathPointSpacingM) {
       geometry_msgs::msg::PoseStamped target_stamped;
       target_stamped.header = plan.header;
       target_stamped.pose = target_pose;
       plan.poses.push_back(target_stamped);
+    } else {
+      RCLCPP_DEBUG(
+        node->get_logger(),
+        "VASCO v3: target pose is within %.3f m of final NavFn pose; "
+        "not appending duplicate target pose",
+        kMinPathPointSpacingM);
     }
   }
 
