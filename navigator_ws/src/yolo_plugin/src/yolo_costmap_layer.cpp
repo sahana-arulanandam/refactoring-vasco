@@ -1,6 +1,7 @@
 #include "yolo_plugin/yolo_costmap_layer.hpp"
 
 #include <algorithm>
+#include <builtin_interfaces/msg/time.hpp>
 #include <cmath>
 #include <limits>
 #include <utility>
@@ -20,6 +21,19 @@ namespace
 // Small timeout for TF lookups. The source grid is a live rolling grid,
 // so we do not want the costmap update thread waiting for long.
 constexpr double kTfLookupTimeoutSec = 0.20;
+
+// Returns -1, 0, or 1. Occupancy and generated cost grids inherit the same
+// camera-frame stamp, so exact stamp equality is the pairing contract.
+int compareStamps(
+  const builtin_interfaces::msg::Time & a,
+  const builtin_interfaces::msg::Time & b)
+{
+  if (a.sec < b.sec) return -1;
+  if (a.sec > b.sec) return 1;
+  if (a.nanosec < b.nanosec) return -1;
+  if (a.nanosec > b.nanosec) return 1;
+  return 0;
+}
 
 bool transformPoint(
   const geometry_msgs::msg::TransformStamped & transform,
@@ -116,7 +130,7 @@ void YoloCostmapLayer::onInitialize()
   occupancy_sub_ =
     node->create_subscription<nav_msgs::msg::OccupancyGrid>(
     occupancy_topic_,
-    rclcpp::QoS(10),
+    rclcpp::QoS(1),
     std::bind(
       &YoloCostmapLayer::occupancyCallback,
       this,
@@ -125,7 +139,7 @@ void YoloCostmapLayer::onInitialize()
   costmap_sub_ =
     node->create_subscription<nav_msgs::msg::OccupancyGrid>(
     costmap_topic_,
-    rclcpp::QoS(10),
+    rclcpp::QoS(1),
     std::bind(
       &YoloCostmapLayer::costmapCallback,
       this,
@@ -165,8 +179,20 @@ void YoloCostmapLayer::occupancyCallback(
 
   std::lock_guard<std::mutex> lock(data_mutex_);
 
-  latest_occupancy_ = msg;
-  last_occupancy_time_ = clock_->now();
+  // Do not let an out-of-order message replace a newer pending or paired frame.
+  if (latest_occupancy_ &&
+    compareStamps(msg->header.stamp, latest_occupancy_->header.stamp) <= 0)
+  {
+    return;
+  }
+  if (pending_occupancy_ &&
+    compareStamps(msg->header.stamp, pending_occupancy_->header.stamp) < 0)
+  {
+    return;
+  }
+
+  pending_occupancy_ = msg;
+  trySynchronizePendingLocked();
 }
 
 void YoloCostmapLayer::costmapCallback(
@@ -178,28 +204,56 @@ void YoloCostmapLayer::costmapCallback(
 
   std::lock_guard<std::mutex> lock(data_mutex_);
 
-  latest_costmap_ = msg;
-  last_costmap_time_ = clock_->now();
-}
-
-bool YoloCostmapLayer::isFresh() const
-{
-  std::lock_guard<std::mutex> lock(data_mutex_);
-
-  if (!latest_occupancy_ || !latest_costmap_) {
-    return false;
+  if (latest_costmap_ &&
+    compareStamps(msg->header.stamp, latest_costmap_->header.stamp) <= 0)
+  {
+    return;
+  }
+  if (pending_costmap_ &&
+    compareStamps(msg->header.stamp, pending_costmap_->header.stamp) < 0)
+  {
+    return;
   }
 
-  const rclcpp::Time now = clock_->now();
+  pending_costmap_ = msg;
+  trySynchronizePendingLocked();
+}
 
-  const double occupancy_age =
-    (now - last_occupancy_time_).seconds();
+void YoloCostmapLayer::trySynchronizePendingLocked()
+{
+  if (!pending_occupancy_ || !pending_costmap_) {
+    return;
+  }
 
-  const double costmap_age =
-    (now - last_costmap_time_).seconds();
+  const int stamp_order = compareStamps(
+    pending_occupancy_->header.stamp,
+    pending_costmap_->header.stamp);
 
-  return occupancy_age <= observation_timeout_ &&
-         costmap_age <= observation_timeout_;
+  if (stamp_order < 0) {
+    // Costmap is ahead: discard the older occupancy message and wait for its pair.
+    pending_occupancy_.reset();
+    return;
+  }
+  if (stamp_order > 0) {
+    // Occupancy is ahead: discard the older derived-costmap message and wait for its pair.
+    pending_costmap_.reset();
+    return;
+  }
+
+  // Promote only a strictly newer, exactly matching pair.
+  if (latest_occupancy_ && compareStamps(
+      pending_occupancy_->header.stamp, latest_occupancy_->header.stamp) <= 0)
+  {
+    pending_occupancy_.reset();
+    pending_costmap_.reset();
+    return;
+  }
+
+  latest_occupancy_ = pending_occupancy_;
+  latest_costmap_ = pending_costmap_;
+  last_pair_time_ = clock_->now();
+  pending_occupancy_.reset();
+  pending_costmap_.reset();
 }
 
 bool YoloCostmapLayer::sourceDataValid(
@@ -219,6 +273,15 @@ bool YoloCostmapLayer::sourceDataValid(
   const std::size_t costmap_expected =
     static_cast<std::size_t>(costmap.info.width) *
     static_cast<std::size_t>(costmap.info.height);
+
+  if (compareStamps(occupancy.header.stamp, costmap.header.stamp) != 0) {
+    RCLCPP_WARN_THROTTLE(
+      node->get_logger(),
+      *clock_,
+      2000,
+      "YoloCostmapLayer: occupancy and costmap timestamps differ; skipping mixed frame");
+    return false;
+  }
 
   if (occupancy.data.size() != occupancy_expected) {
     RCLCPP_WARN_THROTTLE(
@@ -487,12 +550,50 @@ void YoloCostmapLayer::updateBounds(
 
   nav_msgs::msg::OccupancyGrid::SharedPtr occupancy;
   nav_msgs::msg::OccupancyGrid::SharedPtr costmap;
+  bool have_previous_bounds = false;
+  double previous_min_x = 0.0;
+  double previous_min_y = 0.0;
+  double previous_max_x = 0.0;
+  double previous_max_y = 0.0;
 
   {
     std::lock_guard<std::mutex> lock(data_mutex_);
 
-    occupancy = latest_occupancy_;
-    costmap = latest_costmap_;
+    // Start each Nav2 update with no active snapshot. updateCosts() must only
+    // consume a pair that was validated and latched by this updateBounds() call.
+    cycle_occupancy_.reset();
+    cycle_costmap_.reset();
+
+    have_previous_bounds = have_previous_bounds_;
+    previous_min_x = previous_min_x_;
+    previous_min_y = previous_min_y_;
+    previous_max_x = previous_max_x_;
+    previous_max_y = previous_max_y_;
+
+    if (have_previous_bounds) {
+      *min_x = std::min(*min_x, previous_min_x);
+      *min_y = std::min(*min_y, previous_min_y);
+      *max_x = std::max(*max_x, previous_max_x);
+      *max_y = std::max(*max_y, previous_max_y);
+    }
+
+    if (latest_occupancy_ && latest_costmap_) {
+      const double pair_age = (clock_->now() - last_pair_time_).seconds();
+      if (pair_age >= 0.0 && pair_age <= observation_timeout_) {
+        occupancy = latest_occupancy_;
+        costmap = latest_costmap_;
+        cycle_occupancy_ = occupancy;
+        cycle_costmap_ = costmap;
+        cycle_pair_time_ = last_pair_time_;
+      } else {
+        // This cycle includes the previous bounds above, so they will be reset.
+        // Forget them after that one clearing cycle to avoid repeatedly dirtying it.
+        have_previous_bounds_ = false;
+      }
+    } else {
+      // If there is no usable pair, this cycle still clears the old footprint once.
+      have_previous_bounds_ = false;
+    }
   }
 
   if (!occupancy || !costmap) {
@@ -500,134 +601,101 @@ void YoloCostmapLayer::updateBounds(
     return;
   }
 
-  if (!isFresh()) {
-    current_ = false;
-
-    auto node = node_.lock();
-    if (node) {
-      RCLCPP_WARN_THROTTLE(
-        node->get_logger(),
-        *clock_,
-        5000,
-        "YoloCostmapLayer: YOLO data is stale");
-    }
-
-    return;
-  }
-
   if (!sourceDataValid(*occupancy, *costmap)) {
+    std::lock_guard<std::mutex> lock(data_mutex_);
+    cycle_occupancy_.reset();
+    cycle_costmap_.reset();
+    have_previous_bounds_ = false;
     current_ = false;
     return;
   }
 
-  /*
-   * The YOLO grid is expressed in base_link.
-   *
-   * Nav2's global costmap is expressed in map.
-   *
-   * For updateBounds(), transform the four corners:
-   *
-   *     YOLO/base_link -> map
-   */
+  // Compute this frame's world-space AABB separately. Keeping the prior AABB
+  // in the aggregate bounds lets the layered costmap clear old cells that have
+  // moved out of the rolling base_link grid before the inflation layer recomputes.
+  double grid_min_x = std::numeric_limits<double>::infinity();
+  double grid_min_y = std::numeric_limits<double>::infinity();
+  double grid_max_x = -std::numeric_limits<double>::infinity();
+  double grid_max_y = -std::numeric_limits<double>::infinity();
+
   if (occupancy->header.frame_id == global_frame_) {
     expandBoundsWithGrid(
-      *occupancy,
-      min_x,
-      min_y,
-      max_x,
-      max_y);
+      *occupancy, &grid_min_x, &grid_min_y, &grid_max_x, &grid_max_y);
   } else {
     geometry_msgs::msg::TransformStamped source_to_global;
-
     try {
-      source_to_global =
-        tf_->lookupTransform(
-          global_frame_,
-          occupancy->header.frame_id,
-          rclcpp::Time(occupancy->header.stamp),
-          tf2::durationFromSec(kTfLookupTimeoutSec));
+      source_to_global = tf_->lookupTransform(
+        global_frame_,
+        occupancy->header.frame_id,
+        rclcpp::Time(occupancy->header.stamp),
+        tf2::durationFromSec(kTfLookupTimeoutSec));
     } catch (const tf2::TransformException & ex) {
       auto node = node_.lock();
-
       if (node) {
         RCLCPP_WARN_THROTTLE(
           node->get_logger(),
           *clock_,
-          5000,
-          "YoloCostmapLayer: TF lookup failed for bounds "
-          "%s <- %s: %s",
-          global_frame_.c_str(),
-          occupancy->header.frame_id.c_str(),
-          ex.what());
+          2000,
+          "YoloCostmapLayer: TF lookup failed for bounds %s <- %s: %s",
+          global_frame_.c_str(), occupancy->header.frame_id.c_str(), ex.what());
       }
-
+      std::lock_guard<std::mutex> lock(data_mutex_);
+      cycle_occupancy_.reset();
+      cycle_costmap_.reset();
+      have_previous_bounds_ = false;
       current_ = false;
       return;
     }
 
-    const int width =
-      static_cast<int>(occupancy->info.width);
-
-    const int height =
-      static_cast<int>(occupancy->info.height);
-
-    const double resolution =
-      occupancy->info.resolution;
-
+    const int width = static_cast<int>(occupancy->info.width);
+    const int height = static_cast<int>(occupancy->info.height);
+    const double resolution = occupancy->info.resolution;
     const double local_x[4] = {
-      0.0,
-      width * resolution,
-      width * resolution,
-      0.0
-    };
-
+      0.0, width * resolution, width * resolution, 0.0};
     const double local_y[4] = {
-      0.0,
-      0.0,
-      height * resolution,
-      height * resolution
-    };
-
-    const double yaw =
-      yawFromQuaternion(
-        occupancy->info.origin.orientation);
-
+      0.0, 0.0, height * resolution, height * resolution};
+    const double yaw = yawFromQuaternion(occupancy->info.origin.orientation);
     const double c = std::cos(yaw);
     const double s = std::sin(yaw);
 
     for (int i = 0; i < 4; ++i) {
-      const double source_x =
-        occupancy->info.origin.position.x +
-        c * local_x[i] -
-        s * local_y[i];
-
-      const double source_y =
-        occupancy->info.origin.position.y +
-        s * local_x[i] +
-        c * local_y[i];
-
+      const double source_x = occupancy->info.origin.position.x +
+        c * local_x[i] - s * local_y[i];
+      const double source_y = occupancy->info.origin.position.y +
+        s * local_x[i] + c * local_y[i];
       double global_x;
       double global_y;
       double global_z;
-
       if (!transformPoint(
-          source_to_global,
-          source_x,
-          source_y,
-          occupancy->info.origin.position.z,
-          global_x,
-          global_y,
-          global_z))
+          source_to_global, source_x, source_y,
+          occupancy->info.origin.position.z, global_x, global_y, global_z))
       {
+        std::lock_guard<std::mutex> lock(data_mutex_);
+        cycle_occupancy_.reset();
+        cycle_costmap_.reset();
+        have_previous_bounds_ = false;
         current_ = false;
         return;
       }
-
-      *min_x = std::min(*min_x, global_x);
-      *min_y = std::min(*min_y, global_y);
-      *max_x = std::max(*max_x, global_x);
-      *max_y = std::max(*max_y, global_y);
+      grid_min_x = std::min(grid_min_x, global_x);
+      grid_min_y = std::min(grid_min_y, global_y);
+      grid_max_x = std::max(grid_max_x, global_x);
+      grid_max_y = std::max(grid_max_y, global_y);
     }
+  }
+
+  *min_x = std::min(*min_x, grid_min_x);
+  *min_y = std::min(*min_y, grid_min_y);
+  *max_x = std::max(*max_x, grid_max_x);
+  *max_y = std::max(*max_y, grid_max_y);
+
+  {
+    std::lock_guard<std::mutex> lock(data_mutex_);
+    previous_min_x_ = grid_min_x;
+    previous_min_y_ = grid_min_y;
+    previous_max_x_ = grid_max_x;
+    previous_max_y_ = grid_max_y;
+    have_previous_bounds_ = true;
   }
 
   current_ = true;
@@ -646,19 +714,22 @@ void YoloCostmapLayer::updateCosts(
 
   nav_msgs::msg::OccupancyGrid::SharedPtr occupancy;
   nav_msgs::msg::OccupancyGrid::SharedPtr costmap;
+  rclcpp::Time cycle_pair_time;
 
   {
     std::lock_guard<std::mutex> lock(data_mutex_);
-
-    occupancy = latest_occupancy_;
-    costmap = latest_costmap_;
+    occupancy = cycle_occupancy_;
+    costmap = cycle_costmap_;
+    cycle_pair_time = cycle_pair_time_;
   }
 
   if (!occupancy || !costmap) {
     return;
   }
 
-  if (!isFresh()) {
+  const double cycle_age = (clock_->now() - cycle_pair_time).seconds();
+  if (cycle_age < 0.0 || cycle_age > observation_timeout_) {
+    current_ = false;
     return;
   }
 
@@ -852,6 +923,11 @@ void YoloCostmapLayer::reset()
 
   latest_occupancy_.reset();
   latest_costmap_.reset();
+  pending_occupancy_.reset();
+  pending_costmap_.reset();
+  cycle_occupancy_.reset();
+  cycle_costmap_.reset();
+  have_previous_bounds_ = false;
 
   current_ = false;
 }

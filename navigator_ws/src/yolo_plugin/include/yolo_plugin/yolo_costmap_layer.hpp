@@ -53,7 +53,8 @@ private:
     const nav_msgs::msg::OccupancyGrid & occupancy,
     const nav_msgs::msg::OccupancyGrid & costmap) const;
 
-  bool isFresh() const;
+  // Pair input grids by their shared source timestamp. Call with data_mutex_ held.
+  void trySynchronizePendingLocked();
 
   static double yawFromQuaternion(
     const geometry_msgs::msg::Quaternion & q);
@@ -94,11 +95,28 @@ private:
   rclcpp::Subscription<nav_msgs::msg::OccupancyGrid>::SharedPtr
     costmap_sub_;
 
+  // Latest atomically matched source-grid pair.
   nav_msgs::msg::OccupancyGrid::SharedPtr latest_occupancy_;
   nav_msgs::msg::OccupancyGrid::SharedPtr latest_costmap_;
 
-  rclcpp::Time last_occupancy_time_;
-  rclcpp::Time last_costmap_time_;
+  // Pending inputs are not consumed until their header stamps match exactly.
+  nav_msgs::msg::OccupancyGrid::SharedPtr pending_occupancy_;
+  nav_msgs::msg::OccupancyGrid::SharedPtr pending_costmap_;
+
+  // A fixed pair is latched in updateBounds() and reused in updateCosts()
+  // so one Nav2 update cycle cannot mix different camera frames.
+  nav_msgs::msg::OccupancyGrid::SharedPtr cycle_occupancy_;
+  nav_msgs::msg::OccupancyGrid::SharedPtr cycle_costmap_;
+  rclcpp::Time last_pair_time_;
+  rclcpp::Time cycle_pair_time_;
+
+  // Keep old world-space grid bounds for one update after the source grid moves,
+  // so cells that leave the rolling source grid are reset and reinflated cleanly.
+  bool have_previous_bounds_{false};
+  double previous_min_x_{0.0};
+  double previous_min_y_{0.0};
+  double previous_max_x_{0.0};
+  double previous_max_y_{0.0};
 
   mutable std::mutex data_mutex_;
 };
