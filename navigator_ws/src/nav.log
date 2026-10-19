@@ -1,0 +1,78 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-10-19-07-33-35-018698-zainmfd-47396
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [controller_server-1]: process started with pid [47398]
+[INFO] [planner_server-2]: process started with pid [47400]
+[INFO] [smoother_server-3]: process started with pid [47402]
+[INFO] [behavior_server-4]: process started with pid [47404]
+[INFO] [bt_navigator-5]: process started with pid [47406]
+[INFO] [lifecycle_manager-6]: process started with pid [47408]
+[INFO] [osm_context-7]: process started with pid [47410]
+[controller_server-1] [2m2026-10-19T07:33:35.613489Z[0m [33m WARN[0m ThreadId(06) [2mzenoh::net::runtime::orchestrator[0m[2m:[0m Scouting delay elapsed before start conditions are met.
+[controller_server-1] [WARN] [1792395215.613517884] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router. Have you started a router with `ros2 run rmw_zenoh_cpp rmw_zenohd`?
+[controller_server-1] [WARN] [1792395215.613531726] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router after 1 attempt(s). Please ensure that a Zenoh router is running and can be reached. You may increase the number of attempts to check for a router by setting the ZENOH_ROUTER_CHECK_ATTEMPTS environment variable. Proceeding with initialization but other peers will not discover or receive data from peers in this session until a router is started.
+[behavior_server-4] [2m2026-10-19T07:33:35.614642Z[0m [33m WARN[0m ThreadId(06) [2mzenoh::net::runtime::orchestrator[0m[2m:[0m Scouting delay elapsed before start conditions are met.
+[behavior_server-4] [WARN] [1792395215.614663702] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router. Have you started a router with `ros2 run rmw_zenoh_cpp rmw_zenohd`?
+[behavior_server-4] [WARN] [1792395215.614673271] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router after 1 attempt(s). Please ensure that a Zenoh router is running and can be reached. You may increase the number of attempts to check for a router by setting the ZENOH_ROUTER_CHECK_ATTEMPTS environment variable. Proceeding with initialization but other peers will not discover or receive data from peers in this session until a router is started.
+[controller_server-1] [INFO] [1792395215.615119864] [controller_server]: 
+[controller_server-1] 	controller_server lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-6] [2m2026-10-19T07:33:35.615658Z[0m [33m WARN[0m ThreadId(06) [2mzenoh::net::runtime::orchestrator[0m[2m:[0m Scouting delay elapsed before start conditions are met.
+[lifecycle_manager-6] [WARN] [1792395215.615687723] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router. Have you started a router with `ros2 run rmw_zenoh_cpp rmw_zenohd`?
+[lifecycle_manager-6] [WARN] [1792395215.615711784] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router after 1 attempt(s). Please ensure that a Zenoh router is running and can be reached. You may increase the number of attempts to check for a router by setting the ZENOH_ROUTER_CHECK_ATTEMPTS environment variable. Proceeding with initialization but other peers will not discover or receive data from peers in this session until a router is started.
+[planner_server-2] [2m2026-10-19T07:33:35.615713Z[0m [33m WARN[0m ThreadId(06) [2mzenoh::net::runtime::orchestrator[0m[2m:[0m Scouting delay elapsed before start conditions are met.
+[planner_server-2] [WARN] [1792395215.615745286] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router. Have you started a router with `ros2 run rmw_zenoh_cpp rmw_zenohd`?
+[planner_server-2] [WARN] [1792395215.615761604] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router after 1 attempt(s). Please ensure that a Zenoh router is running and can be reached. You may increase the number of attempts to check for a router by setting the ZENOH_ROUTER_CHECK_ATTEMPTS environment variable. Proceeding with initialization but other peers will not discover or receive data from peers in this session until a router is started.
+[behavior_server-4] [INFO] [1792395215.615852094] [behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[smoother_server-3] [2m2026-10-19T07:33:35.616380Z[0m [33m WARN[0m ThreadId(06) [2mzenoh::net::runtime::orchestrator[0m[2m:[0m Scouting delay elapsed before start conditions are met.
+[smoother_server-3] [WARN] [1792395215.616405793] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router. Have you started a router with `ros2 run rmw_zenoh_cpp rmw_zenohd`?
+[smoother_server-3] [WARN] [1792395215.616421632] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router after 1 attempt(s). Please ensure that a Zenoh router is running and can be reached. You may increase the number of attempts to check for a router by setting the ZENOH_ROUTER_CHECK_ATTEMPTS environment variable. Proceeding with initialization but other peers will not discover or receive data from peers in this session until a router is started.
+[lifecycle_manager-6] [INFO] [1792395215.617667430] [lifecycle_manager_navigation]: Creating
+[bt_navigator-5] [2m2026-10-19T07:33:35.617888Z[0m [33m WARN[0m ThreadId(06) [2mzenoh::net::runtime::orchestrator[0m[2m:[0m Scouting delay elapsed before start conditions are met.
+[bt_navigator-5] [WARN] [1792395215.617922742] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router. Have you started a router with `ros2 run rmw_zenoh_cpp rmw_zenohd`?
+[bt_navigator-5] [WARN] [1792395215.617938933] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router after 1 attempt(s). Please ensure that a Zenoh router is running and can be reached. You may increase the number of attempts to check for a router by setting the ZENOH_ROUTER_CHECK_ATTEMPTS environment variable. Proceeding with initialization but other peers will not discover or receive data from peers in this session until a router is started.
+[planner_server-2] [INFO] [1792395215.617942687] [planner_server]: 
+[planner_server-2] 	planner_server lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-6] [INFO] [1792395215.618458911] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[smoother_server-3] [INFO] [1792395215.618552220] [smoother_server]: 
+[smoother_server-3] 	smoother_server lifecycle node launched. 
+[smoother_server-3] 	Waiting on external lifecycle transitions to activate
+[smoother_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1792395215.618638350] [controller_server]: Creating controller server
+[controller_server-1] [INFO] [1792395215.619217266] [local_costmap.local_costmap]: 
+[controller_server-1] 	local_costmap lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1792395215.619690822] [local_costmap.local_costmap]: Creating Costmap
+[planner_server-2] [INFO] [1792395215.620018607] [planner_server]: Creating
+[bt_navigator-5] [INFO] [1792395215.620278918] [bt_navigator]: 
+[bt_navigator-5] 	bt_navigator lifecycle node launched. 
+[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1792395215.620322006] [bt_navigator]: Creating
+[smoother_server-3] [INFO] [1792395215.620383904] [smoother_server]: Creating smoother server
+[planner_server-2] [INFO] [1792395215.620605980] [global_costmap.global_costmap]: 
+[planner_server-2] 	global_costmap lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1792395215.620973881] [global_costmap.global_costmap]: Creating Costmap
+[osm_context-7] [2m2026-10-19T07:33:35.781670Z[0m [33m WARN[0m ThreadId(06) [2mzenoh::net::runtime::orchestrator[0m[2m:[0m Scouting delay elapsed before start conditions are met.
+[osm_context-7] [WARN] [1792395215.781692861] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router. Have you started a router with `ros2 run rmw_zenoh_cpp rmw_zenohd`?
+[osm_context-7] [WARN] [1792395215.781708791] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router after 1 attempt(s). Please ensure that a Zenoh router is running and can be reached. You may increase the number of attempts to check for a router by setting the ZENOH_ROUTER_CHECK_ATTEMPTS environment variable. Proceeding with initialization but other peers will not discover or receive data from peers in this session until a router is started.
+[osm_context-7] [INFO] [1792395215.810502688] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands.osm
+[osm_context-7] [INFO] [1792395215.811671427] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
+[lifecycle_manager-6] [INFO] [1792395217.618704032] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395219.618756580] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395221.618844671] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395223.618943637] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395225.619085437] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395227.619222603] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395229.619369171] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395231.619465511] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395233.619621820] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
+[lifecycle_manager-6] [INFO] [1792395235.619791244] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
