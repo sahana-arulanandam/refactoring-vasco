@@ -593,7 +593,7 @@ const double n2 = std::hypot(v2x, v2y);
 if (n1 < 1e-9 || n2 < 1e-9 ||
 (v1x * v2x + v1y * v2y) / (n1 * n2) < -0.5)
 {
-out.erase(out.begin() + static_caststd::ptrdiff_t(i));
+out.erase(out.begin() + static_cast<std::ptrdiff_t>(i));
 changed = true;
 break;
 }
@@ -846,7 +846,7 @@ route_segments_sub_.reset();
 matched_pose_sub_.reset();
 
 {
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 
 route_segment_geometry_.clear();
 route_segment_start_s_.clear();
@@ -910,7 +910,7 @@ return;
 }
 
 if (msg->segments.empty()) {
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 
 latest_route_id_ = msg->route_id;
 have_route_ = false;
@@ -1028,7 +1028,7 @@ if (!valid) {
 // latest update was rejected, but otherwise leave previously-held
 // state (route_segment_geometry_, current_segment_index_, etc.)
 // untouched.
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 route_geometry_ready_ = false;
 
 // A rejected route can never be used for ordered progression, so
@@ -1087,7 +1087,7 @@ new_route_cumdist.empty() ? 0.0 : new_route_cumdist.back();
 // Commit atomically.
 // ------------------------------------------------------------
 
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 
 const bool route_id_changed =
 !have_route_ || (msg->route_id != latest_route_id_);
@@ -1130,7 +1130,7 @@ if (!msg) {
 return;
 }
 
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 latest_matched_pose_ = *msg;
 have_matched_pose_ = true;
 }
@@ -1222,7 +1222,7 @@ std::vector<std::pair<double, double>> route_points;
 std::vector<double> route_cumdist;
 
 {
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 
 if (!have_route_ || !route_geometry_ready_ ||
   route_points_cache_.size() < 2)
@@ -1290,7 +1290,7 @@ if (preference_points.size() < 2) {
 // No usable preference window, e.g. the remaining portion of the
 // active segment is effectively a single point. In that case,
 // simply run NavFn without an OSM preference field this cycle.
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 osm_cost_penalty_.assign(static_cast<size_t>(size_x) * size_y, 0);
 osm_field_size_x_ = size_x;
 osm_field_size_y_ = size_y;
@@ -1439,7 +1439,7 @@ const unsigned int index = my * size_x + mx;
 }
 
 {
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 
 // Only accept this field if the route did not change identity
 // while we were calculating it.
@@ -1653,7 +1653,7 @@ bool just_consumed = false;
 uint32_t consumed_route_id = 0;
 
 {
-std::lock_guardstd::mutex lock(route_mutex_);
+std::lock_guard<std::mutex> lock(route_mutex_);
 
 just_consumed = updateRouteProgressLocked();
 consumed_route_id = latest_route_id_;
