@@ -103,24 +103,6 @@ def generate_launch_description():
             #        },
             #    ],
             #),
-            Node(
-                package="semantic_segmentation_node",
-                executable="segmentation_node",
-                name="segmentation_node",
-                output="screen",
-                additional_env=SEGMENTATION_ENV,
-                parameters=[
-                    {
-                        "use_sim_time": use_sim_time,
-                        "input_topic": "/depth_camera/image_raw",
-                        "mask_topic": "/segmentation/mask",
-                        "confidence_topic": "/segmentation/confidence",
-                        "label_info_topic": "/segmentation/label_info",
-                        "overlay_topic": "/segmentation/overlay",
-                        "publish_overlay": False,
-                    }
-                ],
-            ),
             #Node(
             #    package="vasco",
             #    executable="goal_parser",

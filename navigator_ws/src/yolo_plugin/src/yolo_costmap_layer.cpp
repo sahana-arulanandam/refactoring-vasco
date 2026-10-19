@@ -783,50 +783,31 @@ void YoloCostmapLayer::updateCosts(
         static_cast<std::size_t>(sx);
 
       /*
-       * Occupancy semantics:
-       *
-       *   0   = explicitly road / allowed
-       *   >0  = explicitly non-road / forbidden
-       *   -1  = unknown / unobserved
-       *
-       * The YOLO costmap provides the graded cost inside road.
-       * Unknown cells are intentionally a no-op here; they must not
-       * erase or inflate costs from semantic, LiDAR, or other layers.
+       * The occupancy grid contains sampled road pixels (0) and unknown
+       * background (-1). Positive values from older unprojection publishers
+       * are merely candidate background projections and must not be made
+       * lethal indiscriminately. road_costmap has already selected the two
+       * lateral side walls: its value 100 outside known road is the explicit
+       * side-wall mark. Only those selected side cells become lethal.
        */
-      const int occupancy_value =
-        static_cast<int>(occupancy->data[index]);
-
+      const int occupancy_value = static_cast<int>(occupancy->data[index]);
+      const int raw_cost = static_cast<int>(costmap->data[index]);
       unsigned char yolo_cost;
 
       if (occupancy_value == 0) {
-
-        const int raw_cost =
-          static_cast<int>(costmap->data[index]);
-
+        // Known road: use its graded, inward-only side-boundary cost.
         if (raw_cost < 0) {
           continue;
         }
-
-        const int clamped_cost =
-          std::clamp(raw_cost, 0, 100);
-
-        yolo_cost =
-          static_cast<unsigned char>(clamped_cost);
-
-      } else if (occupancy_value > 0) {
-
-        /*
-         * Only explicitly represented non-road is forbidden by
-         * the YOLO road model.
-         */
-        yolo_cost =
-          nav2_costmap_2d::LETHAL_OBSTACLE;
+        yolo_cost = static_cast<unsigned char>(std::clamp(raw_cost, 0, 100));
       } else {
-        /*
-         * Unknown/unobserved YOLO cells leave the master costmap
-         * untouched. This includes the unprojected gap near the robot.
-         */
-        continue;
+        // Unknown/non-road input is ignored unless road_costmap explicitly
+        // marked this cell as part of a lateral side wall. End caps and all
+        // other background projections remain non-lethal.
+        if (raw_cost < 100) {
+          continue;
+        }
+        yolo_cost = nav2_costmap_2d::LETHAL_OBSTACLE;
       }
 
       const unsigned char master_cost =

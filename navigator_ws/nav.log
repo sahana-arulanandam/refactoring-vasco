@@ -1,440 +1,267 @@
-[INFO] [launch]: All log files can be found below /root/.ros/log/2026-09-28-11-48-36-876432-zainmfd-12716
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-10-19-06-43-29-180127-zainmfd-34352
 [INFO] [launch]: Default logging verbosity is set to INFO
-[INFO] [controller_server-1]: process started with pid [12718]
-[INFO] [planner_server-2]: process started with pid [12720]
-[INFO] [smoother_server-3]: process started with pid [12722]
-[INFO] [behavior_server-4]: process started with pid [12724]
-[INFO] [bt_navigator-5]: process started with pid [12726]
-[INFO] [lifecycle_manager-6]: process started with pid [12728]
-[INFO] [osm_context-7]: process started with pid [12730]
-[INFO] [segmentation_node-8]: process started with pid [12732]
-[lifecycle_manager-6] [INFO] [1790596117.000636672] [lifecycle_manager_navigation]: Creating
-[planner_server-2] [INFO] [1790596117.002145904] [planner_server]: 
-[planner_server-2] 	planner_server lifecycle node launched. 
-[planner_server-2] 	Waiting on external lifecycle transitions to activate
-[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[lifecycle_manager-6] [INFO] [1790596117.002212082] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
-[controller_server-1] [INFO] [1790596117.002591027] [controller_server]: 
+[INFO] [controller_server-1]: process started with pid [34354]
+[INFO] [planner_server-2]: process started with pid [34356]
+[INFO] [smoother_server-3]: process started with pid [34358]
+[INFO] [behavior_server-4]: process started with pid [34360]
+[INFO] [bt_navigator-5]: process started with pid [34362]
+[INFO] [lifecycle_manager-6]: process started with pid [34364]
+[INFO] [osm_context-7]: process started with pid [34366]
+[controller_server-1] [INFO] [1792392209.285418177] [controller_server]: 
 [controller_server-1] 	controller_server lifecycle node launched. 
 [controller_server-1] 	Waiting on external lifecycle transitions to activate
 [controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[bt_navigator-5] [INFO] [1790596117.002615901] [bt_navigator]: 
-[bt_navigator-5] 	bt_navigator lifecycle node launched. 
-[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
-[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[bt_navigator-5] [INFO] [1790596117.002675777] [bt_navigator]: Creating
-[behavior_server-4] [INFO] [1790596117.003644381] [behavior_server]: 
-[behavior_server-4] 	behavior_server lifecycle node launched. 
-[behavior_server-4] 	Waiting on external lifecycle transitions to activate
-[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[smoother_server-3] [INFO] [1790596117.004102641] [smoother_server]: 
-[smoother_server-3] 	smoother_server lifecycle node launched. 
-[smoother_server-3] 	Waiting on external lifecycle transitions to activate
-[smoother_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[planner_server-2] [INFO] [1790596117.004419047] [planner_server]: Creating
-[smoother_server-3] [INFO] [1790596117.006508811] [smoother_server]: Creating smoother server
-[controller_server-1] [INFO] [1790596117.011251592] [controller_server]: Creating controller server
-[planner_server-2] [INFO] [1790596117.011871587] [global_costmap.global_costmap]: 
-[planner_server-2] 	global_costmap lifecycle node launched. 
-[planner_server-2] 	Waiting on external lifecycle transitions to activate
-[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[planner_server-2] [INFO] [1790596117.012502459] [global_costmap.global_costmap]: Creating Costmap
-[controller_server-1] [INFO] [1790596117.020421754] [local_costmap.local_costmap]: 
+[controller_server-1] [INFO] [1792392209.289590727] [controller_server]: Creating controller server
+[controller_server-1] [INFO] [1792392209.292233026] [local_costmap.local_costmap]: 
 [controller_server-1] 	local_costmap lifecycle node launched. 
 [controller_server-1] 	Waiting on external lifecycle transitions to activate
 [controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[controller_server-1] [INFO] [1790596117.021501928] [local_costmap.local_costmap]: Creating Costmap
-[lifecycle_manager-6] [INFO] [1790596117.022514373] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
-[lifecycle_manager-6] [INFO] [1790596117.022540747] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
-[controller_server-1] [INFO] [1790596117.022753056] [controller_server]: Configuring controller interface
-[controller_server-1] [INFO] [1790596117.022857286] [controller_server]: getting goal checker plugins..
-[controller_server-1] [INFO] [1790596117.022901972] [controller_server]: Controller frequency set to 20.0000Hz
-[controller_server-1] [INFO] [1790596117.022916281] [local_costmap.local_costmap]: Configuring
-[controller_server-1] [INFO] [1790596117.025975433] [local_costmap.local_costmap]: Using plugin "semantic_segmentation_layer"
-[controller_server-1] [INFO] [1790596117.030847931] [local_costmap.local_costmap]: SegmentationBuffer [camera]: Selection method = CONFIDENCE-BASED
-[controller_server-1] [INFO] [1790596117.039383884] [local_costmap.local_costmap]: Confidence is enabled for source camera
-[controller_server-1] [INFO] [1790596117.039484493] [local_costmap.local_costmap]: Initialized plugin "semantic_segmentation_layer"
-[controller_server-1] [INFO] [1790596117.039495170] [local_costmap.local_costmap]: Using plugin "yolo_costmap_layer"
-[controller_server-1] [INFO] [1790596117.045494692] [local_costmap.local_costmap]: YoloCostmapLayer initialized
-[controller_server-1] [INFO] [1790596117.045523834] [local_costmap.local_costmap]:   global frame: odom
-[controller_server-1] [INFO] [1790596117.045531337] [local_costmap.local_costmap]:   occupancy topic: /road_mask/occupancy_grid
-[controller_server-1] [INFO] [1790596117.045538017] [local_costmap.local_costmap]:   costmap topic: /road_mask/costmap
-[controller_server-1] [INFO] [1790596117.045544734] [local_costmap.local_costmap]:   observation timeout: 0.75 s
-[controller_server-1] [INFO] [1790596117.045556915] [local_costmap.local_costmap]: Initialized plugin "yolo_costmap_layer"
-[controller_server-1] [INFO] [1790596117.045563925] [local_costmap.local_costmap]: Using plugin "inflation_layer"
-[controller_server-1] [INFO] [1790596117.048884498] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
-[controller_server-1] [INFO] [1790596117.055723413] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
-[controller_server-1] [INFO] [1790596117.057593202] [controller_server]: Created goal checker : general_goal_checker of type goal_checker_vasco/GoalCheckerVasco
-[controller_server-1] [INFO] [1790596117.062150121] [controller_server]: GoalCheckerVasco (general_goal_checker) subscribed to /vasco_route_status
-[controller_server-1] [INFO] [1790596117.062188196] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
-[controller_server-1] [INFO] [1790596117.064138878] [controller_server]: Created controller : FollowPath of type dwb_core::DWBLocalPlanner
-[controller_server-1] [INFO] [1790596117.064576898] [controller_server]: Setting transform_tolerance to 0.200000
-[controller_server-1] [INFO] [1790596117.078608846] [controller_server]: Using critic "RotateToGoal" (dwb_critics::RotateToGoalCritic)
-[controller_server-1] [INFO] [1790596117.079828276] [controller_server]: Critic plugin initialized
-[controller_server-1] [INFO] [1790596117.079972241] [controller_server]: Using critic "Oscillation" (dwb_critics::OscillationCritic)
-[controller_server-1] [INFO] [1790596117.080719343] [controller_server]: Critic plugin initialized
-[controller_server-1] [INFO] [1790596117.080798276] [controller_server]: Using critic "BaseObstacle" (dwb_critics::BaseObstacleCritic)
-[controller_server-1] [INFO] [1790596117.080934454] [controller_server]: Critic plugin initialized
-[controller_server-1] [INFO] [1790596117.081104971] [controller_server]: Using critic "GoalAlign" (dwb_critics::GoalAlignCritic)
-[controller_server-1] [INFO] [1790596117.081552601] [controller_server]: Critic plugin initialized
-[controller_server-1] [INFO] [1790596117.081837589] [controller_server]: Using critic "PathAlign" (dwb_critics::PathAlignCritic)
-[controller_server-1] [INFO] [1790596117.082285143] [controller_server]: Critic plugin initialized
-[controller_server-1] [INFO] [1790596117.082386804] [controller_server]: Using critic "PathDist" (dwb_critics::PathDistCritic)
-[controller_server-1] [INFO] [1790596117.082723889] [controller_server]: Critic plugin initialized
-[controller_server-1] [INFO] [1790596117.082931281] [controller_server]: Using critic "GoalDist" (dwb_critics::GoalDistCritic)
-[controller_server-1] [INFO] [1790596117.083262871] [controller_server]: Critic plugin initialized
-[controller_server-1] [INFO] [1790596117.083281221] [controller_server]: Controller Server has FollowPath  controllers available.
-[lifecycle_manager-6] [INFO] [1790596117.089237627] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
-[planner_server-2] [INFO] [1790596117.089388926] [planner_server]: Configuring
-[planner_server-2] [INFO] [1790596117.089412164] [global_costmap.global_costmap]: Configuring
-[planner_server-2] [INFO] [1790596117.105141975] [global_costmap.global_costmap]: Using plugin "semantic_segmentation_layer"
-[planner_server-2] [INFO] [1790596117.116841780] [global_costmap.global_costmap]: SegmentationBuffer [camera]: Selection method = COST-BASED (max_cost)
-[planner_server-2] [INFO] [1790596117.127867949] [global_costmap.global_costmap]: Confidence is enabled for source camera
-[planner_server-2] [INFO] [1790596117.128433559] [global_costmap.global_costmap]: Initialized plugin "semantic_segmentation_layer"
-[planner_server-2] [INFO] [1790596117.128670124] [global_costmap.global_costmap]: Using plugin "yolo_costmap_layer"
-[planner_server-2] [INFO] [1790596117.135750858] [global_costmap.global_costmap]: YoloCostmapLayer initialized
-[planner_server-2] [INFO] [1790596117.135776695] [global_costmap.global_costmap]:   global frame: map
-[planner_server-2] [INFO] [1790596117.135780926] [global_costmap.global_costmap]:   occupancy topic: /road_mask/occupancy_grid
-[planner_server-2] [INFO] [1790596117.135784720] [global_costmap.global_costmap]:   costmap topic: /road_mask/costmap
-[planner_server-2] [INFO] [1790596117.135788373] [global_costmap.global_costmap]:   observation timeout: 0.75 s
-[planner_server-2] [INFO] [1790596117.135796542] [global_costmap.global_costmap]: Initialized plugin "yolo_costmap_layer"
-[planner_server-2] [INFO] [1790596117.135800521] [global_costmap.global_costmap]: Using plugin "inflation_layer"
-[planner_server-2] [INFO] [1790596117.141235888] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
-[planner_server-2] [INFO] [1790596117.147656372] [planner_server]: Created global planner plugin VascoV3 of type vasco_v3_navfn/VascoV3Navfn
-[planner_server-2] [INFO] [1790596117.159338100] [planner_server]: Configuring VASCO v3 NavFn planner: VascoV3
-[planner_server-2] [INFO] [1790596117.159362342] [planner_server]: VASCO v3 OSM preference: disabled
-[planner_server-2] [INFO] [1790596117.159377956] [planner_server]: VASCO v3 parameters: allow_unknown=false, OSM weight=20.00 sigma=1.50 corridor=4.00 m matched_tolerance=2.00 m max_deviation=6.00 m route_lookahead=8.00 m
-[planner_server-2] [INFO] [1790596117.159392554] [planner_server]: Planner Server has VascoV3  planners available.
-[lifecycle_manager-6] [INFO] [1790596117.168957149] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
-[smoother_server-3] [INFO] [1790596117.171792323] [smoother_server]: Configuring smoother server
-[smoother_server-3] [INFO] [1790596117.186341163] [smoother_server]: Created smoother : constrained_smoother of type nav2_constrained_smoother/ConstrainedSmoother
-[smoother_server-3] [INFO] [1790596117.190923563] [smoother_server]: Smoother Server has constrained_smoother  smoothers available.
-[lifecycle_manager-6] [INFO] [1790596117.200788969] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
-[behavior_server-4] [INFO] [1790596117.201395403] [behavior_server]: Configuring
-[behavior_server-4] [INFO] [1790596117.217963654] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors/Spin
-[behavior_server-4] [INFO] [1790596117.218478091] [behavior_server]: Configuring spin
-[behavior_server-4] [INFO] [1790596117.229142950] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors/BackUp
-[behavior_server-4] [INFO] [1790596117.229653346] [behavior_server]: Configuring backup
-[behavior_server-4] [INFO] [1790596117.231265888] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors/DriveOnHeading
-[behavior_server-4] [INFO] [1790596117.235733240] [behavior_server]: Configuring drive_on_heading
-[behavior_server-4] [INFO] [1790596117.237264555] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors/Wait
-[behavior_server-4] [INFO] [1790596117.237706393] [behavior_server]: Configuring wait
-[lifecycle_manager-6] [INFO] [1790596117.243552893] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
-[bt_navigator-5] [INFO] [1790596117.243740445] [bt_navigator]: Configuring
-[lifecycle_manager-6] [INFO] [1790596117.273597759] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
-[controller_server-1] [INFO] [1790596117.273764382] [controller_server]: Activating
-[controller_server-1] [INFO] [1790596117.273787010] [local_costmap.local_costmap]: Activating
-[controller_server-1] [INFO] [1790596117.273795579] [local_costmap.local_costmap]: Checking transform
-[controller_server-1] [INFO] [1790596117.273847225] [local_costmap.local_costmap]: start
-[osm_context-7] [INFO] [1790596117.280950188] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands.osm
-[osm_context-7] [INFO] [1790596117.284857496] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
-[segmentation_node-8] [INFO] [1790596117.319571882] [segmentation_node]: Loading ONNX model from: /root/refactor_vasco/semantic-segmentation-demo/install/semantic_segmentation_node/share/semantic_segmentation_node/models/model.onnx
-[segmentation_node-8] [INFO] [1790596117.319770453] [segmentation_node]: Number of classes: 3
-[segmentation_node-8] [INFO] [1790596117.319909570] [segmentation_node]: Device setting: cuda
-[controller_server-1] [INFO] [1790596117.476700059] [controller_server]: Creating bond (controller_server) to lifecycle manager.
-[segmentation_node-8] [INFO] [1790596117.553425148] [segmentation_node]: Using provider: CUDAExecutionProvider
-[segmentation_node-8] [INFO] [1790596117.553606376] [segmentation_node]: Model input type: tensor(float16) (FP16: True)
-[segmentation_node-8] [INFO] [1790596117.566991037] [segmentation_node]: Published LabelInfo with 3 classes
-[segmentation_node-8] [INFO] [1790596117.567257701] [segmentation_node]: Subscribing to: /depth_camera/image_raw
-[segmentation_node-8] [INFO] [1790596117.567488532] [segmentation_node]: Publishing mask to: /segmentation/mask
-[segmentation_node-8] [INFO] [1790596117.567713726] [segmentation_node]: Publishing confidence to: /segmentation/confidence
-[segmentation_node-8] [INFO] [1790596117.568069302] [segmentation_node]: Publishing label info to: /segmentation/label_info
-[lifecycle_manager-6] [INFO] [1790596117.586898384] [lifecycle_manager_navigation]: Server controller_server connected with bond.
-[lifecycle_manager-6] [INFO] [1790596117.586927918] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
-[planner_server-2] [INFO] [1790596117.587116497] [planner_server]: Activating
-[planner_server-2] [INFO] [1790596117.587141543] [global_costmap.global_costmap]: Activating
-[planner_server-2] [INFO] [1790596117.587148323] [global_costmap.global_costmap]: Checking transform
-[planner_server-2] [INFO] [1790596117.587217932] [global_costmap.global_costmap]: start
-[osm_context-7] [INFO] [1790596117.719521312] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
-[planner_server-2] [INFO] [1790596118.794582476] [planner_server]: Creating bond (planner_server) to lifecycle manager.
-[lifecycle_manager-6] [INFO] [1790596118.896563221] [lifecycle_manager_navigation]: Server planner_server connected with bond.
-[lifecycle_manager-6] [INFO] [1790596118.896606132] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
-[smoother_server-3] [INFO] [1790596118.896856176] [smoother_server]: Activating
-[smoother_server-3] [INFO] [1790596118.896877964] [smoother_server]: Activating smoother: constrained_smoother of type nav2_constrained_smoother::ConstrainedSmoother
-[smoother_server-3] [INFO] [1790596118.896886051] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
-[lifecycle_manager-6] [INFO] [1790596119.329031307] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
-[lifecycle_manager-6] [INFO] [1790596119.329074889] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
-[behavior_server-4] [INFO] [1790596119.329329325] [behavior_server]: Activating
-[behavior_server-4] [INFO] [1790596119.329347669] [behavior_server]: Activating spin
-[behavior_server-4] [INFO] [1790596119.329354695] [behavior_server]: Activating backup
-[behavior_server-4] [INFO] [1790596119.329360174] [behavior_server]: Activating drive_on_heading
-[behavior_server-4] [INFO] [1790596119.329364968] [behavior_server]: Activating wait
-[behavior_server-4] [INFO] [1790596119.329372414] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
-[lifecycle_manager-6] [INFO] [1790596119.433598966] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
-[lifecycle_manager-6] [INFO] [1790596119.433640025] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
-[bt_navigator-5] [INFO] [1790596119.433988288] [bt_navigator]: Activating
-[bt_navigator-5] [INFO] [1790596119.481437585] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
-[lifecycle_manager-6] [INFO] [1790596119.584466889] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
-[lifecycle_manager-6] [INFO] [1790596119.584514772] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
-[lifecycle_manager-6] [INFO] [1790596119.584523671] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
-[osm_context-7] [INFO] [1790596120.768736390] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
-[osm_context-7] [INFO] [1790596123.812609412] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
-[osm_context-7] [INFO] [1790596126.827104917] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
-[bt_navigator-5] [INFO] [1790596128.433469081] [bt_navigator]: Begin navigating from current location (0.03, -0.00) to (-58.84, -62.53)
-[planner_server-2] [INFO] [1790596128.437571234] [planner_server]: VASCO route #1 activated (6 ordered segments)
-[planner_server-2] [INFO] [1790596128.532737362] [planner_server]: VASCO v3 generated NavFn path with 186 poses (rolling target on ordered OSM segment 2/6: matched progress=0.0 m, target=6.3 m, horizon=8.0 m, segment length=20.4 m)
-[smoother_server-3] [INFO] [1790596128.544266284] [smoother_server]: Received a path to smooth.
-[controller_server-1] [INFO] [1790596128.574022428] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-1] [WARN] [1790596128.574072915] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
-[controller_server-1] [WARN] [1790596128.873629540] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596129.388772123] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596129.607358512] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[planner_server-2] [INFO] [1790596129.658292789] [planner_server]: VASCO v3 generated NavFn path with 186 poses (rolling target on ordered OSM segment 2/6: matched progress=0.0 m, target=6.3 m, horizon=8.0 m, segment length=20.4 m)
-[smoother_server-3] [INFO] [1790596129.674076084] [smoother_server]: Received a path to smooth.
-[controller_server-1] [WARN] [1790596129.703736438] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[controller_server-1] [INFO] [1790596129.715619395] [controller_server]: Passing new path to controller.
-[osm_context-7] [INFO] [1790596129.927566095] [osm_context]: Current Segment: 1 | Confidence: 0.43 | Visible Segments: 10 | Visible Intersections: 5
-[controller_server-1] [WARN] [1790596130.146234558] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596130.579241015] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596130.709591168] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[planner_server-2] [INFO] [1790596130.778247496] [planner_server]: VASCO v3 generated NavFn path with 188 poses (rolling target on ordered OSM segment 2/6: matched progress=0.0 m, target=6.4 m, horizon=8.0 m, segment length=20.4 m)
-[smoother_server-3] [INFO] [1790596130.793952143] [smoother_server]: Received a path to smooth.
-[controller_server-1] [WARN] [1790596130.813836766] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[controller_server-1] [WARN] [1790596131.118515706] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [INFO] [1790596131.118543904] [controller_server]: Passing new path to controller.
-[controller_server-1] [WARN] [1790596131.219171222] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[planner_server-2] [INFO] [1790596131.899887110] [planner_server]: VASCO v3 generated NavFn path with 192 poses (rolling target on ordered OSM segment 2/6: matched progress=0.0 m, target=6.7 m, horizon=8.0 m, segment length=20.4 m)
-[smoother_server-3] [INFO] [1790596131.913942198] [smoother_server]: Received a path to smooth.
-[smoother_server-3] WARNING: Logging before InitGoogleLogging() is written to STDERR
-[smoother_server-3] W0928 11:48:51.920995 13375 residual_block.cc:129] 
-[smoother_server-3] 
-[smoother_server-3] Error in evaluating the ResidualBlock.
-[smoother_server-3] 
-[smoother_server-3] There are two possible reasons. Either the CostFunction did not evaluate and fill all    
-[smoother_server-3] residual and jacobians that were requested or there was a non-finite value (nan/infinite)
-[smoother_server-3] generated during the or jacobian computation. 
-[smoother_server-3] 
-[smoother_server-3] Residual Block size: 3 parameter blocks x 4 residuals
-[smoother_server-3] 
-[smoother_server-3] For each parameter block, the value of the parameters are printed in the first column   
-[smoother_server-3] and the value of the jacobian under the corresponding residual. If a ParameterBlock was 
-[smoother_server-3] held constant then the corresponding jacobian is printed as 'Not Computed'. If an entry 
-[smoother_server-3] of the Jacobian/residual array was requested but was not written to by user code, it is 
-[smoother_server-3] indicated by 'Uninitialized'. This is an error. Residuals or Jacobian values evaluating 
-[smoother_server-3] to Inf or NaN is also an error.  
-[smoother_server-3] 
-[smoother_server-3] Residuals:             -nan            0            0      975.398 
-[smoother_server-3] 
-[smoother_server-3] Parameter Block 0, size: 2
-[smoother_server-3] 
-[smoother_server-3]       -5.375 |         -nan            0            0     -16369.1 
-[smoother_server-3]       -6.025 |         -nan            0            0     0.230619 
-[smoother_server-3] 
-[smoother_server-3] Parameter Block 1, size: 2
-[smoother_server-3] 
-[smoother_server-3]       -5.375 |         -nan            0            0            0 
-[smoother_server-3]       -6.025 |         -nan            0            0            0 
-[smoother_server-3] 
-[smoother_server-3] Parameter Block 2, size: 2
-[smoother_server-3] 
-[smoother_server-3]       -5.325 |         -nan            0            0            0 
-[smoother_server-3]       -5.975 |         -nan            0            0            0 
-[smoother_server-3] 
-[smoother_server-3] 
-[smoother_server-3] E0928 11:48:51.921015 13375 trust_region_minimizer.cc:73] Terminating: Residual and Jacobian evaluation failed.
-[smoother_server-3] [WARN] [1790596131.921037127] [smoother_server]: constrained_smoother: failed to smooth plan, Ceres could not find a usable solution to optimize.
-[controller_server-1] [WARN] [1790596132.076719703] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [INFO] [1790596132.076748514] [controller_server]: Passing new path to controller.
-[controller_server-1] [WARN] [1790596132.397964975] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596132.931915366] [osm_context]: Current Segment: 1 | Confidence: 0.48 | Visible Segments: 10 | Visible Intersections: 5
-[controller_server-1] [WARN] [1790596132.937837371] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596133.158291139] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596133.480472980] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596133.805492780] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596134.403608176] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596134.724827119] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [INFO] [1790596135.014333957] [local_costmap.local_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 18.811 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[controller_server-1] [WARN] [1790596135.046438301] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596135.373905241] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596135.692617921] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596136.007992290] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
-[controller_server-1] [WARN] [1790596136.016138097] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596136.235004641] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596136.555630766] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596136.883310595] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596137.241335739] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596137.641033534] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596137.851739547] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596138.173158433] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596138.600414774] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596138.817582940] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596139.027276796] [osm_context]: Current Segment: 1 | Confidence: 0.48 | Visible Segments: 10 | Visible Intersections: 5
-[controller_server-1] [WARN] [1790596139.049746810] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596139.467800343] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[planner_server-2] [INFO] [1790596139.665015929] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 23.111 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[controller_server-1] [WARN] [1790596139.786873768] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596140.109741854] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596140.435338099] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596140.782745030] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596141.187442060] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596141.615736243] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596141.833111398] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596142.045368012] [osm_context]: Current Segment: 2 | Confidence: 0.43 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596142.383461700] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596142.591563355] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596142.912444108] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596143.347381056] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596143.562460858] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596143.887897855] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596144.323575685] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596144.647931451] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596145.065887134] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596145.072235148] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596145.293796531] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596145.613639970] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596145.935462508] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596146.257902967] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596146.570239928] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596146.897234607] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596147.214985164] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596147.539172143] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596147.868752384] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596148.079157821] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596148.090588633] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596148.517167297] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596149.071889094] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596149.478878128] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596149.695152908] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596150.014516008] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596150.444645884] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596150.666577532] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596150.985128956] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596151.083697867] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596151.410280945] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596151.624724051] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596151.950272547] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596152.273749071] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596152.594119576] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596152.919393636] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596153.389330494] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596153.711963073] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596154.133048193] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596154.350658090] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596154.680876896] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596155.004454560] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596155.322294077] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596155.854903892] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596156.184005325] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596156.423318986] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596156.825543345] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596157.042900358] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596157.138207523] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596157.362388375] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596157.793459872] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596158.009489722] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596158.325723779] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596158.751730321] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596158.863177062] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596159.185473655] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596159.500372690] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596159.926879798] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[planner_server-2] [INFO] [1790596160.014823586] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 42.044 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[controller_server-1] [WARN] [1790596160.063093200] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596160.241996828] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596160.466511323] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596160.680541371] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596161.010347104] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596161.427558246] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596161.857375673] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596162.079376574] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596162.400129650] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596162.659242693] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596162.952594210] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596163.252424358] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596163.578543722] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596163.900684141] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596164.223913172] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596164.547303530] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596164.864198211] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596165.189003579] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596165.512181372] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[planner_server-2] [INFO] [1790596165.550408775] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 47.212 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[controller_server-1] [WARN] [1790596165.830565925] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596166.150804678] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596166.254599512] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596166.474899960] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596166.797991469] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596167.223204132] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596167.333136646] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596167.757575705] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [ERROR] [1790596167.757645247] [controller_server]: Failed to make progress
-[controller_server-1] [WARN] [1790596167.757700734] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[controller_server-1] [INFO] [1790596167.783969536] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
-[controller_server-1] [INFO] [1790596167.784761250] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-1] [WARN] [1790596167.975178282] [controller_server]: Resulting plan has 0 poses in it.
-[controller_server-1] [WARN] [1790596167.975336399] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596167.975381449] [controller_server]: Resulting plan has 0 poses in it.
-[controller_server-1] [WARN] [1790596168.025560191] [controller_server]: Resulting plan has 0 poses in it.
-[controller_server-1] [WARN] [1790596168.301168836] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596168.624134391] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596168.943779521] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596169.184223748] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596169.359996801] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596169.584255158] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596169.904610351] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596170.119423943] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596170.442779456] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596170.865483321] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596170.991906981] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596171.303220715] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596171.615855563] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596171.935815213] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596172.256233505] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596172.465076850] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596172.578913652] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596172.830225703] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596173.224086193] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596173.545590702] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596173.867408849] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596174.312320331] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596174.635608091] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596174.957700502] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596175.278928924] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596175.486180914] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596175.500100368] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596175.810926785] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596176.151905410] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596176.466093890] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596176.889822019] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596177.108362841] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596177.750484896] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[planner_server-2] [INFO] [1790596177.843189527] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 58.644 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[controller_server-1] [WARN] [1790596178.183530852] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596178.315829066] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[osm_context-7] [INFO] [1790596178.492709114] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596178.721597669] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [WARN] [1790596179.044859611] [controller_server]: Control loop missed its desired rate of 20.0000Hz
-[controller_server-1] [ERROR] [1790596179.044915449] [controller_server]: Failed to make progress
-[controller_server-1] [WARN] [1790596179.044965931] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1790596179.094134425] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for smooth_path in node halt!
-[controller_server-1] [INFO] [1790596179.094273721] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
-[bt_navigator-5] [WARN] [1790596179.099411187] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
-[bt_navigator-5] [WARN] [1790596179.139460232] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to local_costmap/clear_entirely_local_costmap.
-[behavior_server-4] [INFO] [1790596179.139926929] [behavior_server]: Running spin
-[behavior_server-4] [INFO] [1790596179.140048670] [behavior_server]: Turning 1.57 for spin behavior.
-[controller_server-1] [INFO] [1790596180.146314198] [local_costmap.local_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 60.811 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[behavior_server-4] [INFO] [1790596181.040193332] [behavior_server]: spin completed successfully
-[planner_server-2] [INFO] [1790596181.135626564] [planner_server]: VASCO v3 generated NavFn path with 199 poses (rolling target on ordered OSM segment 2/6: matched progress=6.6 m, target=14.6 m, horizon=8.0 m, segment length=20.4 m)
-[osm_context-7] [INFO] [1790596181.494578347] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596183.856222722] [local_costmap.local_costmap]: YoloCostmapLayer: TF lookup failed for costs base_link <- odom: Lookup would require extrapolation into the future.  Requested time 64.378000 but the latest data is at time 64.377000, when looking up transform from frame [odom] to frame [base_link]
-[osm_context-7] [INFO] [1790596184.528675897] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[osm_context-7] [INFO] [1790596187.529640871] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[osm_context-7] [INFO] [1790596190.538594572] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[osm_context-7] [INFO] [1790596193.538781716] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[osm_context-7] [INFO] [1790596196.542482207] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [INFO] [1790596196.971041945] [local_costmap.local_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 76.511 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[osm_context-7] [INFO] [1790596199.551452636] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[controller_server-1] [WARN] [1790596199.978285105] [local_costmap.local_costmap]: YoloCostmapLayer: TF lookup failed for costs base_link <- odom: Lookup would require extrapolation into the future.  Requested time 79.378000 but the latest data is at time 79.371000, when looking up transform from frame [odom] to frame [base_link]
-[osm_context-7] [INFO] [1790596202.587823164] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[planner_server-2] [WARN] [1790596203.982674313] [global_costmap.global_costmap]: YoloCostmapLayer: TF lookup failed for costs base_link <- map: Lookup would require extrapolation into the future.  Requested time 83.078000 but the latest data is at time 83.077000, when looking up transform from frame [map] to frame [base_link]
-[planner_server-2] [INFO] [1790596204.154772028] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 83.011 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[osm_context-7] [INFO] [1790596205.619188487] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[planner_server-2] [INFO] [1790596208.058890909] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 86.711 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[osm_context-7] [INFO] [1790596208.636568826] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[planner_server-2] [INFO] [1790596210.989054323] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 89.444 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[osm_context-7] [INFO] [1790596211.637350737] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[planner_server-2] [WARN] [1790596211.960674970] [global_costmap.global_costmap]: YoloCostmapLayer: TF lookup failed for costs base_link <- map: Lookup would require extrapolation into the future.  Requested time 90.478000 but the latest data is at time 90.475000, when looking up transform from frame [map] to frame [base_link]
-[osm_context-7] [INFO] [1790596214.641621261] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[planner_server-2] [INFO] [1790596215.336375562] [global_costmap.global_costmap]: Message Filter dropping message: frame 'depth_camera_optical' at time 93.511 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
-[osm_context-7] [INFO] [1790596217.747550552] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
-[osm_context-7] [INFO] [1790596220.848821148] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 14 | Visible Intersections: 9
+[controller_server-1] [INFO] [1792392209.292819831] [local_costmap.local_costmap]: Creating Costmap
+[lifecycle_manager-6] [INFO] [1792392209.295334580] [lifecycle_manager_navigation]: Creating
+[lifecycle_manager-6] [INFO] [1792392209.296216192] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[behavior_server-4] [INFO] [1792392209.300355708] [behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1792392209.304815059] [bt_navigator]: 
+[bt_navigator-5] 	bt_navigator lifecycle node launched. 
+[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1792392209.304896960] [bt_navigator]: Creating
+[planner_server-2] [INFO] [1792392209.313398953] [planner_server]: 
+[planner_server-2] 	planner_server lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1792392209.314982300] [planner_server]: Creating
+[planner_server-2] [INFO] [1792392209.317853683] [global_costmap.global_costmap]: 
+[planner_server-2] 	global_costmap lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[smoother_server-3] [INFO] [1792392209.318416427] [smoother_server]: 
+[smoother_server-3] 	smoother_server lifecycle node launched. 
+[smoother_server-3] 	Waiting on external lifecycle transitions to activate
+[smoother_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1792392209.318477844] [global_costmap.global_costmap]: Creating Costmap
+[smoother_server-3] [INFO] [1792392209.321175290] [smoother_server]: Creating smoother server
+[lifecycle_manager-6] [INFO] [1792392209.416453982] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-6] [INFO] [1792392209.416492729] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-1] [INFO] [1792392209.416703907] [controller_server]: Configuring controller interface
+[controller_server-1] [INFO] [1792392209.416791622] [controller_server]: getting goal checker plugins..
+[controller_server-1] [INFO] [1792392209.416815376] [controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-1] [INFO] [1792392209.416834158] [local_costmap.local_costmap]: Configuring
+[controller_server-1] [INFO] [1792392209.418685310] [local_costmap.local_costmap]: Using plugin "semantic_segmentation_layer"
+[controller_server-1] [INFO] [1792392209.421764171] [local_costmap.local_costmap]: SegmentationBuffer [camera]: Selection method = CONFIDENCE-BASED
+[controller_server-1] [INFO] [1792392209.425516458] [local_costmap.local_costmap]: Confidence is enabled for source camera
+[controller_server-1] [INFO] [1792392209.425570021] [local_costmap.local_costmap]: Initialized plugin "semantic_segmentation_layer"
+[controller_server-1] [INFO] [1792392209.425575263] [local_costmap.local_costmap]: Using plugin "yolo_costmap_layer"
+[controller_server-1] [INFO] [1792392209.427678733] [local_costmap.local_costmap]: YoloCostmapLayer initialized
+[controller_server-1] [INFO] [1792392209.427693213] [local_costmap.local_costmap]:   global frame: odom
+[controller_server-1] [INFO] [1792392209.427699736] [local_costmap.local_costmap]:   occupancy topic: /road_mask/occupancy_grid
+[controller_server-1] [INFO] [1792392209.427702668] [local_costmap.local_costmap]:   costmap topic: /road_mask/costmap
+[controller_server-1] [INFO] [1792392209.427705141] [local_costmap.local_costmap]:   observation timeout: 0.75 s
+[controller_server-1] [INFO] [1792392209.427710872] [local_costmap.local_costmap]: Initialized plugin "yolo_costmap_layer"
+[controller_server-1] [INFO] [1792392209.427714029] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-1] [INFO] [1792392209.429188903] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-1] [INFO] [1792392209.431107924] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-1] [INFO] [1792392209.432071947] [controller_server]: Created goal checker : general_goal_checker of type goal_checker_vasco/GoalCheckerVasco
+[controller_server-1] [INFO] [1792392209.433515725] [controller_server]: GoalCheckerVasco (general_goal_checker) subscribed to /vasco_route_status
+[controller_server-1] [INFO] [1792392209.433536214] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-1] [INFO] [1792392209.441461123] [controller_server]: Created controller : FollowPath of type dwb_core::DWBLocalPlanner
+[controller_server-1] [INFO] [1792392209.444764710] [controller_server]: Setting transform_tolerance to 0.200000
+[controller_server-1] [INFO] [1792392209.451087654] [controller_server]: Using critic "RotateToGoal" (dwb_critics::RotateToGoalCritic)
+[controller_server-1] [INFO] [1792392209.451177410] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1792392209.451203918] [controller_server]: Using critic "Oscillation" (dwb_critics::OscillationCritic)
+[controller_server-1] [INFO] [1792392209.451278183] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1792392209.451301338] [controller_server]: Using critic "BaseObstacle" (dwb_critics::BaseObstacleCritic)
+[controller_server-1] [INFO] [1792392209.451332881] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1792392209.451356731] [controller_server]: Using critic "GoalAlign" (dwb_critics::GoalAlignCritic)
+[controller_server-1] [INFO] [1792392209.451485429] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1792392209.451507504] [controller_server]: Using critic "PathAlign" (dwb_critics::PathAlignCritic)
+[controller_server-1] [INFO] [1792392209.451623166] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1792392209.451644782] [controller_server]: Using critic "PathDist" (dwb_critics::PathDistCritic)
+[controller_server-1] [INFO] [1792392209.451757122] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1792392209.451798410] [controller_server]: Using critic "GoalDist" (dwb_critics::GoalDistCritic)
+[controller_server-1] [INFO] [1792392209.451904145] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1792392209.451910522] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-6] [INFO] [1792392209.462868635] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-2] [INFO] [1792392209.463055197] [planner_server]: Configuring
+[planner_server-2] [INFO] [1792392209.463079424] [global_costmap.global_costmap]: Configuring
+[planner_server-2] [INFO] [1792392209.484221658] [global_costmap.global_costmap]: Using plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1792392209.503959671] [global_costmap.global_costmap]: SegmentationBuffer [camera]: Selection method = COST-BASED (max_cost)
+[planner_server-2] [INFO] [1792392209.512988507] [global_costmap.global_costmap]: Confidence is enabled for source camera
+[planner_server-2] [INFO] [1792392209.513056787] [global_costmap.global_costmap]: Initialized plugin "semantic_segmentation_layer"
+[planner_server-2] [INFO] [1792392209.513063170] [global_costmap.global_costmap]: Using plugin "yolo_costmap_layer"
+[planner_server-2] [INFO] [1792392209.519550572] [global_costmap.global_costmap]: YoloCostmapLayer initialized
+[planner_server-2] [INFO] [1792392209.521088744] [global_costmap.global_costmap]:   global frame: map
+[planner_server-2] [INFO] [1792392209.521330947] [global_costmap.global_costmap]:   occupancy topic: /road_mask/occupancy_grid
+[planner_server-2] [INFO] [1792392209.521335899] [global_costmap.global_costmap]:   costmap topic: /road_mask/costmap
+[planner_server-2] [INFO] [1792392209.521338633] [global_costmap.global_costmap]:   observation timeout: 0.75 s
+[planner_server-2] [INFO] [1792392209.521347581] [global_costmap.global_costmap]: Initialized plugin "yolo_costmap_layer"
+[planner_server-2] [INFO] [1792392209.521351193] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-2] [INFO] [1792392209.523433483] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-2] [INFO] [1792392209.527082772] [planner_server]: Created global planner plugin VascoV3 of type vasco_v3_navfn/VascoV3Navfn
+[planner_server-2] [INFO] [1792392209.537269600] [planner_server]: Configuring VASCO v3 NavFn planner: VascoV3
+[planner_server-2] [INFO] [1792392209.537303971] [planner_server]: VASCO v3 OSM preference: disabled
+[planner_server-2] [INFO] [1792392209.537320960] [planner_server]: VASCO v3 parameters: allow_unknown=false, OSM weight=20.00 sigma=1.50 corridor=4.00 m matched_tolerance=2.00 m max_deviation=6.00 m route_lookahead=8.00 m
+[planner_server-2] [INFO] [1792392209.537333976] [planner_server]: Planner Server has VascoV3  planners available.
+[lifecycle_manager-6] [INFO] [1792392209.539499462] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[smoother_server-3] [INFO] [1792392209.539631290] [smoother_server]: Configuring smoother server
+[smoother_server-3] [INFO] [1792392209.544684517] [smoother_server]: Created smoother : constrained_smoother of type nav2_constrained_smoother/ConstrainedSmoother
+[smoother_server-3] [INFO] [1792392209.544920121] [smoother_server]: Smoother Server has constrained_smoother  smoothers available.
+[lifecycle_manager-6] [INFO] [1792392209.546474666] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-4] [INFO] [1792392209.546689027] [behavior_server]: Configuring
+[behavior_server-4] [INFO] [1792392209.549908712] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors/Spin
+[behavior_server-4] [INFO] [1792392209.550336967] [behavior_server]: Configuring spin
+[behavior_server-4] [INFO] [1792392209.551276055] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors/BackUp
+[behavior_server-4] [INFO] [1792392209.551672261] [behavior_server]: Configuring backup
+[behavior_server-4] [INFO] [1792392209.552488523] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors/DriveOnHeading
+[behavior_server-4] [INFO] [1792392209.552850735] [behavior_server]: Configuring drive_on_heading
+[behavior_server-4] [INFO] [1792392209.553660280] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors/Wait
+[behavior_server-4] [INFO] [1792392209.554015952] [behavior_server]: Configuring wait
+[lifecycle_manager-6] [INFO] [1792392209.555007784] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1792392209.555130345] [bt_navigator]: Configuring
+[lifecycle_manager-6] [INFO] [1792392209.572397579] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-1] [INFO] [1792392209.572515213] [controller_server]: Activating
+[controller_server-1] [INFO] [1792392209.572539426] [local_costmap.local_costmap]: Activating
+[controller_server-1] [INFO] [1792392209.572549065] [local_costmap.local_costmap]: Checking transform
+[controller_server-1] [INFO] [1792392209.572601687] [local_costmap.local_costmap]: start
+[osm_context-7] [INFO] [1792392209.574282372] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands.osm
+[osm_context-7] [INFO] [1792392209.577464462] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
+[osm_context-7] [INFO] [1792392209.708701038] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [INFO] [1792392209.823942529] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1792392209.926254550] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[lifecycle_manager-6] [INFO] [1792392209.926290840] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-2] [INFO] [1792392209.926477674] [planner_server]: Activating
+[planner_server-2] [INFO] [1792392209.926527478] [global_costmap.global_costmap]: Activating
+[planner_server-2] [INFO] [1792392209.926542797] [global_costmap.global_costmap]: Checking transform
+[planner_server-2] [INFO] [1792392209.926639463] [global_costmap.global_costmap]: start
+[planner_server-2] [INFO] [1792392212.379124995] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1792392212.481506442] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[lifecycle_manager-6] [INFO] [1792392212.481544968] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[smoother_server-3] [INFO] [1792392212.481809032] [smoother_server]: Activating
+[smoother_server-3] [INFO] [1792392212.481833969] [smoother_server]: Activating smoother: constrained_smoother of type nav2_constrained_smoother::ConstrainedSmoother
+[smoother_server-3] [INFO] [1792392212.481841616] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1792392212.582967652] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[lifecycle_manager-6] [INFO] [1792392212.583002122] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-4] [INFO] [1792392212.583216734] [behavior_server]: Activating
+[behavior_server-4] [INFO] [1792392212.583243956] [behavior_server]: Activating spin
+[behavior_server-4] [INFO] [1792392212.583255574] [behavior_server]: Activating backup
+[behavior_server-4] [INFO] [1792392212.583264387] [behavior_server]: Activating drive_on_heading
+[behavior_server-4] [INFO] [1792392212.583273175] [behavior_server]: Activating wait
+[behavior_server-4] [INFO] [1792392212.583284966] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1792392212.684973728] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[lifecycle_manager-6] [INFO] [1792392212.685008697] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1792392212.685245300] [bt_navigator]: Activating
+[bt_navigator-5] [INFO] [1792392212.695741369] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[osm_context-7] [INFO] [1792392212.731519910] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[lifecycle_manager-6] [INFO] [1792392212.796928286] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[lifecycle_manager-6] [INFO] [1792392212.796963595] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-6] [INFO] [1792392212.796975235] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[osm_context-7] [INFO] [1792392215.740997785] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392218.847030652] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[bt_navigator-5] [INFO] [1792392221.785062767] [bt_navigator]: Begin navigating from current location (0.10, -0.32) to (-32.97, -35.58)
+[planner_server-2] [INFO] [1792392221.789363743] [planner_server]: VASCO route #2 activated (4 ordered segments)
+[planner_server-2] [WARN] [1792392221.833247688] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392221.833583193] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392221.833592098] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1792392221.845392785] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[osm_context-7] [INFO] [1792392221.867151276] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[planner_server-2] [WARN] [1792392222.031933047] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392222.032441693] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392222.032452844] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1792392222.045355214] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[planner_server-2] [INFO] [1792392222.045987013] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [WARN] [1792392223.006095663] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392223.006610414] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392223.006622343] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1792392223.025346660] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [WARN] [1792392224.074452593] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392224.074982511] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392224.074994928] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[behavior_server-4] [INFO] [1792392224.095828443] [behavior_server]: Running spin
+[behavior_server-4] [INFO] [1792392224.095969761] [behavior_server]: Turning 1.57 for spin behavior.
+[osm_context-7] [INFO] [1792392224.874783767] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[behavior_server-4] [INFO] [1792392225.896090541] [behavior_server]: spin completed successfully
+[planner_server-2] [WARN] [1792392225.964714998] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392225.965215614] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392225.965226347] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1792392225.985370018] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[bt_navigator-5] [WARN] [1792392226.045172290] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to global_costmap/clear_entirely_global_costmap.
+[behavior_server-4] [INFO] [1792392226.045554644] [behavior_server]: Running wait
+[osm_context-7] [INFO] [1792392227.980320580] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392230.993464638] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[behavior_server-4] [INFO] [1792392231.045679885] [behavior_server]: wait completed successfully
+[planner_server-2] [WARN] [1792392231.109273156] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392231.109862391] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392231.109874621] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1792392231.125310046] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [WARN] [1792392232.013008166] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392232.013567698] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392232.013579895] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[behavior_server-4] [INFO] [1792392232.025724656] [behavior_server]: Running backup
+[behavior_server-4] [INFO] [1792392232.025828999] [behavior_server]: DriveOnHeading: no acceleration or deceleration limits set
+[osm_context-7] [INFO] [1792392234.000570030] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392237.000667722] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[behavior_server-4] [INFO] [1792392238.625897963] [behavior_server]: backup completed successfully
+[planner_server-2] [WARN] [1792392238.693981055] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392238.694487602] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392238.694498080] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1792392238.705412086] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [WARN] [1792392239.006770033] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392239.007345832] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392239.007356426] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1792392239.025404721] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[bt_navigator-5] [WARN] [1792392239.045181944] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to local_costmap/clear_entirely_local_costmap.
+[behavior_server-4] [INFO] [1792392239.045422197] [behavior_server]: Running spin
+[behavior_server-4] [INFO] [1792392239.045471418] [behavior_server]: Turning 1.57 for spin behavior.
+[osm_context-7] [INFO] [1792392240.023707429] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[behavior_server-4] [INFO] [1792392240.945604157] [behavior_server]: spin completed successfully
+[planner_server-2] [WARN] [1792392241.011020187] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392241.011546015] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392241.011556392] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1792392241.025375574] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [WARN] [1792392242.049945215] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392242.050498841] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392242.050510040] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[behavior_server-4] [INFO] [1792392242.065438889] [behavior_server]: Running wait
+[osm_context-7] [INFO] [1792392243.045190154] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392246.046419988] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[behavior_server-4] [INFO] [1792392247.065626076] [behavior_server]: wait completed successfully
+[planner_server-2] [WARN] [1792392247.128176847] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392247.128704713] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392247.128714213] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1792392247.145403913] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [WARN] [1792392248.035007733] [planner_server]: VASCO v3: no reachable KNOWN costmap cell exists ahead in the required direction (target_unknown=true, target_known_bad=false; only 1 known traversable cells are connected to the robot within the 8.0 m horizon). Unknown/missing costmap space is never used for planning; reporting planning failure until more of the costmap ahead is known.
+[planner_server-2] [WARN] [1792392248.035625973] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-32.97, -35.58)
+[planner_server-2] [WARN] [1792392248.035636845] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[bt_navigator-5] [WARN] [1792392248.065189307] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
+[bt_navigator-5] [ERROR] [1792392248.065270191] [bt_navigator]: Goal failed
+[osm_context-7] [INFO] [1792392249.064480793] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392252.073033000] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392255.077240532] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392258.113145825] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392261.117030944] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392264.135734867] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392267.148042277] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392270.255823278] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392273.280701070] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392276.298403792] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392279.405261355] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392282.427117059] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392285.443138598] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392288.446589980] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392291.468569517] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392294.480885981] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392297.486195320] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392300.507837444] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392303.535402376] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392306.538367581] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392309.560767026] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392312.568555097] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392315.668273550] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392318.691113840] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392321.696389284] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392324.801033807] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392327.825599455] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392330.831526952] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1792392333.836227385] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5

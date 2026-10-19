@@ -1,6 +1,7 @@
 // mask_to_occupancy_grid.cpp
-// ROS2 node: projects a road segmentation mask onto a 2-D OccupancyGrid
-// using ground-plane ray intersection (z=0 in base_link).
+// ROS2 node: projects positively classified road pixels onto a 2-D OccupancyGrid
+// using ground-plane ray intersection (z=0 in base_link). Unclassified space
+// remains unknown; zero-valued image background is not projected as obstacle.
 //
 // Dependencies: rclcpp, sensor_msgs, nav_msgs, geometry_msgs,
 //               cv_bridge, tf2_ros, tf2_geometry_msgs, OpenCV, Eigen3
@@ -24,6 +25,7 @@
 
 #include <vector>
 #include <cmath>
+#include <cstdint>
 
 class MaskToOccupancyGrid : public rclcpp::Node
 {
@@ -47,6 +49,10 @@ public:
     base_frame_   = this->get_parameter("base_frame").as_string();
     cam_frame_    = this->get_parameter("camera_frame").as_string();
     subsample_    = this->get_parameter("subsample_step").as_int();
+    if (subsample_ < 1) {
+      RCLCPP_WARN(this->get_logger(), "subsample_step must be >= 1; using 1");
+      subsample_ = 1;
+    }
 
     map_w_cells_  = static_cast<int>(map_w_m_ / res_);
     map_h_cells_  = static_cast<int>(map_h_m_ / res_);
@@ -197,28 +203,36 @@ private:
     // const int n_valid = col;
 
 
-    // ---- Collect road pixels (row-major subsampling to avoid far-field gaps) ----
+    // ---- Collect only classified road pixels (row-major subsampling) ----
+    // Pixels outside the road polygon may represent vehicles, buildings, sky,
+    // or other non-ground image content. Projecting every zero-mask pixel onto
+    // z=0 would incorrectly turn those pixels into obstacle cells. Therefore
+    // only positive road-mask pixels are projected here; unassigned cells stay
+    // unknown. The side-wall generator derives lateral boundaries from the
+    // observed road footprint and does not treat all unknown/background as an
+    // obstacle.
     const double fx = K_(0,0), fy = K_(1,1);
     const double cx = K_(0,2), cy = K_(1,2);
 
-    // Pre-allocate worst case
-    const int max_pts = (mask.rows * mask.cols) / subsample_ + 1;
+    const int samples_per_row = (mask.cols + subsample_ - 1) / subsample_;
+    const int max_pts = mask.rows * samples_per_row + 1;
     Eigen::MatrixXd rays(3, max_pts);
 
     int col = 0;
-    bool any_road = false;
     for (int v = 0; v < mask.rows; ++v) {
-    const uint8_t* row_ptr = mask.ptr<uint8_t>(v);
-    for (int u = 0; u < mask.cols; u += subsample_) {
-        if (row_ptr[u] == 0) continue;
+      const uint8_t * row_ptr = mask.ptr<uint8_t>(v);
+      for (int u = 0; u < mask.cols; u += subsample_) {
+        if (row_ptr[u] == 0) {
+          continue;
+        }
         rays(0, col) = (u - cx) / fx;
         rays(1, col) = (v - cy) / fy;
         rays(2, col) = 1.0;
         ++col;
-        any_road = true;
+      }
     }
-    }
-    if (!any_road) {
+
+    if (col == 0) {
       nav_msgs::msg::OccupancyGrid og;
       og.header.stamp    = msg->header.stamp;
       og.header.frame_id = base_frame_;
@@ -262,11 +276,18 @@ private:
       const double gx = origin(0) + lam * rays_base(0, i);
       const double gy = origin(1) + lam * rays_base(1, i);
 
-      const int xi = static_cast<int>((gx - origin_x) / res_);
-      const int yi = static_cast<int>((gy - origin_y) / res_);
+      // Use floor rather than integer truncation so points just outside the
+      // grid do not incorrectly get assigned to cell zero.
+      const int xi = static_cast<int>(std::floor((gx - origin_x) / res_));
+      const int yi = static_cast<int>(std::floor((gy - origin_y) / res_));
 
       if (xi >= 0 && xi < map_w_cells_ && yi >= 0 && yi < map_h_cells_) {
-        grid[yi * map_w_cells_ + xi] = 0;   // 0 = free / road
+        const std::size_t index = static_cast<std::size_t>(yi) *
+          static_cast<std::size_t>(map_w_cells_) + static_cast<std::size_t>(xi);
+
+        // Only positively classified road pixels are projected. A projected
+        // road cell is known road (0); everything else remains unknown (-1).
+        grid[index] = 0;
       }
     }
 
