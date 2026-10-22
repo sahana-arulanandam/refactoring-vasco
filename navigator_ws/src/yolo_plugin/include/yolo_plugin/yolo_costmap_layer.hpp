@@ -83,7 +83,8 @@ private:
   std::string occupancy_topic_;
   std::string costmap_topic_;
 
-  double observation_timeout_{0.75};
+  // <= 0 latches the newest matched road result; a positive value expires it.
+  double observation_timeout_{0.0};
 
   std::string global_frame_;
 

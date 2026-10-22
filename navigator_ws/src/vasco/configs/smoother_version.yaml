@@ -243,6 +243,8 @@ local_costmap:
         enabled: True
         occupancy_topic: "/road_mask/occupancy_grid"
         costmap_topic: "/road_mask/costmap"
+        # Latch the last coherent road grid between perception updates.
+        observation_timeout: 0.0
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
@@ -306,7 +308,8 @@ global_costmap:
         enabled: True
         occupancy_topic: "/road_mask/occupancy_grid"
         costmap_topic: "/road_mask/costmap"
-        observation_timeout: 0.75
+        # Do not clear the road band during intermittent YOLO output.
+        observation_timeout: 0.0
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0

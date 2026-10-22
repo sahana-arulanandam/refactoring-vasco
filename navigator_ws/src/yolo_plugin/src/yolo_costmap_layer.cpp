@@ -107,7 +107,10 @@ void YoloCostmapLayer::onInitialize()
 
   declareParameter(
     "observation_timeout",
-    rclcpp::ParameterValue(0.75));
+    // A non-positive timeout latches the most recent matched road result.
+    // That is the safe default for this layer: an intermittent perception
+    // stream must not make the entire traversability band blink out.
+    rclcpp::ParameterValue(0.0));
 
   node->get_parameter(
     name_ + ".enabled",
@@ -582,10 +585,13 @@ void YoloCostmapLayer::updateBounds(
     }
 
     if (latest_occupancy_ && latest_costmap_) {
-      // last_pair_time_ is the source image/grid timestamp. Do not render a
-      // queued perception result just because it was received recently.
       const double pair_age = (clock_->now() - last_pair_time_).seconds();
-      if (pair_age >= 0.0 && pair_age <= observation_timeout_) {
+      // Keep the newest matched road result latched unless a positive timeout
+      // was explicitly requested. QoS depth one prevents a backlog, so this
+      // never walks through stale queued frames; it merely avoids a blinking
+      // costmap during gaps in perception output.
+      if (observation_timeout_ <= 0.0 ||
+        (pair_age >= 0.0 && pair_age <= observation_timeout_)) {
         occupancy = latest_occupancy_;
         costmap = latest_costmap_;
         cycle_occupancy_ = occupancy;
@@ -734,7 +740,8 @@ void YoloCostmapLayer::updateCosts(
   }
 
   const double cycle_age = (clock_->now() - cycle_pair_time).seconds();
-  if (cycle_age < 0.0 || cycle_age > observation_timeout_) {
+  if (observation_timeout_ > 0.0 &&
+    (cycle_age < 0.0 || cycle_age > observation_timeout_)) {
     current_ = false;
     return;
   }
