@@ -190,17 +190,17 @@ controller_server:
 local_costmap:
   local_costmap:
     ros__parameters:
-      update_frequency: 5.0
-      publish_frequency: 2.0
+      update_frequency: 10.0
+      publish_frequency: 10.0
       global_frame: odom
       robot_base_frame: base_link
       use_sim_time: True
       rolling_window: true
-      width: 8 # previously 3x3
+      width: 8 # previously 3x3d
       height: 8
       resolution: 0.05
       robot_radius: 0.22
-      plugins: ["yolo_costmap_layer", "inflation_layer"]
+      plugins: ["yolo_costmap_layer"]
       #plugins: ["yolo_costmap_layer", "inflation_layer"]
       semantic_segmentation_layer:
         plugin: "semantic_segmentation_layer::SemanticSegmentationLayer"
@@ -247,23 +247,23 @@ local_costmap:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
         inflation_radius: 0.5
-      always_send_full_costmap: True
+      always_send_full_costmap: False
 
 global_costmap:
   global_costmap:
     ros__parameters:
-      update_frequency: 1.0
-      publish_frequency: 1.0
+      update_frequency: 3.0
+      publish_frequency: 3.0
       global_frame: map
       robot_base_frame: base_link
       use_sim_time: True
       rolling_window: true
-      width: 200
-      height: 200
+      width: 40 #previously 40 x 40 
+      height: 40
       robot_radius: 0.22
       resolution: 0.05
       track_unknown_space: true
-      plugins: ["yolo_costmap_layer", "inflation_layer"]
+      plugins: ["yolo_costmap_layer"]
       #plugins: ["yolo_costmap_layer", "inflation_layer"]
       semantic_segmentation_layer:
         plugin: "semantic_segmentation_layer::SemanticSegmentationLayer"
@@ -311,7 +311,7 @@ global_costmap:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
         inflation_radius: 0.5 #previously 0.7
-      always_send_full_costmap: True
+      always_send_full_costmap: False
       
 map_server:
   ros__parameters:

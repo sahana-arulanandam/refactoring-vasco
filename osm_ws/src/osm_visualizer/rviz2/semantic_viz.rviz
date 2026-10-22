@@ -22,6 +22,7 @@ Panels:
         - /Marker10
         - /Path1
         - /Marker11
+        - /Pose1
       Splitter Ratio: 0.5
     Tree Height: 718
   - Class: rviz_common/Selection
@@ -273,7 +274,7 @@ Visualization Manager:
       Enabled: true
       Name: Marker
       Namespaces:
-        {}
+        "": true
       Topic:
         Depth: 5
         Durability Policy: Volatile
@@ -281,6 +282,26 @@ Visualization Manager:
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /graph_path_marker
+      Value: true
+    - Alpha: 1
+      Axes Length: 1
+      Axes Radius: 0.10000000149011612
+      Class: rviz_default_plugins/Pose
+      Color: 0; 255; 0
+      Enabled: true
+      Head Length: 0.30000001192092896
+      Head Radius: 0.10000000149011612
+      Name: Pose
+      Shaft Length: 2
+      Shaft Radius: 2
+      Shape: Arrow
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /matched_pose
       Value: true
   Enabled: true
   Global Options:
@@ -328,25 +349,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 854.5535888671875
+      Distance: 487.73333740234375
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: -177.35647583007812
-        Y: 15.416038513183594
-        Z: -371.3999938964844
+        X: -170.15541076660156
+        Y: 19.386188507080078
+        Z: -373.4291687011719
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 1.2647966146469116
+      Pitch: 1.209796667098999
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 5.793572425842285
+      Yaw: 5.928574562072754
     Saved: ~
 Window Geometry:
   Displays:

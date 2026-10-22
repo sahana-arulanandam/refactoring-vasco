@@ -317,4 +317,3 @@ void publishRouteStatus(
 }  // namespace vasco_v3_navfn
 
 #endif  // VASCO_V3_NAVFN__VASCO_V3_NAVFN_HPP_
-

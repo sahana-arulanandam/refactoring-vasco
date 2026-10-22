@@ -13,6 +13,9 @@ launch commands:
 4. ros2 launch vasco vasco_navigation.launch.py use_sim_time:=True 2>&1 | tee nav.log
 5. ros2 run osm_planner planner --ros-args --params-file /root/refactor_vasco/osm_ws/src/osm_graph/config/osm.yaml
 
+to cancel an active goal : 
+ros2 service call /navigate_to_pose/_action/cancel_goal action_msgs/srv/CancelGoal "{goal_info: {goal_id: {uuid: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}, stamp: {sec: 0, nanosec: 0}}}"
+
 The refactored VASCO pipeline uses the diff_bot simulator's localization and
 robot_state_publisher. Do not launch `copernicus_localization.launch.py` or
 pass `use_legacy_localization:=true` to `map_bringup` at the same time; that
@@ -23,11 +26,5 @@ and a different robot description.
 `/matched_pose` from `/odometry/global`. MapViz remains opt-in with
 `use_mapviz:=true` and is not required for route publication.
 
-after full launch, check:
-1. ros2 topic list | grep -E 'segmentation|graph_path|route|goal_pose'
-2. ros2 topic echo /segmentation/label_info
-3. ros2 topic echo /segmentation/mask
-
 Separate repo for vasco pipeline while refactoring to use new semantic seg methods. Integrate as new branch within existing repos once this is confirmed. 
 
-current status - osm was being used as a suggestion. which was ok when turns were nearby. rewriting plugin.
