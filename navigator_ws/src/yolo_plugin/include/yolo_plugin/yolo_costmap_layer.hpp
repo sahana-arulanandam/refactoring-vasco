@@ -107,6 +107,8 @@ private:
   // so one Nav2 update cycle cannot mix different camera frames.
   nav_msgs::msg::OccupancyGrid::SharedPtr cycle_occupancy_;
   nav_msgs::msg::OccupancyGrid::SharedPtr cycle_costmap_;
+  // Timestamp carried by the matched source grids (the camera acquisition
+  // time), rather than the wall/ROS time at which the pair reached this layer.
   rclcpp::Time last_pair_time_;
   rclcpp::Time cycle_pair_time_;
 

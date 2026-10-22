@@ -251,7 +251,11 @@ void YoloCostmapLayer::trySynchronizePendingLocked()
 
   latest_occupancy_ = pending_occupancy_;
   latest_costmap_ = pending_costmap_;
-  last_pair_time_ = clock_->now();
+  // Keep the acquisition time, not the receipt time.  Treating a delayed
+  // inference result as new when it arrives makes the road band visibly trail
+  // the vehicle while it is moving.
+  last_pair_time_ = rclcpp::Time(
+    pending_occupancy_->header.stamp, clock_->get_clock_type());
   pending_occupancy_.reset();
   pending_costmap_.reset();
 }
@@ -578,6 +582,8 @@ void YoloCostmapLayer::updateBounds(
     }
 
     if (latest_occupancy_ && latest_costmap_) {
+      // last_pair_time_ is the source image/grid timestamp. Do not render a
+      // queued perception result just because it was received recently.
       const double pair_age = (clock_->now() - last_pair_time_).seconds();
       if (pair_age >= 0.0 && pair_age <= observation_timeout_) {
         occupancy = latest_occupancy_;

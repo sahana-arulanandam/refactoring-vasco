@@ -67,12 +67,12 @@ public:
       std::bind(&MaskToOccupancyGrid::cameraInfoCb, this, std::placeholders::_1));
 
     mask_sub_ = this->create_subscription<sensor_msgs::msg::Image>(
-      "/yolo/mask_image", 10,
+      "/yolo/mask_image", rclcpp::QoS(1),
       std::bind(&MaskToOccupancyGrid::maskCb, this, std::placeholders::_1));
 
     // ------------------------------------------------------------------ pub
     grid_pub_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>(
-      "/road_mask/occupancy_grid", 10);
+      "/road_mask/occupancy_grid", rclcpp::QoS(1));
 
     RCLCPP_INFO(this->get_logger(), "MaskToOccupancyGrid node started");
   }

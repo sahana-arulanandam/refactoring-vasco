@@ -49,9 +49,12 @@ public:
     }
 
     sub_ = create_subscription<nav_msgs::msg::OccupancyGrid>(
-      input_topic, 10, std::bind(&RoadCostmap::gridCb, this, std::placeholders::_1));
-    costmap_pub_ = create_publisher<nav_msgs::msg::OccupancyGrid>(output_topic, 10);
-    visual_pub_ = create_publisher<nav_msgs::msg::OccupancyGrid>(visual_topic, 10);
+      input_topic, rclcpp::QoS(1),
+      std::bind(&RoadCostmap::gridCb, this, std::placeholders::_1));
+    costmap_pub_ = create_publisher<nav_msgs::msg::OccupancyGrid>(
+      output_topic, rclcpp::QoS(1));
+    visual_pub_ = create_publisher<nav_msgs::msg::OccupancyGrid>(
+      visual_topic, rclcpp::QoS(1));
 
     RCLCPP_INFO(get_logger(), "RoadCostmap node started: %s -> %s, %s",
       input_topic.c_str(), output_topic.c_str(), visual_topic.c_str());

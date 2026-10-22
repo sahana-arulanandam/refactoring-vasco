@@ -13,10 +13,11 @@ public:
   {
     sub_ = this->create_subscription<yolo_msgs::msg::DetectionArray>(
       "/yolo/detections",
-      10,
+      rclcpp::QoS(1),
       std::bind(&MaskPublisher::detectionsCb, this, std::placeholders::_1));
 
-    pub_ = this->create_publisher<sensor_msgs::msg::Image>("/yolo/mask_image", 10);
+    pub_ = this->create_publisher<sensor_msgs::msg::Image>(
+      "/yolo/mask_image", rclcpp::QoS(1));
 
     RCLCPP_INFO(this->get_logger(), "Mask publisher node started");
   }
