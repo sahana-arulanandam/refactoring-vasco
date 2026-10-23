@@ -8,6 +8,7 @@ from nav_msgs.msg import OccupancyGrid
 from rclpy.duration import Duration
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from scipy.ndimage import distance_transform_edt
 from sensor_msgs.msg import Image, PointCloud2
 from sensor_msgs_py import point_cloud2
@@ -20,7 +21,9 @@ class LidarCostmap(Node):
         super().__init__("lidar_costmap")
 
         self.declare_parameter("frame_id", "base_link")
-        self.declare_parameter("input_topic", "/velodyne_points")
+        self.declare_parameter(
+            "input_topic", "/ouster/points"
+        )
 
         self.declare_parameter("resolution", 0.1)
         self.declare_parameter("width", 100)
@@ -82,7 +85,7 @@ class LidarCostmap(Node):
             PointCloud2,
             input_topic,
             self.pointcloud_callback,
-            10,
+            qos_profile_sensor_data,
         )
 
         self.last_point_count = 0

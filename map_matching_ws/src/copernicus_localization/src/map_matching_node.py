@@ -253,6 +253,8 @@ class MapMatchingNode(Node):
         self.declare_parameter('publish_rate',       10.0)
         self.declare_parameter('min_move_m',         0.30)
         self.declare_parameter('self_transition',    0.95)
+        self.declare_parameter(
+            'odometry_topic', '/a300_00063/platform/odom/filtered')
 
         self._rlat      = self.get_parameter('datum_lat').value
         self._rlon      = self.get_parameter('datum_lon').value
@@ -306,8 +308,9 @@ class MapMatchingNode(Node):
             10
         )
 
+        odometry_topic = self.get_parameter('odometry_topic').value
         self._sub = self.create_subscription(
-            Odometry, '/odometry/global', self._odom_cb, 3)
+            Odometry, odometry_topic, self._odom_cb, 3)
 
         if not _DEPS_OK:
             self.get_logger().error('scipy missing — pip install scipy')

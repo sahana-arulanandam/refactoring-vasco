@@ -17,7 +17,6 @@ def generate_launch_description():
         # initialize_origin publishes map→wgs84 transform.
         # Must start BEFORE mapviz so the transform exists when MapViz subscribes.
         # Named origin "Vayu" reads coords from params — no GPS fix needed.
-        # use_sim_time: True — timestamp must match MapViz's clock.
         launch_ros.actions.Node(
             package="swri_transform_util",
             executable="initialize_origin.py",
@@ -52,7 +51,7 @@ def generate_launch_description():
                         "altitude":  0.0,
                         "heading":   0.0},
                 ]"""},
-                {"use_sim_time": True},
+                {"use_sim_time": False},
             ]
         ),
 
@@ -61,7 +60,7 @@ def generate_launch_description():
             executable="mapviz",
             name="mapviz",
             parameters=[
-                {"use_sim_time": True},
+                {"use_sim_time": False},
                 # Load our package config — not ~/.mapviz_config
                 {"config": mapviz_config_path},
             ]

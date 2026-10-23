@@ -40,7 +40,8 @@ public:
     this->declare_parameter("map_width_m",    10.0);
     this->declare_parameter("map_height_m",   20.0);
     this->declare_parameter("base_frame",     std::string("base_link"));
-    this->declare_parameter("camera_frame",   std::string("depth_camera_optical"));
+    this->declare_parameter(
+      "camera_frame", std::string("zedx_front_left_camera_frame_optical"));
     this->declare_parameter("subsample_step", 4);
 
     res_          = this->get_parameter("map_resolution").as_double();
@@ -63,7 +64,8 @@ public:
 
     // ------------------------------------------------------------------ subs
     cam_info_sub_ = this->create_subscription<sensor_msgs::msg::CameraInfo>(
-      "/depth_camera/camera_info", 10,
+      "/zedx_front/zed_node/rgb/color/rect/image/camera_info",
+      rclcpp::SensorDataQoS(),
       std::bind(&MaskToOccupancyGrid::cameraInfoCb, this, std::placeholders::_1));
 
     mask_sub_ = this->create_subscription<sensor_msgs::msg::Image>(

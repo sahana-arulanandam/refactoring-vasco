@@ -10,7 +10,7 @@ launch commands:
 1. ros2 launch osm_bringup bringup.launch.py
 2. ros2 launch map_bringup map.bringup.launch.py
 3. ros2 launch diff_bot diff_bot_gazebo.launch.py
-4. ros2 launch vasco vasco_navigation.launch.py use_sim_time:=True 2>&1 | tee nav.log
+4. ros2 launch vasco vasco_navigation.launch.py use_sim_time:=False 2>&1 | tee nav.log
 5. ros2 run osm_planner planner --ros-args --params-file /root/refactor_vasco/osm_ws/src/osm_graph/config/osm.yaml
 
 to cancel an active goal : 

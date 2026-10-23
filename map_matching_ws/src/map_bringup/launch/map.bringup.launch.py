@@ -49,7 +49,8 @@ def generate_launch_description():
                 "candidates_k": 14,
                 "publish_rate": 10.0,
                 "self_transition": 0.95,
-                "use_sim_time": True,
+                "odometry_topic": "/a300_00063/platform/odom/filtered",
+                "use_sim_time": False,
             }
         ],
     )

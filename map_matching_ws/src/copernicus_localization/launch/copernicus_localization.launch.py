@@ -20,7 +20,7 @@ def generate_launch_description():
         executable='ekf_node',
         name="ekf_filter_node_odom",
         output='screen',
-        parameters=[ekf_params_path, {"use_sim_time": True}],
+        parameters=[ekf_params_path, {"use_sim_time": False}],
         remappings=[("odometry/filtered", "odometry/local")],
     )
 
@@ -29,7 +29,7 @@ def generate_launch_description():
         executable='ekf_node',
         name="ekf_filter_node_map",
         output='screen',
-        parameters=[ekf_params_path, {"use_sim_time": True}],
+        parameters=[ekf_params_path, {"use_sim_time": False}],
         remappings=[("odometry/filtered", "odometry/global")],
     )
 
@@ -38,7 +38,7 @@ def generate_launch_description():
         executable='navsat_transform_node',
         name="navsat_transform",
         output='screen',
-        parameters=[ekf_params_path, {"use_sim_time": True}],
+        parameters=[ekf_params_path, {"use_sim_time": False}],
         remappings=[
             ("imu/data",          "imu/data"),
             ("gps/fix",           "gps/fix"),
@@ -77,7 +77,7 @@ def generate_launch_description():
             'ema_alpha':       0.35,
             # self_transition=0.95: strong road persistence between steps.
             'self_transition': 0.95,
-            'use_sim_time':    True,
+            'use_sim_time':    False,
         }],
     )
 

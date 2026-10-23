@@ -35,7 +35,8 @@ def generate_launch_description():
         ),
         launch_arguments={
             "model": yolo_model,
-            "input_image_topic": "/depth_camera/image_raw",
+            "input_image_topic": "/zedx_front/zed_node/rgb/color/rect/image",
+            "image_reliability": "2",
             "use_tracking": "False",
             "use_debug": "True",
         }.items(),
@@ -49,7 +50,7 @@ def generate_launch_description():
         executable="road_costmap",
         output="screen",
         parameters=[
-            {"use_sim_time": True},
+            {"use_sim_time": False},
         ],
     )
 
@@ -61,7 +62,8 @@ def generate_launch_description():
         executable="lidar_costmap",
         output="screen",
         parameters=[
-            {"use_sim_time": True},
+            {"use_sim_time": False},
+            {"input_topic": "/ouster/points"},
         ],
     )
 
@@ -74,7 +76,7 @@ def generate_launch_description():
         output="screen",
         parameters=[
             {
-                "use_sim_time": True,
+                "use_sim_time": False,
                 "output_topic": "/yolo_costmap",
                 "visual_topic": "/yolo_costmap_visual",
                 "global_frame": "map",
@@ -97,7 +99,7 @@ def generate_launch_description():
                 "/root",
                 "refactor_vasco",
                 "navigator_ws",
-                "best.pt",
+                "road_seg.pt",
             ),
         ),
         DeclareLaunchArgument(
@@ -118,15 +120,14 @@ def generate_launch_description():
         ),
 
         # -----------------------------------------------------
-        # Simulated time for nodes launched in this scope,
-        # including nodes from the included YOLO launch.
+        # Use the robot's system clock for nodes in this scope.
         # -----------------------------------------------------
         GroupAction(
             scoped=True,
             actions=[
                 SetParameter(
                     name="use_sim_time",
-                    value=True,
+                    value=False,
                 ),
 
                 yolo_launch,

@@ -1,6 +1,6 @@
 ekf_filter_node_odom:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     frequency: 30.0
     two_d_mode: true # Recommended to use 2d mode for nav2 in mostly planar environments
     print_diagnostics: true

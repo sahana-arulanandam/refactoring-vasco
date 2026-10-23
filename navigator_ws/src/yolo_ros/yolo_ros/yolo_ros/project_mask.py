@@ -25,7 +25,7 @@ class MaskToOccupancyGrid(Node):
         self.declare_parameter('map_width_m', 20.0)         # metres
         self.declare_parameter('map_height_m', 10.0)        # metres
         self.declare_parameter('base_frame', 'base_link')
-        self.declare_parameter('camera_frame', 'depth_camera_optical')
+        self.declare_parameter('camera_frame', 'zedx_front_left_camera_frame_optical')
 
         self.res        = self.get_parameter('map_resolution').value
         self.map_w_m    = self.get_parameter('map_width_m').value
@@ -45,7 +45,7 @@ class MaskToOccupancyGrid(Node):
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
 
         # --- Subs ---
-        self.create_subscription(CameraInfo, '/depth_camera/camera_info',
+        self.create_subscription(CameraInfo, '/zedx_front/zed_node/rgb/color/rect/image/camera_info',
                                  self.camera_info_cb, 10)
         self.create_subscription(Image, '/yolo/mask_image',
                                  self.mask_cb, 10)

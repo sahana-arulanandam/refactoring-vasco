@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 
 from launch import LaunchDescription
-from launch.actions import TimerAction
+from launch.actions import DeclareLaunchArgument, TimerAction
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 from ament_index_python.packages import get_package_share_directory
@@ -9,6 +11,7 @@ import os
 
 
 def generate_launch_description():
+    launch_planner = LaunchConfiguration("launch_planner")
 
     # Config files
     osm_viz_config = os.path.join(
@@ -56,7 +59,8 @@ def generate_launch_description():
         executable='planner',
         name='planner',
         output='screen',
-        parameters=[planner_config]
+        parameters=[planner_config],
+        condition=IfCondition(launch_planner),
     )
 
     rviz = Node(
@@ -68,6 +72,11 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument(
+            "launch_planner",
+            default_value="false",
+            description="Launch the planner here instead of as a separate process",
+        ),
 
         # t = 0s
         semantic_viz,

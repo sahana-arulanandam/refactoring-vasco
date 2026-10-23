@@ -28,7 +28,7 @@ class RoadMaskDebug(Node):
         # Only subscribing so the topic exists; callback intentionally unused.
         self.create_subscription(
             CameraInfo,
-            "/depth_camera/camera_info",
+            "/zedx_front/zed_node/rgb/color/rect/image/camera_info",
             lambda msg: None,
             10,
         )
@@ -63,7 +63,7 @@ class RoadMaskDebug(Node):
         try:
             t = self.buf.lookup_transform(
                 "base_link",
-                "depth_camera_optical",
+                "zedx_front_left_camera_frame_optical",
                 rclpy.time.Time(),
             )
 

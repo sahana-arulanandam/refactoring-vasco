@@ -1,7 +1,7 @@
 lidar_costmap:
   ros__parameters:
     frame_id: base_link
-    input_topic: /velodyne_points
+    input_topic: /ouster/points
 
     resolution: 0.1
     width: 100

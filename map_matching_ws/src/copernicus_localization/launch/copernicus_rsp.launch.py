@@ -15,8 +15,7 @@ def generate_launch_description():
     # ── Robot State Publisher ─────────────────────────────────────────────────
     # Reads the URDF, subscribes to /joint_states, and broadcasts the full
     # TF tree (base_link → wheels, sensors, etc.).
-    # use_sim_time MUST be True when playing a bag with --clock, otherwise
-    # RSP publishes TF at wall-clock time and RViz can't match timestamps.
+    # This launch is for bag playback or simulation, not the live robot's TF tree.
     robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -24,7 +23,7 @@ def generate_launch_description():
         output='screen',
         parameters=[
             {'robot_description': Command(['xacro ', xacro_path])},
-            {'use_sim_time': True},
+            {'use_sim_time': False},
         ]
     )
 
@@ -49,7 +48,7 @@ def generate_launch_description():
         name='joint_state_publisher',
         output='screen',
         parameters=[
-            {'use_sim_time': True},
+            {'use_sim_time': False},
             # Publish at the same rate as the bag clock so RViz transforms
             # stay fresh and don't time out.
             {'rate': 30.0},
