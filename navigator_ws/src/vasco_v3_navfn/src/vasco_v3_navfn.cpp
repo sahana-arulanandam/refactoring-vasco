@@ -2316,7 +2316,6 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     const double ux = projection_dir_x;
     const double uy = projection_dir_y;
 
-    const double min_forward_m = std::max(0.5, 5.0 * resolution);
     const int sxm = static_cast<int>(start_mx);
     const int sym = static_cast<int>(start_my);
     const int hc = static_cast<int>(max_horizon_cells);
@@ -2324,44 +2323,64 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     double best_frontier_score = -std::numeric_limits<double>::max();
     bool found_frontier = false;
 
-    for (int y = std::max(0, sym - hc);
-      y <= std::min(static_cast<int>(size_y) - 1, sym + hc); ++y)
-    {
-      for (int x = std::max(0, sxm - hc);
-        x <= std::min(static_cast<int>(size_x) - 1, sxm + hc); ++x)
+    // Avoid handing Nav2 a tiny fallback path when a useful, farther
+    // reachable target exists. Search in descending minimum-progress bands:
+    // prefer >=1.5 m of progress, then relax to >=1.0 m and finally >=0.5 m
+    // only when the current connected known space cannot support the longer
+    // target. This keeps the fallback adaptive near narrow/partially observed
+    // areas without allowing a nearby cell to win merely because it is close.
+    const double min_progress_bands[] = {
+      std::max(1.5, 10.0 * resolution),
+      std::max(1.0, 5.0 * resolution),
+      std::max(0.5, 5.0 * resolution)};
+
+    for (const double min_forward_m : min_progress_bands) {
+      best_frontier_score = -std::numeric_limits<double>::max();
+      found_frontier = false;
+
+      for (int y = std::max(0, sym - hc);
+        y <= std::min(static_cast<int>(size_y) - 1, sym + hc); ++y)
       {
-        const size_t idx = static_cast<size_t>(y) * size_x + x;
-        if (!reachable_mask[idx]) {
-          continue;
+        for (int x = std::max(0, sxm - hc);
+          x <= std::min(static_cast<int>(size_x) - 1, sxm + hc); ++x)
+        {
+          const size_t idx = static_cast<size_t>(y) * size_x + x;
+          if (!reachable_mask[idx]) {
+            continue;
+          }
+
+          double wx = 0.0;
+          double wy = 0.0;
+          costmap_->mapToWorld(
+            static_cast<unsigned int>(x), static_cast<unsigned int>(y), wx, wy);
+
+          const double dx = wx - sx_w;
+          const double dy = wy - sy_w;
+          const double distance_from_start = std::hypot(dx, dy);
+          if (distance_from_start < min_forward_m) {
+            continue;
+          }
+
+          const double forward = dx * ux + dy * uy;
+          const double lateral = std::abs(-dx * uy + dy * ux);
+          const double target_distance = std::hypot(wx - desired_x, wy - desired_y);
+          const double live_cost = static_cast<double>(planner_costmap[idx]);
+          // Forward progress helps preserve route order, but a connected road
+          // turn is allowed to win if it is closer to the requested route target.
+          const double frontier_score =
+            forward - 0.35 * lateral - 0.25 * target_distance - 0.01 * live_cost;
+
+          if (!found_frontier || frontier_score > best_frontier_score) {
+            found_frontier = true;
+            best_frontier_score = frontier_score;
+            target_mx = static_cast<unsigned int>(x);
+            target_my = static_cast<unsigned int>(y);
+          }
         }
+      }
 
-        double wx = 0.0;
-        double wy = 0.0;
-        costmap_->mapToWorld(
-          static_cast<unsigned int>(x), static_cast<unsigned int>(y), wx, wy);
-
-        const double dx = wx - sx_w;
-        const double dy = wy - sy_w;
-        const double distance_from_start = std::hypot(dx, dy);
-        if (distance_from_start < min_forward_m) {
-          continue;
-        }
-
-        const double forward = dx * ux + dy * uy;
-        const double lateral = std::abs(-dx * uy + dy * ux);
-        const double target_distance = std::hypot(wx - desired_x, wy - desired_y);
-        const double live_cost = static_cast<double>(planner_costmap[idx]);
-        // Forward progress helps preserve route order, but a connected road
-        // turn is allowed to win if it is closer to the requested route target.
-        const double frontier_score =
-          forward - 0.35 * lateral - 0.25 * target_distance - 0.01 * live_cost;
-
-        if (!found_frontier || frontier_score > best_frontier_score) {
-          found_frontier = true;
-          best_frontier_score = frontier_score;
-          target_mx = static_cast<unsigned int>(x);
-          target_my = static_cast<unsigned int>(y);
-        }
+      if (found_frontier) {
+        break;
       }
     }
 
