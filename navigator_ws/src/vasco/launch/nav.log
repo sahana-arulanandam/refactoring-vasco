@@ -1,0 +1,1278 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-10-27-07-47-29-940945-zainmfd-22876
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [controller_server-1]: process started with pid [22879]
+[INFO] [planner_server-2]: process started with pid [22881]
+[INFO] [smoother_server-3]: process started with pid [22883]
+[INFO] [behavior_server-4]: process started with pid [22885]
+[INFO] [bt_navigator-5]: process started with pid [22887]
+[INFO] [lifecycle_manager-6]: process started with pid [22889]
+[INFO] [osm_context-7]: process started with pid [22891]
+[behavior_server-4] [INFO] [1793087250.054034797] [behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-6] [INFO] [1793087250.054512368] [lifecycle_manager_navigation]: Creating
+[smoother_server-3] [INFO] [1793087250.055932323] [smoother_server]: 
+[smoother_server-3] 	smoother_server lifecycle node launched. 
+[smoother_server-3] 	Waiting on external lifecycle transitions to activate
+[smoother_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-6] [INFO] [1793087250.056009316] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[planner_server-2] [INFO] [1793087250.057680798] [planner_server]: 
+[planner_server-2] 	planner_server lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1793087250.058121605] [bt_navigator]: 
+[bt_navigator-5] 	bt_navigator lifecycle node launched. 
+[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1793087250.058215598] [bt_navigator]: Creating
+[smoother_server-3] [INFO] [1793087250.058282098] [smoother_server]: Creating smoother server
+[controller_server-1] [INFO] [1793087250.059224254] [controller_server]: 
+[controller_server-1] 	controller_server lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1793087250.059273055] [planner_server]: Creating
+[controller_server-1] [INFO] [1793087250.065396229] [controller_server]: Creating controller server
+[planner_server-2] [INFO] [1793087250.067067317] [global_costmap.global_costmap]: 
+[planner_server-2] 	global_costmap lifecycle node launched. 
+[planner_server-2] 	Waiting on external lifecycle transitions to activate
+[planner_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-2] [INFO] [1793087250.067783260] [global_costmap.global_costmap]: Creating Costmap
+[lifecycle_manager-6] [INFO] [1793087250.072002695] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-6] [INFO] [1793087250.072034192] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-1] [INFO] [1793087250.075428286] [local_costmap.local_costmap]: 
+[controller_server-1] 	local_costmap lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1793087250.076193374] [local_costmap.local_costmap]: Creating Costmap
+[controller_server-1] [INFO] [1793087250.077067118] [controller_server]: Configuring controller interface
+[controller_server-1] [INFO] [1793087250.077160407] [controller_server]: getting goal checker plugins..
+[controller_server-1] [INFO] [1793087250.077193604] [controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-1] [INFO] [1793087250.077207977] [local_costmap.local_costmap]: Configuring
+[controller_server-1] [INFO] [1793087250.080033385] [local_costmap.local_costmap]: Using plugin "yolo_costmap_layer"
+[controller_server-1] [INFO] [1793087250.084372641] [local_costmap.local_costmap]: YoloCostmapLayer initialized
+[controller_server-1] [INFO] [1793087250.084405506] [local_costmap.local_costmap]:   global frame: odom
+[controller_server-1] [INFO] [1793087250.084413589] [local_costmap.local_costmap]:   occupancy topic: /road_mask/occupancy_grid
+[controller_server-1] [INFO] [1793087250.084420867] [local_costmap.local_costmap]:   costmap topic: /road_mask/costmap
+[controller_server-1] [INFO] [1793087250.084428107] [local_costmap.local_costmap]:   observation timeout: 0.00 s
+[controller_server-1] [INFO] [1793087250.084441360] [local_costmap.local_costmap]: Initialized plugin "yolo_costmap_layer"
+[controller_server-1] [INFO] [1793087250.095200811] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-1] [INFO] [1793087250.096881441] [controller_server]: Created goal checker : general_goal_checker of type goal_checker_vasco/GoalCheckerVasco
+[controller_server-1] [INFO] [1793087250.099167539] [controller_server]: GoalCheckerVasco (general_goal_checker): subscribed to /vasco_route_status
+[controller_server-1] [INFO] [1793087250.099196146] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-1] [INFO] [1793087250.101002562] [controller_server]: Created controller : FollowPath of type dwb_core::DWBLocalPlanner
+[controller_server-1] [INFO] [1793087250.102487726] [controller_server]: Setting transform_tolerance to 0.200000
+[controller_server-1] [INFO] [1793087250.109093142] [controller_server]: Using critic "RotateToGoal" (dwb_critics::RotateToGoalCritic)
+[controller_server-1] [INFO] [1793087250.109495298] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1793087250.109567847] [controller_server]: Using critic "Oscillation" (dwb_critics::OscillationCritic)
+[controller_server-1] [INFO] [1793087250.109789498] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1793087250.109850350] [controller_server]: Using critic "BaseObstacle" (dwb_critics::BaseObstacleCritic)
+[controller_server-1] [INFO] [1793087250.109955267] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1793087250.110010086] [controller_server]: Using critic "GoalAlign" (dwb_critics::GoalAlignCritic)
+[controller_server-1] [INFO] [1793087250.110259956] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1793087250.110316971] [controller_server]: Using critic "PathAlign" (dwb_critics::PathAlignCritic)
+[controller_server-1] [INFO] [1793087250.110570786] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1793087250.110626003] [controller_server]: Using critic "PathDist" (dwb_critics::PathDistCritic)
+[controller_server-1] [INFO] [1793087250.110813330] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1793087250.110877238] [controller_server]: Using critic "GoalDist" (dwb_critics::GoalDistCritic)
+[controller_server-1] [INFO] [1793087250.111389893] [controller_server]: Critic plugin initialized
+[controller_server-1] [INFO] [1793087250.111412870] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-6] [INFO] [1793087250.116244733] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-2] [INFO] [1793087250.116412069] [planner_server]: Configuring
+[planner_server-2] [INFO] [1793087250.116443437] [global_costmap.global_costmap]: Configuring
+[planner_server-2] [INFO] [1793087250.121107402] [global_costmap.global_costmap]: Using plugin "yolo_costmap_layer"
+[planner_server-2] [INFO] [1793087250.126261456] [global_costmap.global_costmap]: YoloCostmapLayer initialized
+[planner_server-2] [INFO] [1793087250.126280421] [global_costmap.global_costmap]:   global frame: map
+[planner_server-2] [INFO] [1793087250.126308881] [global_costmap.global_costmap]:   occupancy topic: /road_mask/occupancy_grid
+[planner_server-2] [INFO] [1793087250.126316273] [global_costmap.global_costmap]:   costmap topic: /road_mask/costmap
+[planner_server-2] [INFO] [1793087250.126322965] [global_costmap.global_costmap]:   observation timeout: 0.00 s
+[planner_server-2] [INFO] [1793087250.126334471] [global_costmap.global_costmap]: Initialized plugin "yolo_costmap_layer"
+[planner_server-2] [INFO] [1793087250.134271549] [planner_server]: Created global planner plugin VascoV3 of type vasco_v3_navfn/VascoV3Navfn
+[planner_server-2] [INFO] [1793087250.138949606] [planner_server]: Configuring VASCO v3 NavFn planner: VascoV3
+[planner_server-2] [INFO] [1793087250.138968723] [planner_server]: VASCO v3 OSM preference: disabled
+[planner_server-2] [INFO] [1793087250.138983215] [planner_server]: VASCO v3 parameters: allow_unknown requested=false (planning is known-only), OSM weight=20.00 sigma=1.50 corridor=4.00 m matched_tolerance=2.00 m max_deviation=6.00 m route_lookahead=8.00 m
+[planner_server-2] [INFO] [1793087250.138999086] [planner_server]: Planner Server has VascoV3  planners available.
+[lifecycle_manager-6] [INFO] [1793087250.147486973] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[smoother_server-3] [INFO] [1793087250.147674167] [smoother_server]: Configuring smoother server
+[smoother_server-3] [INFO] [1793087250.157694941] [smoother_server]: Created smoother : constrained_smoother of type nav2_constrained_smoother/ConstrainedSmoother
+[smoother_server-3] [INFO] [1793087250.158683409] [smoother_server]: Smoother Server has constrained_smoother  smoothers available.
+[lifecycle_manager-6] [INFO] [1793087250.165943151] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-4] [INFO] [1793087250.166141881] [behavior_server]: Configuring
+[behavior_server-4] [INFO] [1793087250.174330113] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors/Spin
+[behavior_server-4] [INFO] [1793087250.174787076] [behavior_server]: Configuring spin
+[behavior_server-4] [INFO] [1793087250.176515510] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors/BackUp
+[behavior_server-4] [INFO] [1793087250.176866266] [behavior_server]: Configuring backup
+[behavior_server-4] [INFO] [1793087250.178180962] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors/DriveOnHeading
+[behavior_server-4] [INFO] [1793087250.178522885] [behavior_server]: Configuring drive_on_heading
+[behavior_server-4] [INFO] [1793087250.179847715] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors/Wait
+[behavior_server-4] [INFO] [1793087250.180155685] [behavior_server]: Configuring wait
+[lifecycle_manager-6] [INFO] [1793087250.181659468] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1793087250.181809644] [bt_navigator]: Configuring
+[lifecycle_manager-6] [INFO] [1793087250.233457611] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-1] [INFO] [1793087250.234481751] [controller_server]: Activating
+[controller_server-1] [INFO] [1793087250.234515758] [local_costmap.local_costmap]: Activating
+[controller_server-1] [INFO] [1793087250.234529341] [local_costmap.local_costmap]: Checking transform
+[controller_server-1] [INFO] [1793087250.234549768] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[osm_context-7] [INFO] [1793087250.292862567] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands_offset.osm
+[osm_context-7] [INFO] [1793087250.294482698] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
+[controller_server-1] [INFO] [1793087250.734605496] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-1] [INFO] [1793087251.234674897] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-1] [INFO] [1793087251.734608173] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-1] [INFO] [1793087252.234607239] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-1] [INFO] [1793087252.734601773] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[osm_context-7] [WARN] [1793087252.932147851] [osm_context]: TF lookup failed (map -> base_link): Could not find a connection between 'base_link' and 'map' because they are not part of the same tree.Tf has two or more unconnected trees.
+[osm_context-7] [INFO] [1793087253.037112508] [osm_context]: Current Segment: 1 | Confidence: 0.40 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [INFO] [1793087253.234704141] [local_costmap.local_costmap]: start
+[controller_server-1] [INFO] [1793087253.284855948] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1793087253.388314045] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[lifecycle_manager-6] [INFO] [1793087253.388365652] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-2] [INFO] [1793087253.388732932] [planner_server]: Activating
+[planner_server-2] [INFO] [1793087253.388770552] [global_costmap.global_costmap]: Activating
+[planner_server-2] [INFO] [1793087253.388781919] [global_costmap.global_costmap]: Checking transform
+[planner_server-2] [INFO] [1793087253.388869114] [global_costmap.global_costmap]: start
+[planner_server-2] [INFO] [1793087253.439950062] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1793087253.542621697] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[lifecycle_manager-6] [INFO] [1793087253.542653410] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[smoother_server-3] [INFO] [1793087253.542895710] [smoother_server]: Activating
+[smoother_server-3] [INFO] [1793087253.542929892] [smoother_server]: Activating smoother: constrained_smoother of type nav2_constrained_smoother::ConstrainedSmoother
+[smoother_server-3] [INFO] [1793087253.542944754] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1793087253.646579534] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[lifecycle_manager-6] [INFO] [1793087253.646616885] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-4] [INFO] [1793087253.646887295] [behavior_server]: Activating
+[behavior_server-4] [INFO] [1793087253.646923449] [behavior_server]: Activating spin
+[behavior_server-4] [INFO] [1793087253.646937070] [behavior_server]: Activating backup
+[behavior_server-4] [INFO] [1793087253.646947590] [behavior_server]: Activating drive_on_heading
+[behavior_server-4] [INFO] [1793087253.646956239] [behavior_server]: Activating wait
+[behavior_server-4] [INFO] [1793087253.646975599] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1793087253.750084270] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[lifecycle_manager-6] [INFO] [1793087253.750110103] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1793087253.750322589] [bt_navigator]: Activating
+[bt_navigator-5] [INFO] [1793087253.782808558] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1793087253.885476035] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[lifecycle_manager-6] [INFO] [1793087253.885505860] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-6] [INFO] [1793087253.885515262] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[osm_context-7] [INFO] [1793087256.044121662] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087259.046011699] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087262.144485187] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087265.148006491] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087268.149019195] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087271.254049646] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087274.257885122] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087277.263344941] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087280.359366727] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087283.367833266] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[osm_context-7] [INFO] [1793087286.470683929] [osm_context]: Current Segment: 1 | Confidence: 0.44 | Visible Segments: 10 | Visible Intersections: 5
+[bt_navigator-5] [INFO] [1793087288.364153684] [bt_navigator]: Begin navigating from current location (0.04, -0.00) to (-31.99, -24.41)
+[planner_server-2] [INFO] [1793087288.365691331] [planner_server]: VASCO v3: forced 715 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087288.366093499] [planner_server]: VASCO v3: 3231 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087288.370022659] [planner_server]: VASCO route #1 activated (3 ordered segments)
+[planner_server-2] [INFO] [1793087288.371900705] [planner_server]: VASCO v3 generated NavFn path with 82 poses (rolling target toward final goal, route consumed, horizon=8.0 m)
+[smoother_server-3] [INFO] [1793087288.384794451] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087288.404669406] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1793087288.404712270] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
+[controller_server-1] [WARN] [1793087288.509853786] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087288.620977365] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087289.418676314] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (3545 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087289.419911441] [planner_server]: VASCO v3 generated NavFn path with 40 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087289.434576134] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087289.454505666] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087289.455189102] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087289.570318451] [osm_context]: Current Segment: 1 | Confidence: 0.47 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087290.009733118] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087290.119535844] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087290.455062077] [planner_server]: VASCO v3: forced 735 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087290.455223165] [planner_server]: VASCO v3: 1070 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087290.458914995] [planner_server]: VASCO v3 generated NavFn path with 40 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087290.474665262] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087290.494440809] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087290.505192612] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087291.508634698] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (926 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087291.509946578] [planner_server]: VASCO v3 generated NavFn path with 39 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087291.524518167] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087291.544374242] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087291.555187680] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087292.559675661] [planner_server]: VASCO v3 generated NavFn path with 38 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087292.574565759] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087292.594424158] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087292.605188423] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087292.671854378] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087293.210471997] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087293.321412366] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087293.430651433] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087293.605095087] [planner_server]: VASCO v3: forced 731 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087293.605342314] [planner_server]: VASCO v3: 3244 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087293.611309055] [planner_server]: VASCO v3 generated NavFn path with 38 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087293.624482747] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087293.644489241] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087293.655190462] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087294.657594469] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (3990 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087294.658825864] [planner_server]: VASCO v3 generated NavFn path with 38 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087294.674556093] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087294.694374055] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087294.710487877] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087294.710513879] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087294.820650201] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087294.920511590] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087295.704914139] [planner_server]: VASCO v3: forced 692 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087295.705215245] [planner_server]: VASCO v3: 4490 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087295.710620729] [planner_server]: VASCO v3 generated NavFn path with 41 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087295.724502511] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087295.744361770] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087295.755194479] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087295.775583495] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087296.212404999] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087296.321057063] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087296.631992219] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087296.758836646] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (5470 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087296.760499512] [planner_server]: VASCO v3 generated NavFn path with 39 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087296.774490478] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087296.794372747] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087296.805189699] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087297.710448450] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087297.805465518] [planner_server]: VASCO v3: 6186 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087297.810530880] [planner_server]: VASCO v3 generated NavFn path with 80 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=18.4 m, horizon=8.0 m, segment length=20.4 m)
+[controller_server-1] [WARN] [1793087297.820492007] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[smoother_server-3] [INFO] [1793087297.824547482] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087297.844554032] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087297.855186361] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087297.920331634] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087298.854945905] [planner_server]: VASCO v3: forced 701 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087298.858026745] [planner_server]: VASCO v3 generated NavFn path with 78 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=19.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087298.874630275] [smoother_server]: Received a path to smooth.
+[osm_context-7] [INFO] [1793087298.878022819] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087298.894441880] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087298.905187103] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087299.209979221] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087299.310660594] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087299.420306977] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087299.909582169] [planner_server]: VASCO v3 generated NavFn path with 80 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=18.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087299.924573132] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087299.944462171] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087299.955190770] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087300.710519793] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087300.810455371] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087300.920564728] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087300.954886801] [planner_server]: VASCO v3: forced 733 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087300.955089844] [planner_server]: VASCO v3: 2171 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087300.960408752] [planner_server]: VASCO v3 generated NavFn path with 76 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=18.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087300.974529989] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087300.994465348] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087301.030674773] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087301.030700766] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087301.130629609] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087301.974417351] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[planner_server-2] [INFO] [1793087302.006996792] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (2062 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087302.008225776] [planner_server]: VASCO v3 generated NavFn path with 41 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087302.024521428] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087302.044473989] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087302.055187340] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087302.422450068] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087302.522103737] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087302.630567749] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087303.054805819] [planner_server]: VASCO v3: forced 734 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087303.054979476] [planner_server]: VASCO v3: 1268 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [WARN] [1793087303.060383609] [planner_server]: VASCO v3: rejecting path because the returned polyline crosses unknown/blocked costmap space near (2.04, 2.65), sampled cost=255
+[planner_server-2] [WARN] [1793087303.060412811] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (-31.99, -24.41)
+[planner_server-2] [WARN] [1793087303.060419595] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1793087303.074464781] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-2] [INFO] [1793087303.401492593] [planner_server]: VASCO v3 generated NavFn path with 35 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[planner_server-2] [WARN] [1793087303.401584635] [planner_server]: Planner loop missed its desired rate of 10.0000 Hz. Current loop rate is 3.3333 Hz
+[smoother_server-3] [INFO] [1793087303.414546044] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087303.434411548] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087303.455188851] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087304.447465724] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (945 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087304.448678449] [planner_server]: VASCO v3 generated NavFn path with 39 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087304.464606052] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087304.484426522] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087304.505193563] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087304.981414281] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[planner_server-2] [INFO] [1793087305.495007453] [planner_server]: VASCO v3: forced 730 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087305.495178275] [planner_server]: VASCO v3: 1178 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087305.499230482] [planner_server]: VASCO v3 generated NavFn path with 81 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087305.514768991] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087305.534572462] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087305.555192696] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087306.547701757] [planner_server]: VASCO v3 generated NavFn path with 73 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087306.564564442] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087306.584442964] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087306.605189326] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087306.809819642] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087306.920095279] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087307.021351057] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087307.595021687] [planner_server]: VASCO v3: forced 733 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087307.595184378] [planner_server]: VASCO v3: 1082 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087307.599444777] [planner_server]: VASCO v3 generated NavFn path with 70 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087307.614581900] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087307.634488483] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087307.655189500] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087308.086219770] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087308.310550869] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087308.410536811] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087308.520818652] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087308.630599332] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087308.649492197] [planner_server]: VASCO v3 generated NavFn path with 109 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087308.664611856] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087308.684585164] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087308.705194219] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087309.695020175] [planner_server]: VASCO v3: forced 703 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087309.695295495] [planner_server]: VASCO v3: 4061 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087309.698477547] [planner_server]: VASCO v3 generated NavFn path with 98 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087309.714610470] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087309.734391253] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087309.755187712] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087309.810837816] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087309.920694661] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087310.749350083] [planner_server]: VASCO v3 generated NavFn path with 78 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087310.764586884] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087310.784468207] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087310.805190430] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087311.190738473] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087311.410514557] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087311.520741992] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087311.798574030] [planner_server]: VASCO v3 generated NavFn path with 93 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087311.814643061] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087311.834449604] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087311.855192161] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087312.710488674] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087312.810480172] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087312.844916880] [planner_server]: VASCO v3: forced 704 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087312.845114783] [planner_server]: VASCO v3: 4751 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087312.847423896] [planner_server]: VASCO v3 generated NavFn path with 72 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087312.864557178] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087312.884513426] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087312.910552318] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087312.910579242] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087313.020607209] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087313.898824988] [planner_server]: VASCO v3 generated NavFn path with 66 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087313.914551777] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087313.934434497] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087313.955188570] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087314.198930744] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087314.210627263] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087314.310499299] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087314.530731727] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087314.741267174] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087314.847033603] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087314.944881130] [planner_server]: VASCO v3: forced 706 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087314.945173885] [planner_server]: VASCO v3: 4473 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087314.947628348] [planner_server]: VASCO v3 generated NavFn path with 58 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087314.964573018] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087314.984384807] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087315.008035933] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087315.501206608] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087315.610460812] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087315.710432527] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087315.820619707] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087315.930571756] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087315.997320154] [planner_server]: VASCO v3 generated NavFn path with 59 poses (rolling target on ordered OSM segment 1/3: matched progress=18.0 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087316.014504113] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087316.034464139] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087316.047092922] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087317.002008540] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087317.047784416] [planner_server]: VASCO v3 generated NavFn path with 51 poses (rolling target on ordered OSM segment 1/3: matched progress=18.3 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087317.064499652] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087317.084480873] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087317.111486494] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087317.111513319] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087317.207193723] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087317.210496021] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087317.640934824] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087317.746918476] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087318.094900683] [planner_server]: VASCO v3: forced 729 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087318.095177567] [planner_server]: VASCO v3: 4306 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087318.099558917] [planner_server]: VASCO v3 generated NavFn path with 120 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=5.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087318.114565628] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087318.121754320] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087318.174734720] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087318.600340625] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087318.710497726] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087318.820550214] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087318.930606780] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087319.148614134] [planner_server]: VASCO v3 generated NavFn path with 120 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=5.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087319.164522539] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087319.184581198] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087319.196976763] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087320.000545867] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087320.100905659] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087320.199716303] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=6.2 m, horizon=8.0 m, segment length=20.4 m)
+[controller_server-1] [WARN] [1793087320.211033475] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[smoother_server-3] [INFO] [1793087320.214592372] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087320.234461682] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087320.246977591] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087320.307001057] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[controller_server-1] [WARN] [1793087320.310441243] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087321.244830831] [planner_server]: VASCO v3: forced 702 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087321.245068164] [planner_server]: VASCO v3: 4837 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087321.247489851] [planner_server]: VASCO v3 generated NavFn path with 118 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=6.5 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087321.264510773] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087321.284433658] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087321.296973596] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087321.400526575] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087321.500339044] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087321.610491277] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087321.710520677] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087322.030583452] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087322.140632041] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087322.297979583] [planner_server]: VASCO v3 generated NavFn path with 129 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=6.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087322.314654991] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087322.334525571] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087322.346977598] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087323.001547367] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087323.111574372] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087323.211313122] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087323.316494670] [osm_context]: Current Segment: 1 | Confidence: 0.50 | Visible Segments: 10 | Visible Intersections: 5
+[planner_server-2] [INFO] [1793087323.345056016] [planner_server]: VASCO v3: forced 688 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087323.345370764] [planner_server]: VASCO v3: 4936 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087323.349737592] [planner_server]: VASCO v3 generated NavFn path with 124 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=7.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087323.364507992] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087323.384442209] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087323.396977027] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087323.852769880] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087323.960124173] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087324.399549855] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (734 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087324.400758453] [planner_server]: VASCO v3 generated NavFn path with 30 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=7.5 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087324.414542494] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087324.434448786] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087324.452827772] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087324.610896524] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087324.722182087] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087324.931388164] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087325.040768715] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087325.449892723] [planner_server]: VASCO v3 generated NavFn path with 126 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=7.8 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087325.464624346] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087325.484475048] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087325.502830509] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087326.110549032] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087326.210444539] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087326.420777049] [osm_context]: Current Segment: 1 | Confidence: 0.49 | Visible Segments: 10 | Visible Intersections: 5
+[planner_server-2] [INFO] [1793087326.494816870] [planner_server]: VASCO v3: forced 711 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087326.495113260] [planner_server]: VASCO v3: 4751 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087326.499341448] [planner_server]: VASCO v3 generated NavFn path with 122 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=8.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087326.514676418] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087326.534490535] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087326.552828001] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087326.752270929] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087326.859450224] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087327.549606692] [planner_server]: VASCO v3 generated NavFn path with 126 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=8.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087327.564560441] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087327.584499883] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087327.609512015] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087327.712057561] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087328.594906947] [planner_server]: VASCO v3: forced 694 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087328.595200714] [planner_server]: VASCO v3: 4916 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087328.598967452] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 2/3: matched progress=0.0 m, target=8.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087328.614576674] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087328.634419021] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087328.659513135] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087329.111407769] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087329.210493742] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087329.310448109] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087329.420478478] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087329.520934940] [osm_context]: Current Segment: 2 | Confidence: 0.44 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087329.530556720] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087329.649614767] [planner_server]: VASCO v3 generated NavFn path with 130 poses (rolling target on ordered OSM segment 2/3: matched progress=1.9 m, target=9.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087329.664533202] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087329.684461393] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087329.709513401] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087330.698024292] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 2/3: matched progress=2.4 m, target=9.5 m, horizon=8.0 m, segment length=20.4 m)
+[controller_server-1] [WARN] [1793087330.710423823] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[smoother_server-3] [INFO] [1793087330.714496377] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087330.734444304] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087330.759508410] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087330.820496871] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087330.920589281] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087331.132259276] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087331.243936275] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087331.744844570] [planner_server]: VASCO v3: forced 693 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087331.745132005] [planner_server]: VASCO v3: 4792 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087331.749569101] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 2/3: matched progress=2.7 m, target=9.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087331.764651387] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087331.784378527] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087331.809510231] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087332.210550222] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087332.310376117] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087332.530819324] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087332.627647047] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087332.799352004] [planner_server]: VASCO v3 generated NavFn path with 133 poses (rolling target on ordered OSM segment 2/3: matched progress=3.1 m, target=10.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087332.814648236] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087332.834514715] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087332.859510165] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087332.952243307] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087333.058149385] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087333.811765564] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087333.845003379] [planner_server]: VASCO v3: forced 697 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087333.845323987] [planner_server]: VASCO v3: 4952 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087333.848630884] [planner_server]: VASCO v3 generated NavFn path with 134 poses (rolling target on ordered OSM segment 2/3: matched progress=3.4 m, target=10.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087333.864591794] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087333.884430401] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087333.921850917] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087333.921875576] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087334.021818040] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087334.131627350] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087334.897524176] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 2/3: matched progress=3.8 m, target=10.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087334.914591450] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087334.934457423] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087334.958208728] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087335.310582434] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087335.420509278] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087335.727895356] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087335.840636030] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087335.944941781] [planner_server]: VASCO v3: forced 692 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087335.945250047] [planner_server]: VASCO v3: 4974 known traversable cells connected within 8.0 m after gap bridge
+[controller_server-1] [WARN] [1793087335.946751647] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087335.949707509] [planner_server]: VASCO v3 generated NavFn path with 125 poses (rolling target on ordered OSM segment 2/3: matched progress=4.1 m, target=11.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087335.964473649] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087335.984472412] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087336.001898607] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087336.801631673] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087336.901161822] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087336.999649056] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 2/3: matched progress=4.4 m, target=11.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087337.014623007] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087337.020580040] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087337.020600212] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087337.046810105] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087337.662625846] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087337.772562752] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087338.048398066] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 2/3: matched progress=4.8 m, target=11.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087338.064515917] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087338.084528118] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087338.112686518] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087338.620536354] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087338.829852521] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087339.094908924] [planner_server]: VASCO v3: forced 705 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087339.095213888] [planner_server]: VASCO v3: 4942 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087339.099820549] [planner_server]: VASCO v3 generated NavFn path with 133 poses (rolling target on ordered OSM segment 2/3: matched progress=5.1 m, target=12.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087339.114709275] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087339.134781428] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087339.162764407] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087340.147674807] [planner_server]: VASCO v3 generated NavFn path with 133 poses (rolling target on ordered OSM segment 2/3: matched progress=5.5 m, target=12.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087340.164547709] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087340.184511602] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087340.220526653] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087340.220553007] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087340.330604477] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087341.194862637] [planner_server]: VASCO v3: forced 696 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087341.195173739] [planner_server]: VASCO v3: 4854 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087341.198015749] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 2/3: matched progress=5.8 m, target=12.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087341.214529751] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087341.234552050] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087341.262686416] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087341.620496087] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087341.920952922] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087342.032781316] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087342.143800337] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087342.249768745] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 2/3: matched progress=6.2 m, target=13.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087342.264566465] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087342.284467361] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087342.312686195] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087343.220540172] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087343.297578601] [planner_server]: VASCO v3 generated NavFn path with 131 poses (rolling target on ordered OSM segment 2/3: matched progress=6.5 m, target=13.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087343.314618534] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087343.334495892] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087343.362687108] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087343.850908748] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087343.956733625] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087344.344866363] [planner_server]: VASCO v3: forced 685 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087344.345185386] [planner_server]: VASCO v3: 4975 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087344.348501437] [planner_server]: VASCO v3 generated NavFn path with 124 poses (rolling target on ordered OSM segment 2/3: matched progress=6.8 m, target=13.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087344.364532043] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087344.384568030] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087344.406794035] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087344.710596322] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087344.820679547] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087344.920526977] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087345.024244682] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087345.030618691] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087345.399456938] [planner_server]: VASCO v3 generated NavFn path with 126 poses (rolling target on ordered OSM segment 2/3: matched progress=7.2 m, target=14.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087345.414507624] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087345.434411385] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087345.456794213] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087346.310502923] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087346.420568529] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087346.444849906] [planner_server]: VASCO v3: forced 706 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087346.445151336] [planner_server]: VASCO v3: 4804 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087346.449434332] [planner_server]: VASCO v3 generated NavFn path with 126 poses (rolling target on ordered OSM segment 2/3: matched progress=7.5 m, target=14.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087346.464512812] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087346.484491410] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087346.506793201] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087346.740795057] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087346.846565765] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087347.499480920] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 2/3: matched progress=7.9 m, target=14.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087347.514584862] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087347.534572379] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087347.537683640] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087347.800393776] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087347.910418380] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087348.010544482] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087348.114074855] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087348.120533320] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087348.544916853] [planner_server]: VASCO v3: forced 690 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087348.545225917] [planner_server]: VASCO v3: 4885 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087348.549732536] [planner_server]: VASCO v3 generated NavFn path with 125 poses (rolling target on ordered OSM segment 2/3: matched progress=8.2 m, target=15.3 m, horizon=8.0 m, segment length=20.4 m)
+[controller_server-1] [WARN] [1793087348.552409721] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[smoother_server-3] [INFO] [1793087348.564519262] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087348.584434924] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087348.658738224] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087348.658763857] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087348.765352029] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087349.597517360] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 2/3: matched progress=8.5 m, target=15.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087349.614581377] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087349.620549828] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087349.620571894] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087349.665413449] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087350.649497060] [planner_server]: VASCO v3 generated NavFn path with 124 poses (rolling target on ordered OSM segment 2/3: matched progress=8.9 m, target=15.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087350.664504674] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087350.665409049] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087350.715411940] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087351.204707402] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087351.694943775] [planner_server]: VASCO v3: forced 688 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087351.695250973] [planner_server]: VASCO v3: 4758 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087351.698989067] [planner_server]: VASCO v3 generated NavFn path with 129 poses (rolling target on ordered OSM segment 2/3: matched progress=9.2 m, target=16.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087351.714484498] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087351.715410880] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087351.765412390] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087352.747513637] [planner_server]: VASCO v3 generated NavFn path with 129 poses (rolling target on ordered OSM segment 2/3: matched progress=9.5 m, target=16.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087352.764496345] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087352.765408763] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087352.815406542] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087352.920584042] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087353.020509748] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087353.130743427] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087353.794924433] [planner_server]: VASCO v3: forced 696 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087353.795218640] [planner_server]: VASCO v3: 4900 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087353.797966230] [planner_server]: VASCO v3 generated NavFn path with 126 poses (rolling target on ordered OSM segment 2/3: matched progress=9.9 m, target=17.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087353.814657039] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087353.815410304] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087353.865411676] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087354.311079821] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087354.421004241] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087354.740761123] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087354.846535639] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087354.849779559] [planner_server]: VASCO v3 generated NavFn path with 129 poses (rolling target on ordered OSM segment 2/3: matched progress=10.3 m, target=17.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087354.864673179] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087354.884518702] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087354.901589170] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087355.701147579] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087355.810485537] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087355.899280621] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 2/3: matched progress=10.6 m, target=17.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087355.914562163] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087355.920619478] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087355.920642809] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087355.946592854] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087356.550788856] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087356.656565615] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087356.762313912] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087356.945063624] [planner_server]: VASCO v3: forced 700 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087356.945374884] [planner_server]: VASCO v3: 4812 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087356.948169871] [planner_server]: VASCO v3 generated NavFn path with 124 poses (rolling target on ordered OSM segment 2/3: matched progress=10.9 m, target=18.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087356.964528938] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087356.983386775] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087357.040384206] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087357.404702627] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087357.621783213] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087357.730637915] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087357.840730770] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087357.997434832] [planner_server]: VASCO v3 generated NavFn path with 122 poses (rolling target on ordered OSM segment 2/3: matched progress=11.3 m, target=18.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087358.014512237] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087358.034564906] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087358.062375887] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087359.044934910] [planner_server]: VASCO v3: forced 694 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087359.045236598] [planner_server]: VASCO v3: 4658 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087359.049623271] [planner_server]: VASCO v3 generated NavFn path with 117 poses (rolling target on ordered OSM segment 2/3: matched progress=11.6 m, target=18.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087359.064472917] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087359.084469997] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087359.112373021] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087359.554384548] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087359.660667857] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087360.099394028] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 2/3: matched progress=12.0 m, target=19.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087360.114541925] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087360.134569024] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087360.154443439] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087360.410555385] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087360.514691310] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087360.520604009] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087361.149823917] [planner_server]: VASCO v3 generated NavFn path with 125 poses (rolling target on ordered OSM segment 2/3: matched progress=12.3 m, target=19.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087361.164491856] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087361.184476143] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087361.260792036] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087361.260817248] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087362.120941027] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087362.194884074] [planner_server]: VASCO v3: forced 698 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087362.195212268] [planner_server]: VASCO v3: 4965 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087362.198066637] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 2/3: matched progress=12.6 m, target=19.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087362.214490937] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087362.230884222] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087362.230918976] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087362.260851320] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087363.247968938] [planner_server]: VASCO v3 generated NavFn path with 131 poses (rolling target on ordered OSM segment 2/3: matched progress=13.0 m, target=20.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087363.264515764] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087363.284541850] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087363.310851570] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087363.610514236] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087363.621653663] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087363.833497134] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087363.946465935] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087364.074922936] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[bt_navigator-5] [ERROR] [1793087364.314532245] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1793087364.314611976] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1793087364.314665381] [bt_navigator]: Goal canceled
+[controller_server-1] [INFO] [1793087364.324983465] [controller_server]: Goal was canceled. Stopping the robot.
+[controller_server-1] [INFO] [1793087364.325008664] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[osm_context-7] [INFO] [1793087366.629000326] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 12 | Visible Intersections: 8
+[bt_navigator-5] [INFO] [1793087368.378662926] [bt_navigator]: Begin navigating from current location (-11.76, -10.39) to (7.48, 15.36)
+[planner_server-2] [INFO] [1793087368.379339836] [planner_server]: VASCO v3: forced 713 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087368.379652739] [planner_server]: VASCO v3: 4904 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087368.381348518] [planner_server]: VASCO route #2 activated (2 ordered segments)
+[planner_server-2] [INFO] [1793087368.383628231] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 2/3: matched progress=13.5 m, target=20.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087368.399058345] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087368.419233714] [controller_server]: Received a goal, begin computing control effort.
+[planner_server-2] [INFO] [1793087369.437177971] [planner_server]: VASCO v3 generated NavFn path with 74 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087369.448904695] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087369.469085492] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087369.469586254] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087369.530728035] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087369.631014186] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087370.485687228] [planner_server]: VASCO v3 generated NavFn path with 79 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087370.499001240] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087370.519011017] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087370.519627206] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087370.921474074] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087371.130731041] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087371.240643504] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087371.356388416] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087371.529315685] [planner_server]: VASCO v3: forced 704 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087371.529590555] [planner_server]: VASCO v3: 4625 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087371.537135645] [planner_server]: VASCO v3 generated NavFn path with 75 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087371.548912969] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087371.569104777] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087371.570091529] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087372.210473213] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087372.321865603] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087372.421715089] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087372.587140233] [planner_server]: VASCO v3 generated NavFn path with 74 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=6.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087372.598945885] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087372.606495951] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087372.656449851] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087372.734137910] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087372.953928977] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087373.176093904] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087373.629435879] [planner_server]: VASCO v3: forced 698 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087373.629728341] [planner_server]: VASCO v3: 4595 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087373.633683537] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (4595 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087373.634896571] [planner_server]: VASCO v3 generated NavFn path with 39 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=12.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087373.648947715] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087373.669013806] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087373.676153006] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087374.032058978] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087374.140643256] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087374.246375289] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087374.685570890] [planner_server]: VASCO v3 generated NavFn path with 42 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=11.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087374.698956627] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087374.718985919] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087374.723836506] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087375.100580490] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087375.210467717] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087375.420593742] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087375.733556790] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (4361 reachable cells within the horizon)
+[osm_context-7] [INFO] [1793087375.734284277] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087375.734796631] [planner_server]: VASCO v3 generated NavFn path with 37 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=11.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087375.748921067] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087375.768928549] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087375.851900154] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087375.851929287] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087375.957539765] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087376.063299156] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087376.779638540] [planner_server]: VASCO v3: forced 674 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087376.779932125] [planner_server]: VASCO v3: 4429 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087376.786986744] [planner_server]: VASCO v3 generated NavFn path with 36 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=11.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087376.798945756] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087376.813353657] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087376.863359666] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087377.824435780] [planner_server]: VASCO v3 generated NavFn path with 37 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=10.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087377.839118397] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087377.859115972] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087377.863359080] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087378.420591637] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087378.520533474] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087378.641027196] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087378.741484841] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087378.869414126] [planner_server]: VASCO v3: forced 699 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087378.869710816] [planner_server]: VASCO v3: 4368 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087378.874421422] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (4368 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087378.876519232] [planner_server]: VASCO v3 generated NavFn path with 37 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=10.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087378.889086638] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087378.908993188] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087378.913358036] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087379.820573429] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087379.923378052] [planner_server]: VASCO v3 generated NavFn path with 39 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=10.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087379.938932582] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087379.959012395] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087379.963356866] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087380.240800399] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087380.974035653] [planner_server]: VASCO v3 generated NavFn path with 37 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=9.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087380.989051574] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087381.008953276] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087381.013353256] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087381.320514203] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087381.430658825] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087381.530527675] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087381.842202211] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087382.019471653] [planner_server]: VASCO v3: forced 693 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087382.019758684] [planner_server]: VASCO v3: 4716 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087382.023736985] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (4716 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087382.025798600] [planner_server]: VASCO v3 generated NavFn path with 38 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=9.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087382.038958768] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087382.058991387] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087382.063360694] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087382.820520399] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087383.075498309] [planner_server]: VASCO v3 generated NavFn path with 38 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=9.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087383.089003829] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087383.109029104] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087383.142275955] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087383.142309794] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087383.249257556] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087383.354962889] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087384.100374573] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087384.119431144] [planner_server]: VASCO v3: forced 704 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087384.119711942] [planner_server]: VASCO v3: 4517 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087384.123375396] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (4517 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087384.125340311] [planner_server]: VASCO v3 generated NavFn path with 40 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=8.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087384.138956878] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087384.149313956] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087384.210396058] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087384.210419166] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087384.320578172] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087384.846365684] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087385.175309343] [planner_server]: VASCO v3 generated NavFn path with 33 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=8.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087385.188945549] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087385.199315533] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087385.249316200] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087385.600368134] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087385.700396703] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087386.222557247] [planner_server]: VASCO v3 generated NavFn path with 41 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=8.1 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087386.239045227] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087386.249314826] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087386.299319624] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087387.101581861] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087387.201276379] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087387.269475559] [planner_server]: VASCO v3: forced 733 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087387.269676142] [planner_server]: VASCO v3: 2240 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087387.272689525] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (2240 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087387.274850513] [planner_server]: VASCO v3 generated NavFn path with 39 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087387.289160682] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087387.308999868] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087387.310482837] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087387.310497029] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087387.520481413] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087387.630591895] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087387.948096824] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087388.323917639] [planner_server]: VASCO v3 generated NavFn path with 38 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.5 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087388.339096903] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087388.349316100] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087388.399317099] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087388.600447067] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087388.700358579] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087388.921029637] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087389.022386428] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087389.340714855] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087389.369330432] [planner_server]: VASCO v3: forced 736 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087389.369530930] [planner_server]: VASCO v3: 2177 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087389.372292966] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (2177 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087389.373503909] [planner_server]: VASCO v3 generated NavFn path with 41 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087389.389018206] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087389.408920860] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087389.446631045] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087389.446657491] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087389.562403546] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087389.669341781] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087390.424389605] [planner_server]: VASCO v3 generated NavFn path with 38 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087390.439019387] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087390.459029029] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087390.469402602] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087391.040591790] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087391.474443201] [planner_server]: VASCO v3 generated NavFn path with 38 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087391.488954646] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087391.508950608] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087391.519403063] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087392.519412945] [planner_server]: VASCO v3: forced 735 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087392.519577721] [planner_server]: VASCO v3: 1061 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087392.521942919] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (1061 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087392.523121666] [planner_server]: VASCO v3 generated NavFn path with 34 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.1 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087392.539109283] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087392.558914903] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087392.569401393] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087393.573264469] [planner_server]: VASCO v3 generated NavFn path with 39 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.1 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087393.589061256] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087393.608955774] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087393.619401618] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087394.147131116] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087394.619506994] [planner_server]: VASCO v3: forced 735 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087394.619683248] [planner_server]: VASCO v3: 1066 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087394.621038574] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (1066 reachable cells within the horizon)
+[planner_server-2] [WARN] [1793087394.622319174] [planner_server]: VASCO v3: NavFn could not extract a path
+[planner_server-2] [WARN] [1793087394.622340261] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.48, 15.36)
+[planner_server-2] [WARN] [1793087394.622347681] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-2] [INFO] [1793087394.638916657] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[osm_context-7] [INFO] [1793087397.246789945] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087399.069705951] [planner_server]: VASCO v3: forced 734 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087399.069857890] [planner_server]: VASCO v3: 735 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087399.072817960] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (735 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087399.074193731] [planner_server]: VASCO v3 generated NavFn path with 30 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.0 m, horizon=8.0 m, segment length=20.4 m)
+[planner_server-2] [WARN] [1793087399.074249726] [planner_server]: Planner loop missed its desired rate of 10.0000 Hz. Current loop rate is 0.2381 Hz
+[smoother_server-3] [INFO] [1793087399.088935221] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087399.108872478] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087399.119400477] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087399.519451171] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1793087399.569436686] [controller_server]: Received plan with zero length
+[controller_server-1] [WARN] [1793087399.619435604] [controller_server]: Received plan with zero length
+[controller_server-1] [WARN] [1793087399.669438248] [controller_server]: Received plan with zero length
+[controller_server-1] [WARN] [1793087399.719431589] [controller_server]: Received plan with zero length
+[controller_server-1] [WARN] [1793087399.769434439] [controller_server]: Received plan with zero length
+[controller_server-1] [WARN] [1793087399.819432295] [controller_server]: Received plan with zero length
+[controller_server-1] [WARN] [1793087399.869433466] [controller_server]: Received plan with zero length
+[controller_server-1] [WARN] [1793087399.919435210] [controller_server]: Received plan with zero length
+[controller_server-1] [ERROR] [1793087399.919469401] [controller_server]: Controller patience exceeded
+[controller_server-1] [WARN] [1793087399.919514281] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087399.938823238] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[controller_server-1] [INFO] [1793087399.939207461] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1793087400.039598643] [controller_server]: Resulting plan has 0 poses in it.
+[controller_server-1] [WARN] [1793087400.039701405] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087400.039728866] [controller_server]: Received plan with zero length
+[controller_server-1] [WARN] [1793087400.089950760] [controller_server]: Received plan with zero length
+[planner_server-2] [INFO] [1793087400.122706272] [planner_server]: VASCO v3 generated NavFn path with 45 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=6.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087400.139047346] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087400.140107140] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087400.336975937] [osm_context]: Current Segment: 2 | Confidence: 0.49 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087400.455838776] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087400.455861085] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087400.561188114] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087401.171770497] [planner_server]: VASCO v3 generated NavFn path with 44 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087401.189084213] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087401.208993669] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087401.210424400] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087401.210442565] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087401.312152607] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087401.420497829] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087401.530652155] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087401.630534593] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087402.050720715] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087402.156548891] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087402.219466943] [planner_server]: VASCO v3: forced 732 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087402.219625062] [planner_server]: VASCO v3: 1042 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087402.222294290] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (1042 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087402.224327684] [planner_server]: VASCO v3 generated NavFn path with 40 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087402.239076371] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087402.258941306] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087402.272356446] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087402.272378325] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087402.377999269] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087403.272348628] [planner_server]: VASCO v3 generated NavFn path with 51 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=7.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087403.289037007] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087403.309006079] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087403.328056894] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087403.437960390] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087404.319419601] [planner_server]: VASCO v3: forced 743 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087404.319584603] [planner_server]: VASCO v3: 1035 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087404.322711973] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (1035 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087404.323935051] [planner_server]: VASCO v3 generated NavFn path with 77 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=8.1 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087404.339121447] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087404.358942911] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087404.378062857] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087404.940090057] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087405.045332015] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087405.150610951] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087405.256341246] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087405.372056196] [planner_server]: VASCO v3 generated NavFn path with 138 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=8.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087405.389200646] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087405.409041098] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087405.418650777] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087406.010559053] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087406.120434070] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087406.423863666] [planner_server]: VASCO v3 generated NavFn path with 122 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=8.8 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087406.439026707] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087406.456403034] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087406.506401095] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087406.538163245] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087406.760753725] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087406.866733769] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087406.972414074] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087407.078524941] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087407.469432070] [planner_server]: VASCO v3: forced 717 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087407.469702951] [planner_server]: VASCO v3: 4131 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087407.472715900] [planner_server]: VASCO v3 generated NavFn path with 131 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=9.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087407.489117786] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087407.509042024] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087407.522474092] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087407.830695949] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087408.523520625] [planner_server]: VASCO v3 generated NavFn path with 130 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=9.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087408.539099838] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087408.558998415] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087408.572472932] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087409.430772286] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087409.540677195] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087409.569323864] [planner_server]: VASCO v3: forced 687 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087409.569631476] [planner_server]: VASCO v3: 4673 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087409.572670910] [planner_server]: VASCO v3 generated NavFn path with 129 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=9.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087409.589081562] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087409.608918736] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[osm_context-7] [INFO] [1793087409.643342363] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087409.647657013] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087409.647675857] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087409.754039925] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087410.400413897] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087410.510460587] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087410.610529447] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087410.624253407] [planner_server]: VASCO v3 generated NavFn path with 126 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=10.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087410.638987443] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087410.647715514] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087410.720507225] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087410.720528574] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087410.820476826] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087411.140899362] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087411.674164361] [planner_server]: VASCO v3 generated NavFn path with 125 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=10.5 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087411.689033673] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087411.697712376] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087411.747715424] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087411.900476741] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087412.000422936] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087412.110391541] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087412.220622656] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087412.320547697] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087412.430700843] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087412.540639087] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087412.636346232] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087412.719441888] [planner_server]: VASCO v3: forced 688 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087412.719748852] [planner_server]: VASCO v3: 4906 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [WARN] [1793087412.723616889] [planner_server]: VASCO v3: rejecting path because the returned polyline crosses unknown/blocked costmap space near (-13.62, -12.42), sampled cost=255
+[planner_server-2] [WARN] [1793087412.723646452] [planner_server]: Planning algorithm VascoV3 failed to generate a valid path to (7.48, 15.36)
+[planner_server-2] [WARN] [1793087412.723653453] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[osm_context-7] [INFO] [1793087412.738341953] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[planner_server-2] [INFO] [1793087412.739060626] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[controller_server-1] [WARN] [1793087412.742316111] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087413.186259699] [planner_server]: VASCO v3: target could not be projected locally; using a forward reachable known cell (735 reachable cells within the horizon)
+[planner_server-2] [INFO] [1793087413.187460445] [planner_server]: VASCO v3 generated NavFn path with 31 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=11.1 m, horizon=8.0 m, segment length=20.4 m)
+[planner_server-2] [WARN] [1793087413.187501878] [planner_server]: Planner loop missed its desired rate of 10.0000 Hz. Current loop rate is 2.5000 Hz
+[smoother_server-3] [INFO] [1793087413.199074803] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087413.219008163] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087413.236409302] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087413.291826826] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087413.392675900] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087413.501672587] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087413.610461072] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087413.720740055] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087414.040673546] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087414.146410653] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087414.234105932] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=11.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087414.249024911] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087414.252160486] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087414.252178614] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087414.357990768] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087414.358014864] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087414.453568263] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087415.110474106] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087415.210554786] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087415.279465748] [planner_server]: VASCO v3: forced 698 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087415.279755434] [planner_server]: VASCO v3: 4917 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087415.282236565] [planner_server]: VASCO v3 generated NavFn path with 119 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=11.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087415.299078792] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087415.319085217] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087415.320710094] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087415.320740548] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087415.743814325] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087415.860800734] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087415.966466220] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087416.072251555] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087416.178075819] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087416.284026399] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087416.334242108] [planner_server]: VASCO v3 generated NavFn path with 130 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=12.1 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087416.349065043] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087416.369077647] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087416.434087994] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087417.379456502] [planner_server]: VASCO v3: forced 692 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087417.379737658] [planner_server]: VASCO v3: 4874 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087417.383638018] [planner_server]: VASCO v3 generated NavFn path with 125 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=12.4 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087417.399099886] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087417.419034915] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087417.434087562] [controller_server]: Passing new path to controller.
+[planner_server-2] [INFO] [1793087418.432705895] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=12.7 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087418.449004774] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087418.469020458] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087418.484086871] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087418.642384272] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087418.748111706] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087418.853547190] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087418.863866106] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087419.482739103] [planner_server]: VASCO v3 generated NavFn path with 123 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=13.1 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087419.499161108] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087419.502197974] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087419.502227501] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087419.548175487] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087419.610478624] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087419.710443948] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087419.820542522] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087419.920562351] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087420.241009264] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087420.346789247] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087420.462527657] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087420.529513392] [planner_server]: VASCO v3: forced 704 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087420.529818470] [planner_server]: VASCO v3: 4839 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087420.532778661] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 1/2: matched progress=6.7 m, target=13.5 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087420.549216044] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087420.568939961] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087420.569486749] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087420.569503933] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087420.676541171] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087420.783314718] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087421.582826190] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 1/2: matched progress=6.8 m, target=13.8 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087421.599051081] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087421.619139620] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087421.641594112] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087421.641619903] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087421.737174641] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087421.842960924] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[osm_context-7] [INFO] [1793087421.945464898] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087422.390353310] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087422.490286411] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087422.600556238] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087422.629411757] [planner_server]: VASCO v3: forced 692 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087422.629706777] [planner_server]: VASCO v3: 4852 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087422.633413953] [planner_server]: VASCO v3 generated NavFn path with 133 poses (rolling target on ordered OSM segment 1/2: matched progress=7.2 m, target=14.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087422.648939112] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087422.668941766] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087422.710446298] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087422.710469985] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087422.810472099] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087423.140623815] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087423.246382220] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087423.352942871] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087423.459220412] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087423.555228135] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087423.662065280] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087423.683602580] [planner_server]: VASCO v3 generated NavFn path with 132 poses (rolling target on ordered OSM segment 1/2: matched progress=7.5 m, target=14.5 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087423.699090390] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087423.705289423] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087423.755291544] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087424.210470174] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087424.311222943] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087424.420705665] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087424.729439430] [planner_server]: VASCO v3: forced 667 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087424.729639035] [planner_server]: VASCO v3: 5014 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087424.732978080] [planner_server]: VASCO v3 generated NavFn path with 132 poses (rolling target on ordered OSM segment 1/2: matched progress=7.9 m, target=14.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087424.749119876] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087424.755287090] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087424.805287585] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087424.946395621] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087424.950811023] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087425.057547434] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087425.784140640] [planner_server]: VASCO v3 generated NavFn path with 124 poses (rolling target on ordered OSM segment 1/2: matched progress=8.2 m, target=15.2 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087425.799111131] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087425.807605830] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087425.857607901] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087425.920641812] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087426.020541626] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087426.130735745] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087426.240660317] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087426.833388266] [planner_server]: VASCO v3 generated NavFn path with 121 poses (rolling target on ordered OSM segment 1/2: matched progress=8.6 m, target=15.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087426.849108959] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087426.857605054] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087426.907611210] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087427.510528581] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087427.620782137] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087427.730698698] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087427.840833295] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087427.879421282] [planner_server]: VASCO v3: forced 708 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087427.879729457] [planner_server]: VASCO v3: 4540 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087427.884483967] [planner_server]: VASCO v3 generated NavFn path with 122 poses (rolling target on ordered OSM segment 1/2: matched progress=8.9 m, target=15.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087427.899099454] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087427.919016108] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087427.946733174] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087427.946756259] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087428.051111925] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087428.052900183] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087428.700771326] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087428.810440920] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087428.910521346] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087428.934151741] [planner_server]: VASCO v3 generated NavFn path with 125 poses (rolling target on ordered OSM segment 1/2: matched progress=9.2 m, target=16.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087428.949065337] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087428.969026051] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1793087429.010494803] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087429.010517917] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087429.122733506] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087429.340800666] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087429.446593479] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087429.562899702] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087429.668691394] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087429.774460778] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087429.881559106] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087429.974122888] [planner_server]: VASCO v3 generated NavFn path with 128 poses (rolling target on ordered OSM segment 1/2: matched progress=9.6 m, target=16.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087429.989068458] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087430.009102015] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087430.031618118] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087430.631728836] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087430.731893605] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087430.843912534] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087430.951472574] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087431.019481174] [planner_server]: VASCO v3: forced 695 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087431.019771181] [planner_server]: VASCO v3: 4816 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087431.024137830] [planner_server]: VASCO v3 generated NavFn path with 123 poses (rolling target on ordered OSM segment 1/2: matched progress=9.9 m, target=16.9 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087431.039171015] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087431.058999633] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087431.060650557] [controller_server]: Passing new path to controller.
+[osm_context-7] [INFO] [1793087431.154603518] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087431.810947086] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087431.910678770] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087432.074003875] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 1/2: matched progress=10.3 m, target=17.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087432.089061080] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087432.101536091] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087432.151533036] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087432.230973178] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087432.340660084] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087432.446457928] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087432.554635869] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087432.653397825] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087432.760930568] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087433.119334307] [planner_server]: VASCO v3: forced 715 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087433.119645264] [planner_server]: VASCO v3: 4989 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087433.124245248] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 1/2: matched progress=10.6 m, target=17.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087433.139018026] [smoother_server]: Received a path to smooth.
+[controller_server-1] [INFO] [1793087433.153455418] [controller_server]: Passing new path to controller.
+[controller_server-1] [INFO] [1793087433.203453515] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087433.410472469] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087433.520573189] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087434.050704216] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087434.172714553] [planner_server]: VASCO v3 generated NavFn path with 130 poses (rolling target on ordered OSM segment 1/2: matched progress=11.0 m, target=18.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087434.188991385] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087434.209127269] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[osm_context-7] [INFO] [1793087434.258113753] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [WARN] [1793087434.364551191] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1793087434.364588272] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087435.120574338] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087435.219340195] [planner_server]: VASCO v3: forced 691 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087435.219633072] [planner_server]: VASCO v3: 4885 known traversable cells connected within 8.0 m after gap bridge
+[controller_server-1] [WARN] [1793087435.220490208] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087435.224027530] [planner_server]: VASCO v3 generated NavFn path with 127 poses (rolling target on ordered OSM segment 1/2: matched progress=11.3 m, target=18.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087435.238980742] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087435.258886381] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087435.264608684] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087435.330467203] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087436.263998126] [planner_server]: VASCO v3 generated NavFn path with 125 poses (rolling target on ordered OSM segment 1/2: matched progress=11.6 m, target=18.6 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087436.279121088] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087436.298908025] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-1] [INFO] [1793087436.314620330] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087436.721140481] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087436.821002038] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087436.930623110] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087437.040677056] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087437.146392838] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087437.313961463] [planner_server]: VASCO v3 generated NavFn path with 131 poses (rolling target on ordered OSM segment 1/2: matched progress=12.0 m, target=19.0 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087437.329212399] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087437.349055072] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[osm_context-7] [INFO] [1793087437.350217391] [osm_context]: Current Segment: 2 | Confidence: 0.50 | Visible Segments: 12 | Visible Intersections: 8
+[controller_server-1] [INFO] [1793087437.363032453] [controller_server]: Passing new path to controller.
+[controller_server-1] [WARN] [1793087438.100379334] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [WARN] [1793087438.201150287] [controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-2] [INFO] [1793087438.359355343] [planner_server]: VASCO v3: forced 682 cells FREE within 1.20 m forward / 0.75 m half-width of the robot in the temporary planning map
+[planner_server-2] [INFO] [1793087438.359667125] [planner_server]: VASCO v3: 5013 known traversable cells connected within 8.0 m after gap bridge
+[planner_server-2] [INFO] [1793087438.364192169] [planner_server]: VASCO v3 generated NavFn path with 125 poses (rolling target on ordered OSM segment 1/2: matched progress=12.3 m, target=19.3 m, horizon=8.0 m, segment length=20.4 m)
+[smoother_server-3] [INFO] [1793087438.378954098] [smoother_server]: Received a path to smooth.
+[controller_server-1] [WARN] [1793087438.398868939] [controller_server]: [follow_path] [ActionServer] Aborting handle.

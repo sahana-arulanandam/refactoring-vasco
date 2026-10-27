@@ -13,7 +13,7 @@ def generate_launch_description():
     localization_pkg      = get_package_share_directory("copernicus_localization")
     ekf_params_path       = join(localization_pkg, 'config', 'copernicus_gps_localization.yaml')
     rviz_config_file_path = join(localization_pkg, 'config', 'ekf_lio.rviz')
-    osm_file_path         = join(localization_pkg, 'config', 'baylands.osm')
+    osm_file_path         = join(localization_pkg, 'config', 'baylands_offset.osm')
 
     local_ekf = Node(
         package='robot_localization',

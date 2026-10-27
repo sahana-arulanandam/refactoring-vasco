@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version='0.6' generator='JOSM'>
+  <node id='1' action='modify' visible='true' version='1' lat='13.02704998502' lon='77.56291629883' />
+  <node id='2' action='modify' visible='true' version='1' lat='13.02639612655' lon='77.56226070106' />
+  <node id='3' visible='true' version='1' lat='13.02637065093' lon='77.56205536874' />
+  <node id='4' visible='true' version='1' lat='13.0263811067' lon='77.5618439652' />
+  <node id='5' visible='true' version='1' lat='13.02634887519' lon='77.56262283052' />
+  <node id='6' visible='true' version='1' lat='13.02618638697' lon='77.56214359835' />
+  <node id='7' visible='true' version='1' lat='13.02461798625' lon='77.56063925303' />
+  <node id='8' visible='true' version='1' lat='13.02448860476' lon='77.56051273065' />
+  <node id='9' visible='true' version='1' lat='13.026262154' lon='77.56376051413' />
+  <node id='10' visible='true' version='1' lat='13.02733968778' lon='77.56255420544' />
+  <node id='11' visible='true' version='1' lat='13.02800597876' lon='77.56176872938' />
+  <node id='12' visible='true' version='1' lat='13.02735770344' lon='77.56204596991' />
+  <node id='13' visible='true' version='1' lat='13.02675960191' lon='77.56162328914' />
+  <node id='14' visible='true' version='1' lat='13.02740335683' lon='77.56123064648' />
+  <node id='15' visible='true' version='1' lat='13.02598127897' lon='77.56221273039' />
+  <node id='16' visible='true' version='1' lat='13.02459217857' lon='77.56089164777' />
+  <node id='17' visible='true' version='1' lat='13.02707738715' lon='77.561970802' />
+  <node id='18' visible='true' version='1' lat='13.02690066425' lon='77.56183855009' />
+  <node id='19' visible='true' version='1' lat='13.02772826703' lon='77.56197244516' />
+  <node id='20' visible='true' version='1' lat='13.02453550563' lon='77.56077537001' />
+  <way id='1000' visible='true' version='1'>
+    <nd ref='1' />
+    <nd ref='2' />
+    <nd ref='6' />
+    <nd ref='7' />
+    <nd ref='8' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+  <way id='1001' visible='true' version='1'>
+    <nd ref='1' />
+    <nd ref='9' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+  <way id='1002' visible='true' version='1'>
+    <nd ref='1' />
+    <nd ref='10' />
+    <nd ref='11' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+  <way id='1003' visible='true' version='1'>
+    <nd ref='2' />
+    <nd ref='5' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+  <way id='1004' visible='true' version='1'>
+    <nd ref='2' />
+    <nd ref='3' />
+    <nd ref='4' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+  <way id='1005' visible='true' version='1'>
+    <nd ref='6' />
+    <nd ref='15' />
+    <nd ref='16' />
+    <nd ref='20' />
+    <nd ref='7' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+  <way id='1006' visible='true' version='1'>
+    <nd ref='3' />
+    <nd ref='6' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+  <way id='1007' visible='true' version='1'>
+    <nd ref='10' />
+    <nd ref='12' />
+    <nd ref='14' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+  <way id='1008' visible='true' version='1'>
+    <nd ref='11' />
+    <nd ref='19' />
+    <nd ref='12' />
+    <nd ref='17' />
+    <nd ref='18' />
+    <nd ref='13' />
+    <tag k='access' v='private' />
+    <tag k='highway' v='service' />
+  </way>
+</osm>

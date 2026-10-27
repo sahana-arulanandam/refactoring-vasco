@@ -40,7 +40,7 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
-            DeclareLaunchArgument("use_sim_time", default_value="false"),
+            DeclareLaunchArgument("use_sim_time", default_value="true"),
             DeclareLaunchArgument(
                 "nav2_params_file",
                 default_value=os.path.join(
@@ -51,7 +51,7 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "osm_file",
-                default_value=os.path.join(visualizer, "maps", "baylands.osm"),
+                default_value=os.path.join(visualizer, "maps", "baylands_offset.osm"),
             ),
             DeclareLaunchArgument("reference_latitude", default_value="13.0267685"),
             DeclareLaunchArgument("reference_longitude", default_value="77.5627031"),

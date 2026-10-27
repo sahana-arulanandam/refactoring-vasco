@@ -888,7 +888,7 @@ void VascoV3Navfn::configure(
   // planning copy; the live costmap is never modified.
   node->declare_parameter<double>(
     name_ + ".start_unknown_gap_tolerance_m",
-    1.0);
+    1.2);
   node->declare_parameter<double>(
     name_ + ".start_unknown_gap_half_width_m",
     0.75);
@@ -2046,26 +2046,20 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   const double gap_dir_x = std::cos(start_yaw);
   const double gap_dir_y = std::sin(start_yaw);
 
-  // Bridge only the camera's short near-field blank strip, aligned with the
-  // ROBOT'S CURRENT HEADING, not the OSM tangent. This limits how much a
-  // displaced OSM line can steer through unobserved space near the robot.
-  // Known obstacles (including lethal side walls) are never overwritten, and
-  // unknown cells outside this bounded corridor stay unknown. This temporary
-  // exception is applied only to planner_costmap, never to Nav2's live map.
-  double gap_tolerance_m = 1.0;
+  // Treat the first 1.2 m directly in front of the robot as FREE in the
+  // TEMPORARY planner map, regardless of live cost: unknown, inflation,
+  // high/low cost, and lethal obstacle cells are all overwritten here.
+  // The corridor follows the robot's current heading and retains the existing
+  // 0.75 m half-width. Nav2's live costmap is never modified.
+  constexpr double gap_tolerance_m = 1.2;
   double gap_half_width_m = 0.75;
-  node->get_parameter(name_ + ".start_unknown_gap_tolerance_m", gap_tolerance_m);
   node->get_parameter(name_ + ".start_unknown_gap_half_width_m", gap_half_width_m);
-  if (!std::isfinite(gap_tolerance_m)) {
-    gap_tolerance_m = 1.0;
-  }
   if (!std::isfinite(gap_half_width_m)) {
     gap_half_width_m = 0.75;
   }
-  gap_tolerance_m = std::clamp(gap_tolerance_m, 0.0, 3.0);
   gap_half_width_m = std::clamp(gap_half_width_m, 0.0, 2.0);
 
-  size_t bridged_unknown_cells = 0;
+  size_t forced_free_cells = 0;
   if (gap_tolerance_m > 0.0 && gap_half_width_m > 0.0)
   {
     const int extent_cells = static_cast<int>(std::ceil(
@@ -2098,20 +2092,20 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
         const size_t idx = static_cast<size_t>(my) * size_x +
           static_cast<size_t>(mx);
-        if (planner_costmap[idx] == nav2_costmap_2d::NO_INFORMATION) {
+        if (planner_costmap[idx] != nav2_costmap_2d::FREE_SPACE) {
           planner_costmap[idx] = nav2_costmap_2d::FREE_SPACE;
-          ++bridged_unknown_cells;
+          ++forced_free_cells;
         }
       }
     }
   }
 
-  if (bridged_unknown_cells > 0) {
+  if (forced_free_cells > 0) {
     RCLCPP_INFO_THROTTLE(
       node->get_logger(), *node->get_clock(), 2000,
-      "VASCO v3: bridged %zu unknown cells within %.2f m forward / %.2f m half-width "
+      "VASCO v3: forced %zu cells FREE within %.2f m forward / %.2f m half-width "
       "of the robot in the temporary planning map",
-      bridged_unknown_cells, gap_tolerance_m, gap_half_width_m);
+      forced_free_cells, gap_tolerance_m, gap_half_width_m);
   }
 
   // IMPORTANT: compute connectivity AFTER applying the temporary gap bridge.
