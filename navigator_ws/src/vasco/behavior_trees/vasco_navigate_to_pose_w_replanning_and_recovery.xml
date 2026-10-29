@@ -38,7 +38,8 @@
 
           <FollowPath
             path="{path}"
-            controller_id="FollowPath"/>
+            controller_id="FollowPath"
+            goal_checker_id="general_goal_checker"/>
 
           <ClearEntireCostmap
             name="ClearLocalCostmap-Context"

@@ -893,6 +893,14 @@ void VascoV3Navfn::configure(
     name_ + ".start_unknown_gap_half_width_m",
     0.75);
 
+  // Heading error (deg) beyond which VASCO emits a short straight path in the
+  // target direction so the controller rotates in place instead of arcing.
+  node->declare_parameter<double>(
+    name_ + ".rotate_in_place_angle_deg", 90.0);
+  // Length (m) of that straight path.
+  node->declare_parameter<double>(
+    name_ + ".rotate_in_place_corridor_m", 2.0);
+
   if (!std::isfinite(configured_route_lookahead_m) || configured_route_lookahead_m <= 0.0) {
     RCLCPP_WARN(
       node->get_logger(),
@@ -2108,6 +2116,98 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       forced_free_cells, gap_tolerance_m, gap_half_width_m);
   }
 
+  // ------------------------------------------------------------
+  // Turn-in-place mode. If the target lies well behind (or far to the
+  // side of) the robot's heading, the cells in that direction are usually
+  // unobserved (forward-facing camera), so known-only planning could only
+  // produce a wide forward arc. Rotating in place needs no new terrain, so
+  // mark ONLY the NO_INFORMATION cells in a short corridor toward the
+  // target as FREE in the TEMPORARY map. Known lethal/inscribed cells there
+  // are left untouched.
+  // ------------------------------------------------------------
+  constexpr double kPi = 3.14159265358979323846;
+
+  double rotate_angle_deg = 90.0;
+  node->get_parameter(name_ + ".rotate_in_place_angle_deg", rotate_angle_deg);
+  if (!std::isfinite(rotate_angle_deg)) {
+    rotate_angle_deg = 90.0;
+  }
+  rotate_angle_deg = std::clamp(rotate_angle_deg, 30.0, 175.0);
+
+  double rotate_corridor_m = 2.0;
+  node->get_parameter(name_ + ".rotate_in_place_corridor_m", rotate_corridor_m);
+  if (!std::isfinite(rotate_corridor_m)) {
+    rotate_corridor_m = 2.0;
+  }
+  rotate_corridor_m = std::clamp(rotate_corridor_m, 0.8, 4.0);
+
+  const double turn_half_width_m = std::max(gap_half_width_m, 0.5);
+
+  double turn_dir_x = desired_x - start.pose.position.x;
+  double turn_dir_y = desired_y - start.pose.position.y;
+  double turn_dir_norm = std::hypot(turn_dir_x, turn_dir_y);
+  if (turn_dir_norm < 0.5) {
+    turn_dir_x = projection_dir_x;
+    turn_dir_y = projection_dir_y;
+    turn_dir_norm = std::hypot(turn_dir_x, turn_dir_y);
+  }
+
+  bool turn_in_place = false;
+  if (turn_dir_norm > 1e-6) {
+    turn_dir_x /= turn_dir_norm;
+    turn_dir_y /= turn_dir_norm;
+    const double cos_err = std::clamp(
+      turn_dir_x * gap_dir_x + turn_dir_y * gap_dir_y, -1.0, 1.0);
+    turn_in_place = std::acos(cos_err) > rotate_angle_deg * kPi / 180.0;
+  }
+
+  if (turn_in_place) {
+    const int extent_cells = static_cast<int>(std::ceil(
+      std::hypot(rotate_corridor_m, turn_half_width_m) / resolution)) + 1;
+    const int tmin_x = std::max(0, static_cast<int>(start_mx) - extent_cells);
+    const int tmax_x = std::min(
+      static_cast<int>(size_x) - 1, static_cast<int>(start_mx) + extent_cells);
+    const int tmin_y = std::max(0, static_cast<int>(start_my) - extent_cells);
+    const int tmax_y = std::min(
+      static_cast<int>(size_y) - 1, static_cast<int>(start_my) + extent_cells);
+
+    size_t turn_free_cells = 0;
+    for (int my = tmin_y; my <= tmax_y; ++my) {
+      for (int mx = tmin_x; mx <= tmax_x; ++mx) {
+        double wx = 0.0;
+        double wy = 0.0;
+        costmap_->mapToWorld(
+          static_cast<unsigned int>(mx), static_cast<unsigned int>(my), wx, wy);
+
+        const double dx = wx - start.pose.position.x;
+        const double dy = wy - start.pose.position.y;
+        const double forward = dx * turn_dir_x + dy * turn_dir_y;
+        const double lateral = std::abs(-dx * turn_dir_y + dy * turn_dir_x);
+
+        if (forward < -0.5 * resolution || forward > rotate_corridor_m ||
+          lateral > turn_half_width_m)
+        {
+          continue;
+        }
+
+        const size_t idx = static_cast<size_t>(my) * size_x +
+          static_cast<size_t>(mx);
+        if (planner_costmap[idx] == nav2_costmap_2d::NO_INFORMATION) {
+          planner_costmap[idx] = nav2_costmap_2d::FREE_SPACE;
+          ++turn_free_cells;
+        }
+      }
+    }
+
+    RCLCPP_INFO_THROTTLE(
+      node->get_logger(), *node->get_clock(), 2000,
+      "VASCO v3: target is >%.0f deg off the robot heading; turn-in-place "
+      "mode (%zu unobserved cells assumed free in a %.1f m corridor toward "
+      "the target)",
+      rotate_angle_deg, turn_free_cells, rotate_corridor_m);
+  }
+
+
   // IMPORTANT: compute connectivity AFTER applying the temporary gap bridge.
   // Previously this mask was computed before the bridge, so target selection
   // still saw the disconnected pre-bridge map and repeatedly reported only one
@@ -2229,7 +2329,71 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   const bool requested_known_traversable = isKnownTraversable(requested_target_cost);
   const bool requested_cell_reachable = reachable_mask[requested_cell_index] != 0;
 
-  if (requested_known_traversable && requested_cell_reachable) {
+  if (turn_in_place) {
+    // Pick the far end of the straight corridor toward the target, so the
+    // path points the way the robot needs to face.
+    const double min_turn_progress_m = std::max(0.5, 5.0 * resolution);
+    const int extent_cells = static_cast<int>(std::ceil(
+      std::hypot(rotate_corridor_m, turn_half_width_m) / resolution)) + 1;
+
+    double best_turn_score = -std::numeric_limits<double>::max();
+    bool found_turn_target = false;
+
+    for (int y = std::max(0, static_cast<int>(start_my) - extent_cells);
+      y <= std::min(static_cast<int>(size_y) - 1,
+        static_cast<int>(start_my) + extent_cells); ++y)
+    {
+      for (int x = std::max(0, static_cast<int>(start_mx) - extent_cells);
+        x <= std::min(static_cast<int>(size_x) - 1,
+          static_cast<int>(start_mx) + extent_cells); ++x)
+      {
+        const size_t idx = static_cast<size_t>(y) * size_x + x;
+        if (!reachable_mask[idx]) {
+          continue;
+        }
+
+        double wx = 0.0;
+        double wy = 0.0;
+        costmap_->mapToWorld(
+          static_cast<unsigned int>(x), static_cast<unsigned int>(y), wx, wy);
+
+        const double dx = wx - start.pose.position.x;
+        const double dy = wy - start.pose.position.y;
+        const double forward = dx * turn_dir_x + dy * turn_dir_y;
+        const double lateral = std::abs(-dx * turn_dir_y + dy * turn_dir_x);
+
+        if (forward < min_turn_progress_m ||
+          forward > rotate_corridor_m + resolution ||
+          lateral > turn_half_width_m + resolution)
+        {
+          continue;
+        }
+
+        const double score = forward - lateral;
+        if (!found_turn_target || score > best_turn_score) {
+          found_turn_target = true;
+          best_turn_score = score;
+          target_mx = static_cast<unsigned int>(x);
+          target_my = static_cast<unsigned int>(y);
+        }
+      }
+    }
+
+    if (found_turn_target) {
+      projected = true;
+      target_backed_off = true;
+
+      const double turn_yaw = std::atan2(turn_dir_y, turn_dir_x);
+      target_pose.orientation.x = 0.0;
+      target_pose.orientation.y = 0.0;
+      target_pose.orientation.z = std::sin(turn_yaw * 0.5);
+      target_pose.orientation.w = std::cos(turn_yaw * 0.5);
+    }
+  }
+
+  if (projected) {
+    // Already resolved by the turn-in-place selection above.
+  } else if (requested_known_traversable && requested_cell_reachable) {
     // A target already on known connected drivable space is valid.
     target_mx = requested_mx;
     target_my = requested_my;
