@@ -17,7 +17,7 @@ destination_geocode = (13.027821299318333, 77.5634090150903)
 
 # Load graph
 graph_loader = GraphLoader()
-graph = graph_loader.load_from_xml("baylands_osm/baylands.osm")
+graph = graph_loader.load_from_xml("baylands_osm/artgarage.osm")
 
 # Initialize helpers
 geometry = GeometryUtils()

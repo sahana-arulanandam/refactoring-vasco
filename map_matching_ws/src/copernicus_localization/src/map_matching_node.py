@@ -242,8 +242,8 @@ class MapMatchingNode(Node):
     def __init__(self):
         super().__init__('map_matching_node')
 
-        self.declare_parameter('datum_lat',          13.0267685)
-        self.declare_parameter('datum_lon',          77.5627031)
+        self.declare_parameter('datum_lat',          13.0526649)
+        self.declare_parameter('datum_lon',          77.5402716)
         self.declare_parameter('osm_file',           '')
         self.declare_parameter('sigma_pos',          12.0)
         self.declare_parameter('heading_weight',     0.60)

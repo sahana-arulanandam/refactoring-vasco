@@ -2,12 +2,12 @@ osm_context_node:
   ros__parameters:
     # Path to the OSM XML file. Must match the file used by map_matching_node
     # so that matched_segment_id values line up with RoadGraph segment ids.
-    osm_file: "/root/osm_ws/src/osm_visualizer/maps/baylands.osm"
+    osm_file: "/root/osm_ws/src/osm_visualizer/maps/artgarage.osm"
 
     # Datum. Must match map_matching_node's datum_lat / datum_lon exactly, or
     # the RoadGraph's XY frame will not agree with the map matcher's frame.
-    reference_latitude: 13.0267685
-    reference_longitude: 77.5627031
+    reference_latitude: 13.0526649
+    reference_longitude: 77.5402716
 
     # Timer rate (Hz) at which the BFS traversal + marker publish runs.
     publish_rate: 10.0

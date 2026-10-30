@@ -8,7 +8,7 @@ from shapely.geometry import LineString, Point
 
 
 # Test Locations
-start_geocode = (13.02676874, 77.56270318) #ORIGIN
+start_geocode = (13.02676874, 77.54027168) #ORIGIN
 # destination_geocode = (13.027928, 77.561960) #Near point right
 # destination_geocode = (13.027293, 77.562249) #Near Diagonal before junction
 # destination_geocode = (13.026928, 77.561955) #Circle right
@@ -23,7 +23,7 @@ destination_geocode = (13.027855006659426, 77.56184304705235) #Near point left
 # start_geocode = (13.027192379297494, 77.56268291691941)
 
 # # Test Locations
-# destination_geocode = (13.02676874, 77.56270318)
+# destination_geocode = (13.02676874, 77.54027168)
 # # start_geocode = (13.027928, 77.561960) #Near point right
 # # start_geocode = (13.027293, 77.562249) #Near Diagonal before junction
 # # start_geocode = (13.026928, 77.561955) #Circle right
@@ -32,7 +32,7 @@ destination_geocode = (13.027855006659426, 77.56184304705235) #Near point left
 # # start_geocode = (13.027332, 77.561482) #Diagonal end right
 # start_geocode = (13.027731, 77.561885) #Near point left
 
-graph = ox.graph_from_xml("/home/akarsh/sim_ws/src/diff_bot/baylands_osm/baylands.osm")
+graph = ox.graph_from_xml("/home/akarsh/sim_ws/src/diff_bot/baylands_osm/artgarage.osm")
 
 
 def insert_point_into_edge(graph, u, v, key, proj_latlon):

@@ -23,10 +23,10 @@ except ImportError:
 # Configuration
 # ----------------------------------------------------------------------
 
-OSM_FILE = "/root/osm_ws/src/osm_graph/maps/baylands.osm"
+OSM_FILE = "/root/osm_ws/src/osm_graph/maps/artgarage.osm"
 
-REFERENCE_LATITUDE = 13.0267685
-REFERENCE_LONGITUDE = 77.5627031
+REFERENCE_LATITUDE = 13.0526649
+REFERENCE_LONGITUDE = 77.5402716
 
 
 # ----------------------------------------------------------------------

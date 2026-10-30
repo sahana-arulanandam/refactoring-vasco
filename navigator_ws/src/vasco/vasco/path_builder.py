@@ -22,9 +22,9 @@ class PathBuilder(Node):
     def __init__(self):
         super().__init__('path_builder')
 
-        self.declare_parameter('osm_file', '/root/osm_ws/src/osm_visualizer/maps/baylands.osm')
-        self.declare_parameter('reference_latitude', 13.0267685)
-        self.declare_parameter('reference_longitude', 77.5627031)
+        self.declare_parameter('osm_file', '/root/osm_ws/src/osm_visualizer/maps/artgarage.osm')
+        self.declare_parameter('reference_latitude', 13.0526649)
+        self.declare_parameter('reference_longitude', 77.5402716)
         self.declare_parameter('map_frame', 'map')
         self.declare_parameter('active_route_topic', '/active_route')
         self.declare_parameter('road_states_topic', '/road_states')

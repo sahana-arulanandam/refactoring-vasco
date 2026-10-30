@@ -138,7 +138,7 @@ navsat_transform:
     # datum: [13.022140499999999, 77.5641837, 0.0] # CPS Bag 7 pre-set datum if needed, [lat, lon, yaw]
     # datum: [13.025676899999999, 77.5639482, 0.0] # Chemistry Bag 9 pre-set datum if needed, [lat, lon, yaw]
     # datum: [13.025891699999999, 77.5637781, 0.0] # Bag 10,11,12,13 pre-set datum if needed, [lat, lon, yaw]
-    datum: [13.0267685, 77.5627031, 0.0] # Vayu Bag "map_data2" pre-set datum if needed, [lat, lon, yaw]
+    datum: [13.0526649, 77.5402716, 0.0] # Vayu Bag "map_data2" pre-set datum if needed, [lat, lon, yaw]
 
 
 

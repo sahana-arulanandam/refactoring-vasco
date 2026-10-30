@@ -8,9 +8,9 @@ road_association:
     # reference_longitude, or segment IDs and geometry silently disagree
     # between the two nodes (you'd see roads associate to the wrong id, or
     # never match at all, with no error printed).
-    osm_file: "/root/osm_ws/src/osm_visualizer/maps/baylands.osm"
-    reference_latitude: 13.0267685
-    reference_longitude: 77.5627031
+    osm_file: "/root/osm_ws/src/osm_visualizer/maps/artgarage.osm"
+    reference_latitude: 13.0526649
+    reference_longitude: 77.5402716
 
     # ==================================================================
     # Frames / timing

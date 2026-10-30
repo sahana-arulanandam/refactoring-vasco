@@ -51,10 +51,10 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "osm_file",
-                default_value=os.path.join(visualizer, "maps", "baylands.osm"),
+                default_value=os.path.join(visualizer, "maps", "artgarage.osm"),
             ),
-            DeclareLaunchArgument("reference_latitude", default_value="13.0267685"),
-            DeclareLaunchArgument("reference_longitude", default_value="77.5627031"),
+            DeclareLaunchArgument("reference_latitude", default_value="13.0526649"),
+            DeclareLaunchArgument("reference_longitude", default_value="77.5402716"),
             DeclareLaunchArgument(
                 "osm_context_params_file",
                 default_value=os.path.join(vasco_share, "configs", "osm_context.yaml"),

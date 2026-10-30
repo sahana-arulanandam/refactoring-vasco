@@ -101,8 +101,8 @@ class OsmContextNode(Node):
         super().__init__("osm_context_node")
 
         self.declare_parameter("osm_file", "")
-        self.declare_parameter("reference_latitude", 13.0267685)
-        self.declare_parameter("reference_longitude", 77.5627031)
+        self.declare_parameter("reference_latitude", 13.0526649)
+        self.declare_parameter("reference_longitude", 77.5402716)
         self.declare_parameter("publish_rate", 10.0)
         self.declare_parameter("local_network_distance", 80.0)
         self.declare_parameter("output_frame", "base_link")

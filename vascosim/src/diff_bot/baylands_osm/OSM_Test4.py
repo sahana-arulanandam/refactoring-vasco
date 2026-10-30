@@ -7,7 +7,7 @@ from shapely.geometry import LineString, Point
 
 
 # Test Locations
-start_geocode = (13.02676874, 77.56270318)
+start_geocode = (13.02676874, 77.54027168)
 # destination_geocode = (13.027928, 77.561960) #Near point right
 destination_geocode = (13.027293, 77.562249) #Near Diagonal before junction
 # destination_geocode = (13.026928, 77.561955) #Circle right
@@ -18,7 +18,7 @@ destination_geocode = (13.027293, 77.562249) #Near Diagonal before junction
 
 
 
-graph = ox.graph_from_xml("baylands.osm")
+graph = ox.graph_from_xml("artgarage.osm")
 
 
 def insert_point_into_edge(graph, u, v, key, proj_latlon):

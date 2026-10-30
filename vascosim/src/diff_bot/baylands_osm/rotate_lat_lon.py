@@ -1,6 +1,6 @@
 from geographiclib.geodesic import Geodesic
 
-origin = (13.0267685, 77.5627031)
+origin = (13.0526649, 77.5402716)
 rotation = 180  # degrees
 
 points = [

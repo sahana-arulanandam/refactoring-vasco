@@ -2,6 +2,11 @@
 
 #include "pluginlib/class_list_macros.hpp"
 
+#include <cstdint>
+#include <functional>
+#include <mutex>
+#include <string>
+
 namespace goal_checker_vasco
 {
 
@@ -13,8 +18,8 @@ void GoalCheckerVasco::initialize(
   node_ = parent;
   plugin_name_ = plugin_name;
 
-  // Reuse all of Nav2 SimpleGoalChecker's normal parameters,
-  // tolerance handling, and dynamic parameter behavior.
+  // Preserve standard Nav2 goal-checker initialization,
+  // including XY/yaw tolerances and parameter handling.
   nav2_controller::SimpleGoalChecker::initialize(
     parent,
     plugin_name,
@@ -26,10 +31,8 @@ void GoalCheckerVasco::initialize(
     return;
   }
 
-  // Same QoS as VascoV3Navfn's publisher: reliable + transient_local
-  // so a goal checker created/subscribed after the planner has
-  // already published a status still receives the latest one (rather
-  // than being stuck with have_route_status_=false indefinitely).
+  // Match the planner publisher's QoS.
+  // TRANSIENT_LOCAL allows late subscribers to receive the latest status.
   route_status_sub_ =
     node->create_subscription<vasco_msgs::msg::VascoRouteStatus>(
       "/vasco_route_status",
@@ -41,19 +44,18 @@ void GoalCheckerVasco::initialize(
 
   RCLCPP_INFO(
     node->get_logger(),
-    "GoalCheckerVasco (%s) subscribed to /vasco_route_status",
+    "GoalCheckerVasco (%s): subscribed to /vasco_route_status",
     plugin_name_.c_str());
 }
 
+
 void GoalCheckerVasco::reset()
 {
-  // Only SimpleGoalChecker's own XY/yaw-check state is reset here.
-  // The cached VASCO route status is planner route-execution state,
-  // not controller-check state, and must survive a controller reset
-  // unchanged -- in particular, a reset() must never be able to erase
-  // a previously-confirmed consumed=true.
+  // Reset the standard Nav2 goal-checker state.
+  // The cached VASCO route status is intentionally preserved.
   nav2_controller::SimpleGoalChecker::reset();
 }
+
 
 void GoalCheckerVasco::routeStatusCallback(
   const vasco_msgs::msg::VascoRouteStatus::SharedPtr msg)
@@ -62,63 +64,107 @@ void GoalCheckerVasco::routeStatusCallback(
     return;
   }
 
-  std::lock_guard<std::mutex> lock(route_status_mutex_);
+  {
+    std::lock_guard<std::mutex> lock(route_status_mutex_);
 
-  route_status_route_id_ = msg->route_id;
-  route_status_active_ = msg->active;
-  route_status_consumed_ = msg->consumed;
-  have_route_status_ = true;
+    route_status_route_id_ = msg->route_id;
+    route_status_active_ = msg->active;
+    route_status_consumed_ = msg->consumed;
+    have_route_status_ = true;
+  }
+
+  auto node = node_.lock();
+
+  if (node) {
+    RCLCPP_DEBUG(
+      node->get_logger(),
+      "GoalCheckerVasco (%s): route_id=%u, active=%s, consumed=%s",
+      plugin_name_.c_str(),
+      static_cast<unsigned int>(msg->route_id),
+      msg->active ? "true" : "false",
+      msg->consumed ? "true" : "false");
+  }
 }
+
 
 bool GoalCheckerVasco::isGoalReached(
   const geometry_msgs::msg::Pose & query_pose,
   const geometry_msgs::msg::Pose & goal_pose,
   const geometry_msgs::msg::Twist & velocity)
 {
-  // ------------------------------------------------------------
-  // Central behavior:
-  //
-  //   if we have a route status AND route is active AND route is NOT
-  //   consumed:
-  //       return false
-  //   otherwise:
-  //       return SimpleGoalChecker::isGoalReached(...)
-  //
-  // This never compares query_pose/goal_pose against OSM segment
-  // geometry -- that decision belongs entirely to VascoV3Navfn. It
-  // also never blocks indefinitely: with no status yet received
-  // (have_route_status_=false) or with active=false, this falls
-  // straight through to normal SimpleGoalChecker behavior.
-  // ------------------------------------------------------------
-
-  bool block_intermediate_success = false;
+  bool have_status = false;
+  bool route_active = false;
+  bool route_consumed = false;
+  uint32_t route_id = 0;
 
   {
     std::lock_guard<std::mutex> lock(route_status_mutex_);
 
-    block_intermediate_success =
-      have_route_status_ && route_status_active_ && !route_status_consumed_;
+    have_status = have_route_status_;
+    route_active = route_status_active_;
+    route_consumed = route_status_consumed_;
+    route_id = route_status_route_id_;
   }
 
-  if (block_intermediate_success) {
+  // ------------------------------------------------------------
+  // VASCO route-aware goal completion
+  //
+  // Active + not consumed:
+  //   The ordered VASCO route still has progress remaining.
+  //   Do not report the navigation goal as reached.
+  //
+  // Active + consumed:
+  //   The planner has declared the route complete using its
+  //   matched-pose progress logic.
+  //   Accept completion without requiring the robot to reach
+  //   the exact OSM endpoint coordinate.
+  //
+  // No status or inactive route:
+  //   Preserve standard Nav2 SimpleGoalChecker behavior.
+  // ------------------------------------------------------------
+
+  if (have_status && route_active) {
+    if (!route_consumed) {
+      auto node = node_.lock();
+
+      if (node) {
+        RCLCPP_DEBUG(
+          node->get_logger(),
+          "GoalCheckerVasco (%s): route_id=%u is active and not "
+          "consumed; blocking goal completion",
+          plugin_name_.c_str(),
+          static_cast<unsigned int>(route_id));
+      }
+
+      return false;
+    }
+
+    // The VASCO planner has consumed the active route.
+    // Do not delegate to SimpleGoalChecker: its exact goal-pose
+    // tolerance check could keep the robot pursuing an off-road
+    // OSM endpoint.
     auto node = node_.lock();
 
     if (node) {
-      RCLCPP_DEBUG(
+      RCLCPP_INFO(
         node->get_logger(),
-        "GoalCheckerVasco (%s): blocking goal-reached -- VASCO route "
-        "is active and not yet consumed",
-        plugin_name_.c_str());
+        "GoalCheckerVasco (%s): VASCO route_id=%u consumed; "
+        "accepting navigation goal completion",
+        plugin_name_.c_str(),
+        static_cast<unsigned int>(route_id));
     }
 
-    return false;
+    return true;
   }
 
+  // No active VASCO route is reported.
+  // Use the standard Nav2 behavior.
   return nav2_controller::SimpleGoalChecker::isGoalReached(
     query_pose,
     goal_pose,
     velocity);
 }
+
 
 bool GoalCheckerVasco::getTolerances(
   geometry_msgs::msg::Pose & pose_tolerance,

@@ -150,4 +150,4 @@ navsat_transform:
     wait_for_datum: true
     # datum: [13.025878, 77.563354, 0.0] # pre-set datum if needed, [lat, lon, yaw]
     # datum: [13.026382072393618, 77.5632399363334, 0.0] #AIRL Entry pre-set datum if needed, [lat, lon, yaw]
-    datum: [13.0267685, 77.5627031, 0.0] #Baylands Simulation pre-set datum if needed, [lat, lon, yaw]
+    datum: [13.0526649, 77.5402716, 0.0] #Baylands Simulation pre-set datum if needed, [lat, lon, yaw]

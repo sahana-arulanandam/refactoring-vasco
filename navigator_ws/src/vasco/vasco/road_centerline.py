@@ -394,9 +394,9 @@ class RoadCentrelineNode(Node):
     def _declare_params(self):
         defaults = {
             # --- RoadGraph construction (must match osm_context exactly) ---
-            "osm_file": "/root/osm_ws/src/osm_visualizer/maps/baylands.osm",
-            "reference_latitude": 13.0267685,
-            "reference_longitude": 77.5627031,
+            "osm_file": "/root/osm_ws/src/osm_visualizer/maps/artgarage.osm",
+            "reference_latitude": 13.0526649,
+            "reference_longitude": 77.5402716,
             # --- frames / timing ---
             "map_frame": "map",
             "base_frame": "base_link",

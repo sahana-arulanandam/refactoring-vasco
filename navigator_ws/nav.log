@@ -113,7 +113,7 @@
 [controller_server-1] [INFO] [1792583691.679089429] [local_costmap.local_costmap]: Activating
 [controller_server-1] [INFO] [1792583691.679097430] [local_costmap.local_costmap]: Checking transform
 [controller_server-1] [INFO] [1792583691.679110966] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
-[osm_context-7] [INFO] [1792583691.823181562] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands.osm
+[osm_context-7] [INFO] [1792583691.823181562] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/artgarage.osm
 [osm_context-7] [INFO] [1792583691.824742999] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
 [controller_server-1] [INFO] [1792583692.179217666] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
 [controller_server-1] [INFO] [1792583692.679241627] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist

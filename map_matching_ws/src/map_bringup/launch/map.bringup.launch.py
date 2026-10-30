@@ -40,9 +40,9 @@ def generate_launch_description():
         condition=UnlessCondition(use_legacy_localization),
         parameters=[
             {
-                "datum_lat": 13.0267685,
-                "datum_lon": 77.5627031,
-                "osm_file": os.path.join(pkg_dir, "config", "baylands.osm"),
+                "datum_lat": 13.0526649,
+                "datum_lon": 77.5402716,
+                "osm_file": os.path.join(pkg_dir, "config", "artgarage.osm"),
                 "sigma_pos": 12.0,
                 "heading_weight": 0.60,
                 "min_speed": 0.05,

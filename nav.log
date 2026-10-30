@@ -125,7 +125,7 @@
 [controller_server-1] [INFO] [1792393289.216031796] [local_costmap.local_costmap]: Activating
 [controller_server-1] [INFO] [1792393289.216041132] [local_costmap.local_costmap]: Checking transform
 [controller_server-1] [INFO] [1792393289.216053387] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
-[osm_context-7] [INFO] [1792393289.373462294] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/baylands.osm
+[osm_context-7] [INFO] [1792393289.373462294] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/artgarage.osm
 [osm_context-7] [INFO] [1792393289.374975073] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
 [controller_server-1] [INFO] [1792393289.716162029] [local_costmap.local_costmap]: start
 [osm_context-7] [WARN] [1792393289.767393574] [osm_context]: TF lookup failed (map -> base_link): Could not find a connection between 'base_link' and 'map' because they are not part of the same tree.Tf has two or more unconnected trees.

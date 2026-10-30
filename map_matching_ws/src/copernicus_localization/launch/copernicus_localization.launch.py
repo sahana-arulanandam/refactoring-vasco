@@ -13,7 +13,7 @@ def generate_launch_description():
     localization_pkg      = get_package_share_directory("copernicus_localization")
     ekf_params_path       = join(localization_pkg, 'config', 'copernicus_gps_localization.yaml')
     rviz_config_file_path = join(localization_pkg, 'config', 'ekf_lio.rviz')
-    osm_file_path         = join(localization_pkg, 'config', 'baylands.osm')
+    osm_file_path         = join(localization_pkg, 'config', 'artgarage.osm')
 
     local_ekf = Node(
         package='robot_localization',
@@ -60,8 +60,8 @@ def generate_launch_description():
         name='map_matching_node',
         output='screen',
         parameters=[{
-            'datum_lat':       13.0267685,
-            'datum_lon':       77.5627031,
+            'datum_lat':       13.0526649,
+            'datum_lon':       77.5402716,
             'osm_file':        osm_file_path,
             # sigma_pos=12m: GPS in this bag has ~12-15m constant offset.
             # sigma controls the Gaussian falloff; ~= expected GPS error.
