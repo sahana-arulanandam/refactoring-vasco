@@ -64,7 +64,7 @@
 [osm_context-7] [2m2026-10-19T07:33:35.781670Z[0m [33m WARN[0m ThreadId(06) [2mzenoh::net::runtime::orchestrator[0m[2m:[0m Scouting delay elapsed before start conditions are met.
 [osm_context-7] [WARN] [1792395215.781692861] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router. Have you started a router with `ros2 run rmw_zenoh_cpp rmw_zenohd`?
 [osm_context-7] [WARN] [1792395215.781708791] [rmw_zenoh_cpp]: Unable to connect to a Zenoh router after 1 attempt(s). Please ensure that a Zenoh router is running and can be reached. You may increase the number of attempts to check for a router by setting the ZENOH_ROUTER_CHECK_ATTEMPTS environment variable. Proceeding with initialization but other peers will not discover or receive data from peers in this session until a router is started.
-[osm_context-7] [INFO] [1792395215.810502688] [osm_context]: RoadGraph loaded: 65 segments from /root/refactor_vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/artgarage.osm
+[osm_context-7] [INFO] [1792395215.810502688] [osm_context]: RoadGraph loaded: 65 segments from /root/refactoring-vasco/osm_ws/install/osm_visualizer/share/osm_visualizer/maps/artgarage.osm
 [osm_context-7] [INFO] [1792395215.811671427] [osm_context]: Published static junction topology: 80 links (320 ints) on /osm_segment_topology
 [lifecycle_manager-6] [INFO] [1792395217.618704032] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...
 [lifecycle_manager-6] [INFO] [1792395219.618756580] [lifecycle_manager_navigation]: Waiting for service controller_server/get_state...

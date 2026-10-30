@@ -97,7 +97,7 @@ def generate_launch_description():
             "yolo_model",
             default_value=os.path.join(
                 "/root",
-                "refactor_vasco",
+                "refactoring-vasco",
                 "navigator_ws",
                 "road_seg.pt",
             ),

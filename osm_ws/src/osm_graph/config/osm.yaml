@@ -1,9 +1,9 @@
 /**:
   ros__parameters:
 
-    osm_file: "/root/refactor_vasco/osm_ws/src/osm_visualizer/maps/artgarage.osm"
-    graph_file: "/root/refactor_vasco/osm_ws/src/osm_graph/config/graph.json"
+    osm_file: "/root/refactoring-vasco/osm_ws/src/osm_visualizer/maps/artgarage.osm"
+    graph_file: "/root/refactoring-vasco/osm_ws/src/osm_graph/config/graph.json"
     origin_lat: 13.0526649
     origin_lon: 77.5402716
-    graph_output: "/root/refactor_vasco/osm_ws/src/osm_graph/config/graph.json" 
+    graph_output: "/root/refactoring-vasco/osm_ws/src/osm_graph/config/graph.json" 
     rebuild_graph: true
