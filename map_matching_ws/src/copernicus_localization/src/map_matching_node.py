@@ -254,7 +254,7 @@ class MapMatchingNode(Node):
         self.declare_parameter('min_move_m',         0.30)
         self.declare_parameter('self_transition',    0.95)
         self.declare_parameter(
-            'odometry_topic', '/a300_00063/platform/odom/filtered')
+            'odometry_topic', '/odometry/global')
 
         self._rlat      = self.get_parameter('datum_lat').value
         self._rlon      = self.get_parameter('datum_lon').value

@@ -140,7 +140,7 @@ displays:
     config:
       visible: true
       collapsed: true
-      topic: /a300_00063/platform/odom/filtered
+      topic: /odometry/global
       color: "#00ff00"
       draw_style: lines
       position_tolerance: 0
