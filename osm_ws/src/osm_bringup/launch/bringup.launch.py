@@ -66,9 +66,6 @@ def generate_launch_description():
             # t = 3s
             TimerAction(period=3.0, actions=[graph_viewer]),
             # t = 6s
-            # TimerAction(
-            #    period=6.0,
-            #    actions=[rviz]
-            # ),
+            TimerAction(period=6.0, actions=[rviz]),
         ]
     )

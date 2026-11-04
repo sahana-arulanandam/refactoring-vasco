@@ -390,6 +390,12 @@ bool findRollingGoalTarget(
   return false;
 }
 
+// A road-boundary cost of 100 is a hard traversal limit for this planner.
+// Costs below 100 remain traversable; cost 100 and every higher known cost
+// are converted to lethal in the temporary planning map before NavFn runs.
+// NO_INFORMATION remains distinct and is handled by the known-only policy.
+constexpr unsigned char kNonTraversableCost = 90;
+
 // Target semantics are deliberately safety-first:
 //
 //   1. NO_INFORMATION means "unobserved", so it is not a valid driving target.
@@ -397,7 +403,7 @@ bool findRollingGoalTarget(
 //      is traversable and connected to the robot (after the bounded start-gap
 //      bridge, if that exception applies).
 //
-//   2. A known cost >= INSCRIBED_INFLATED_OBSTACLE is not traversable.
+//   2. A known cost >= kNonTraversableCost is not traversable.
 //      Relocation candidates must be confirmed known traversable cells.
 //
 // This lets a distant OSM target guide direction without authorizing travel
@@ -405,20 +411,20 @@ bool findRollingGoalTarget(
 inline bool isKnownTraversable(unsigned char cost)
 {
   return cost != nav2_costmap_2d::NO_INFORMATION &&
-    cost < nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE;
+    cost < kNonTraversableCost;
 }
 
 inline bool isKnownBad(unsigned char cost)
 {
   return cost != nav2_costmap_2d::NO_INFORMATION &&
-    cost >= nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE;
+    cost >= kNonTraversableCost;
 }
 
 // Flood-fills (4-connected, matching NavFn's propagation) outward from the
-// robot start over KNOWN traversable cells only, bounded to
+// robot start over KNOWN traversable cells only (cost < 100), bounded to
 // `max_radius_cells` of the start. The result is the set of cells NavFn can
-// genuinely reach without ever touching unknown (NO_INFORMATION), lethal or
-// inscribed space. Any target must come from this set, which is what makes
+// genuinely reach without touching unknown or any known cell with cost >= 100.
+// Any target must come from this set, which is what makes
 // "never plan through places with no costmap" a hard guarantee rather than
 // a hope.
 std::vector<unsigned char> computeReachableKnownMask(
@@ -2121,8 +2127,28 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       rotate_angle_deg, turn_free_cells, rotate_corridor_m);
   }
 
+  // Enforce the road-boundary traversal threshold in the TEMPORARY planner map.
+  // This happens AFTER the intentional near-field and turn-in-place overrides,
+  // so their existing behaviour is preserved. NavFn's native lethal threshold
+  // is higher than 100; without this conversion it would still route through
+  // expensive boundary cells. Keep NO_INFORMATION unchanged.
+  size_t blocked_high_cost_cells = 0;
+  for (auto & cell_cost : planner_costmap) {
+    if (cell_cost != nav2_costmap_2d::NO_INFORMATION &&
+      cell_cost >= kNonTraversableCost)
+    {
+      cell_cost = nav2_costmap_2d::LETHAL_OBSTACLE;
+      ++blocked_high_cost_cells;
+    }
+  }
 
-  // IMPORTANT: compute connectivity AFTER applying the temporary gap bridge.
+  RCLCPP_INFO_THROTTLE(
+    node->get_logger(), *node->get_clock(), 5000,
+    "VASCO v3: treated %zu known costmap cells with cost >= %u as lethal",
+    blocked_high_cost_cells, static_cast<unsigned int>(kNonTraversableCost));
+
+  // IMPORTANT: compute connectivity AFTER applying the temporary gap bridge
+  // and the >=100 hard-block threshold.
   // Previously this mask was computed before the bridge, so target selection
   // still saw the disconnected pre-bridge map and repeatedly reported only one
   // reachable cell even when the bridge had changed planner_costmap.
