@@ -230,69 +230,8 @@ bool tangentYawAtArcLength(
   return true;
 }
 
-// Finds the furthest point forward along an active OSM segment that:
-//   - is no more than `max_ahead_m` from matched progress in arc-length,
-//   - is no more than `max_ahead_m` from the physical robot start, and
-//   - lies inside the current rolling/global costmap.
-//
-// The search walks backward from the desired lookahead point, so if the
-// requested point is just outside the rolling window we naturally pick
-// the furthest still-usable point rather than treating that as a planning
-// failure.
-bool findForwardInBoundsSegmentTarget(
-  const SegmentGeometry & geom,
-  double matched_s,
-  double max_ahead_m,
-  double robot_x,
-  double robot_y,
-  nav2_costmap_2d::Costmap2D * costmap,
-  double & out_s,
-  double & out_x,
-  double & out_y)
-{
-  if (!costmap || !geom.valid || geom.points.size() < 2 ||
-    geom.cumdist.size() != geom.points.size() ||
-    !std::isfinite(matched_s) || !std::isfinite(max_ahead_m) ||
-    max_ahead_m <= 0.0)
-  {
-    return false;
-  }
-
-  const double lower_s = std::clamp(matched_s, 0.0, geom.length);
-  const double desired_s = std::min(lower_s + max_ahead_m, geom.length);
-  const double resolution = std::max(costmap->getResolution(), 0.01);
-  const double step_m = std::max(0.02, 0.5 * resolution);
-  const double range_tol = std::max(0.05, resolution);
-
-  for (double s = desired_s; s >= lower_s - 1e-9; s -= step_m) {
-    const double sample_s = std::max(lower_s, s);
-
-    if (!pointAtArcLength(
-        geom.points, geom.cumdist, sample_s, out_x, out_y))
-    {
-      continue;
-    }
-
-    if (std::hypot(out_x - robot_x, out_y - robot_y) > max_ahead_m + range_tol) {
-      continue;
-    }
-
-    unsigned int mx = 0;
-    unsigned int my = 0;
-    if (!costmap->worldToMap(out_x, out_y, mx, my)) {
-      continue;
-    }
-
-    out_s = sample_s;
-    return true;
-  }
-
-  return false;
-}
-
-// Fallback used when NO point of the active OSM segment's forward
-// window lies inside the current rolling costmap (OSM line offset from
-// the real road, or the road bends out of the window).
+// Builds the active segment target from the robot pose and OSM direction.
+// The OSM lateral coordinates are deliberately not used as target positions.
 //
 // OSM stays authoritative for ORDER and DIRECTION: the target is built
 // from the robot's own position along the active segment's local
@@ -1311,13 +1250,16 @@ bool VascoV3Navfn::updateRouteProgressLocked()
   const Projection proj = projectOntoPolyline(
     px, py, active.points, active.cumdist, current_segment_search_index_);
 
-  if (!proj.valid || proj.lateral_distance > matched_pose_tolerance_m_) {
-    // Not confidently on the active segment's own geometry right now
-    // (e.g. mid-obstacle detour, or the matched pose has not caught
-    // up yet). Hold progress -- do not reset it, and do not treat
-    // this as completion or as license to jump segments.
+  if (!proj.valid) {
+    // The matched pose could not be projected onto the active segment.
+    // Hold progress; never reset it or skip an ordered segment.
     return false;
   }
+
+  // Deliberately do not gate progress on lateral distance to the OSM
+  // polyline. The matched pose is the robot's road-position anchor;
+  // OSM geometry supplies along-road ordering/progress even when its
+  // mapped lateral position is offset from the physical road.
 
   // Forward-only progress: a projection landing behind previously
   // confirmed progress can never pull it back.
@@ -1868,7 +1810,11 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     double target_x = 0.0;
     double target_y = 0.0;
 
-    if (!findForwardInBoundsSegmentTarget(
+    // OSM is used only to obtain the directed local road tangent and
+    // remaining along-segment distance. Never use an OSM coordinate as
+    // the NavFn target: construct the target ray from the robot's actual
+    // start pose so lateral OSM offsets cannot pull the path off-road.
+    if (!findForwardSegmentFallbackTarget(
         target_geom,
         matched_s,
         route_lookahead_m,
@@ -1879,49 +1825,17 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
         target_x,
         target_y))
     {
-      // No OSM point of the forward window is inside the rolling costmap.
-      // That is NOT a planning failure: keep following the ACTIVE
-      // segment's forward direction and let NavFn find the real road.
-      if (!findForwardSegmentFallbackTarget(
-          target_geom,
-          matched_s,
-          route_lookahead_m,
-          start.pose.position.x,
-          start.pose.position.y,
-          costmap_,
-          active_target_s,
-          target_x,
-          target_y))
-      {
-        RCLCPP_WARN(
-          node->get_logger(),
-          "VASCO v3: no OSM point within %.1f m ahead on active segment "
-          "%zu/%zu is inside the costmap, and no forward local target could "
-          "be built along that segment (remaining length %.2f m); "
-          "reporting planning failure",
-          route_lookahead_m,
-          active_segment_index + 1,
-          num_segments_snapshot,
-          target_geom.length - matched_s);
-
-        return plan;
-      }
-
-      target_is_fallback_ray = true;
-
-      RCLCPP_INFO_THROTTLE(
+      RCLCPP_WARN(
         node->get_logger(),
-        *node->get_clock(),
-        2000,
-        "VASCO v3: OSM segment %zu/%zu is outside the current costmap; "
-        "using a forward local target along the segment direction "
-        "(%.1f m from robot) instead of the OSM point",
+        "VASCO v3: could not build a forward local target along active "
+        "segment %zu/%zu (remaining length %.2f m); reporting planning failure",
         active_segment_index + 1,
         num_segments_snapshot,
-        std::hypot(
-          target_x - start.pose.position.x,
-          target_y - start.pose.position.y));
+        target_geom.length - matched_s);
+      return plan;
     }
+
+    target_is_fallback_ray = true;
 
     target_pose.position.x = target_x;
     target_pose.position.y = target_y;
@@ -2609,108 +2523,10 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     }
   }
 
-  /*
-   * ------------------------------------------------------------
-   * 8. Apply the cached OSM guidance bias.
-   *
-   * This is a SECONDARY effect on top of the segment-target placement
-   * above: it makes NavFn prefer to hug the actual OSM line (case:
-   * road and OSM line coincide) while still letting the live costmap
-   * pull the path onto nearby traversable space when the OSM line is
-   * offset, or around an obstacle sitting on the route (cases: OSM
-   * offset from the physical road; obstacle on the road; grass beside
-   * the road already discouraged by the semantic costmap). It is
-   * bounded so it never overrides lethal obstacle costs, and it never
-   * decides which segment is active -- only how to traverse it.
-   *
-   * The guidance window's bounds are computed directly from the
-   * ordered-route arc lengths (route_segment_start_s_ +
-   * per-segment progress/length) -- never by dividing anything.
-   *
-   * osm_preference_enabled_ only ever gates this soft bias. It never
-   * gates ordered segment progression or target selection above.
-   * ------------------------------------------------------------
-   */
-
-  if (osm_preference_enabled_ &&
-    use_route_progression &&
-    active_segment_index < num_segments_snapshot)
-  {
-    const SegmentGeometry & active_geom = segment_geometry_snapshot[active_segment_index];
-
-    const double window_start_s =
-      segment_start_s_snapshot[active_segment_index] + active_segment_progress_s;
-
-    const double window_end_s =
-      std::min(
-      segment_start_s_snapshot[active_segment_index] + active_geom.length,
-      window_start_s + route_lookahead_m);
-
-    bool need_build = false;
-
-    {
-      std::lock_guard<std::mutex> lock(route_mutex_);
-
-      const double rebuild_threshold_m =
-        std::max(1.0, osm_corridor_width_ * 0.5);
-
-      if (!osm_field_valid_ ||
-        osm_field_route_id_ != route_id_snapshot ||
-        osm_field_segment_index_ != active_segment_index ||
-        osm_field_size_x_ != size_x ||
-        osm_field_size_y_ != size_y ||
-        std::abs(window_end_s - osm_field_window_end_s_) > 1e-6 ||
-        std::abs(window_start_s - osm_field_built_window_start_s_) >
-          rebuild_threshold_m)
-      {
-        need_build = true;
-      }
-    }
-
-    if (need_build) {
-      buildOsmCostField(
-        window_start_s, window_end_s, route_id_snapshot, active_segment_index,
-        size_x, size_y);
-    }
-
-    std::lock_guard<std::mutex> lock(route_mutex_);
-
-    if (osm_field_valid_ &&
-      osm_field_size_x_ == size_x &&
-      osm_field_size_y_ == size_y &&
-      osm_cost_penalty_.size() == planner_costmap.size())
-    {
-      for (unsigned int my = osm_field_min_my_; my <= osm_field_max_my_; ++my) {
-        for (unsigned int mx = osm_field_min_mx_; mx <= osm_field_max_mx_; ++mx) {
-          const size_t i = static_cast<size_t>(my) * size_x + mx;
-
-          const unsigned char live_cost = planner_costmap[i];
-
-          // Unknown is "unobserved", not an OSM-penalized road class.
-          // Preserve NO_INFORMATION exactly; NavFn's allow_unknown setting
-          // decides whether unknown is traversable this cycle.
-          if (live_cost == nav2_costmap_2d::NO_INFORMATION) {
-            continue;
-          }
-
-          // Lethal cells remain lethal: OSM guidance is never allowed
-          // to make an unsafe cell look traversable.
-          if (live_cost >= nav2_costmap_2d::LETHAL_OBSTACLE) {
-            continue;
-          }
-
-          const unsigned char osm_penalty = osm_cost_penalty_[i];
-
-          const int new_cost = static_cast<int>(live_cost) + static_cast<int>(osm_penalty);
-
-          planner_costmap[i] = static_cast<unsigned char>(
-            std::clamp(
-              new_cost, 0,
-              static_cast<int>(nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE) - 1));
-        }
-      }
-    }
-  }
+  // OSM spatial cost bias intentionally removed. The live costmap is the
+  // sole authority for traversability and path costs. OSM contributes only
+  // the active segment's directed tangent and along-segment progress used
+  // to place the local rolling target from the robot's actual pose.
 
   /*
    * ------------------------------------------------------------

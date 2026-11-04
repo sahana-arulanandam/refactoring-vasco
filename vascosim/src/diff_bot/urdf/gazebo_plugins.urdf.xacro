@@ -152,19 +152,20 @@
 
                 <ray>
                         <scan>
-                            <horizontal>
-                                <samples>220</samples>
-                                <resolution>1</resolution>
-                                <min_angle>-3.142</min_angle>
-                                <max_angle>3.142</max_angle>
-                            </horizontal>
-                            <vertical>
-                                <samples>32</samples>
-                                <resolution>1</resolution>
-                                <min_angle>-0.535</min_angle>
-                                <max_angle> 0.186</max_angle>
-                            </vertical>
-                        </scan>
+    <horizontal>
+        <samples>1024</samples>
+        <resolution>1</resolution>
+        <min_angle>-3.14159265</min_angle>
+        <max_angle>3.14159265</max_angle>
+    </horizontal>
+
+    <vertical>
+        <samples>32</samples>
+        <resolution>1</resolution>
+        <min_angle>-0.535</min_angle>
+        <max_angle>0.186</max_angle>
+    </vertical>
+</scan>
 
                         <range>
                             <min>0.3</min>
