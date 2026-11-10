@@ -196,48 +196,11 @@ local_costmap:
       robot_base_frame: base_link
       use_sim_time: True
       rolling_window: true
-      width: 8 # previously 3x3d
+      width: 8 # previously 3x3
       height: 8
       resolution: 0.05
       robot_radius: 0.22
       plugins: ["yolo_costmap_layer"]
-      #plugins: ["yolo_costmap_layer", "inflation_layer"]
-      semantic_segmentation_layer:
-        plugin: "semantic_segmentation_layer::SemanticSegmentationLayer"
-        enabled: True
-        observation_sources: camera
-        camera:
-          segmentation_topic: "/segmentation/mask"
-          confidence_topic: "/segmentation/confidence"
-          labels_topic: "/segmentation/label_info"
-          pointcloud_topic: "/depth_camera/points"
-          observation_persistence: 0.0
-          expected_update_rate: 0.0
-          visualize_tile_map: False
-          use_cost_selection: False
-          max_obstacle_distance: 5.0
-          min_obstacle_distance: 0.3
-          tile_map_decay_time: 2.0
-          class_types: ["traversable", "intermediate", "danger"]
-          traversable:
-            classes: ["sidewalk"]
-            base_cost: 0
-            max_cost: 0
-            mark_confidence: 0
-            samples_to_max_cost: 0
-          intermediate:
-            classes: ["background"]
-            base_cost: 127
-            max_cost: 127
-            mark_confidence: 0
-            samples_to_max_cost: 0
-          danger:
-            classes: ["grass"]
-            base_cost: 254
-            max_cost: 254
-            mark_confidence: 0
-            samples_to_max_cost: 0
-            dominant_priority: False
       yolo_costmap_layer:
         plugin: "yolo_plugin::YoloCostmapLayer"
         enabled: True
@@ -245,10 +208,6 @@ local_costmap:
         costmap_topic: "/road_mask/costmap"
         # Latch the last coherent road grid between perception updates.
         observation_timeout: 0.0
-      inflation_layer:
-        plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.5
       always_send_full_costmap: False
 
 global_costmap:
@@ -265,44 +224,7 @@ global_costmap:
       robot_radius: 0.22
       resolution: 0.05
       track_unknown_space: true
-      plugins: ["yolo_costmap_layer"]
-      #plugins: ["yolo_costmap_layer", "inflation_layer"]
-      semantic_segmentation_layer:
-        plugin: "semantic_segmentation_layer::SemanticSegmentationLayer"
-        enabled: True
-        observation_sources: camera
-        camera:
-          segmentation_topic: "/segmentation/mask"
-          confidence_topic: "/segmentation/confidence"
-          labels_topic: "/segmentation/label_info"
-          pointcloud_topic: "/depth_camera/points"
-          observation_persistence: 0.0
-          expected_update_rate: 0.0
-          visualize_tile_map: False
-          use_cost_selection: True
-          max_obstacle_distance: 5.0
-          min_obstacle_distance: 0.3
-          tile_map_decay_time: 2.0
-          class_types: ["traversable", "intermediate", "danger"]
-          traversable:
-            classes: ["sidewalk"]
-            base_cost: 0
-            max_cost: 0
-            mark_confidence: 0
-            samples_to_max_cost: 0
-          intermediate:
-            classes: ["background"]
-            base_cost: 127
-            max_cost: 127
-            mark_confidence: 0
-            samples_to_max_cost: 0
-          danger:
-            classes: ["grass"]
-            base_cost: 254
-            max_cost: 254
-            mark_confidence: 0
-            samples_to_max_cost: 0
-            dominant_priority: False
+      plugins: ["yolo_costmap_layer", "lidar_obstacle_layer"]
       yolo_costmap_layer:
         plugin: "yolo_plugin::YoloCostmapLayer"
         enabled: True
@@ -310,10 +232,18 @@ global_costmap:
         costmap_topic: "/road_mask/costmap"
         # Do not clear the road band during intermittent YOLO output.
         observation_timeout: 0.0
-      inflation_layer:
-        plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.5 #previously 0.7
+      lidar_obstacle_layer:
+        plugin: "vasco_lidar_obstacle_layer::LidarObstacleLayer"
+        enabled: True
+        pointcloud_topic: "/terrain/non_ground_points"
+        road_mask_topic: "/road_mask/occupancy_grid"
+        observation_timeout: 0.50
+        inflation_radius: 0.40
+        inflation_max_cost: 100
+        inflation_decay: 3.0
+        min_obstacle_height: -0.10
+        max_obstacle_height: 2.0
+        tf_lookup_timeout: 0.10
       always_send_full_costmap: False
       
 map_server:
@@ -348,16 +278,6 @@ planner_server:
       route_lookahead_m: 8.0
       matched_pose_tolerance_m: 2.0
       route_off_corridor_penalty: 180.0
-
-#smoother_server:
-#  ros__parameters:
-#    use_sim_time: True
-#    smoother_plugins: ["simple_smoother"]
-#    simple_smoother:
-#      plugin: "nav2_smoother::SimpleSmoother"
-#      tolerance: 1.0e-10
-#      max_its: 1000
-#      do_refinement: True
       
 smoother_server:
   ros__parameters:

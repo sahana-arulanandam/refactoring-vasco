@@ -479,104 +479,372 @@ inline bool isKnownBad(unsigned char cost)
     cost >= kNonTraversableCost;
 }
 
-// Approximate Euclidean distance from each cell to the nearest known hard
-// boundary/obstacle cost using a two-pass 8-neighbour chamfer transform.
-// Seeds are taken from the original costmap snapshot at
-// >= kNonTraversableCost, before the intentional nearfield/turn overrides.
-// Unknown cells are deliberately NOT treated as boundary seeds: they remain
-// non-traversable under the existing known-only policy, but should not be
-// confused with the graded road edges.
-//
-// Returns clearance in metres, capped at max_distance_m. Complexity is O(N),
-// suitable for rebuilding on each rolling-costmap planning cycle.
-std::vector<float> computeBoundaryClearanceField(
-  const std::vector<unsigned char> & source_costmap,
-  unsigned int size_x,
-  unsigned int size_y,
-  double resolution,
-  double max_distance_m,
-  size_t & out_boundary_cells)
+// A paired cross-section is accepted only when a hard boundary is observed on
+// BOTH sides of the local road direction. A single observed boundary is not
+// enough to define a road centre and therefore must not create a long-range
+// lateral attraction/repulsion field.
+struct BoundaryPairObservation
 {
-  const size_t cell_count = static_cast<size_t>(size_x) * size_y;
-  const float inf = std::numeric_limits<float>::infinity();
-  std::vector<float> distance_cells(cell_count, inf);
-  out_boundary_cells = 0;
+  double s{0.0};
+  double base_x{0.0};
+  double base_y{0.0};
+  double normal_x{0.0};
+  double normal_y{0.0};
+  double lateral_offset_m{0.0};
+  double width_m{0.0};
+  bool frame_valid{false};
+  bool valid{false};
+};
 
-  if (size_x == 0 || size_y == 0 || source_costmap.size() != cell_count ||
-    !std::isfinite(resolution) || resolution <= 0.0)
+struct MedialCenterlineSample
+{
+  double s{0.0};
+  double x{0.0};
+  double y{0.0};
+  double width_m{0.0};
+};
+
+// Search from a reference point along one side of its local normal and return
+// the first known hard boundary cell. Unknown cells are not boundary evidence.
+bool findBoundaryOnNormal(
+  const CostmapSnapshot & snapshot,
+  double base_x,
+  double base_y,
+  double normal_x,
+  double normal_y,
+  double side_sign,
+  double max_search_m,
+  double & out_distance_m,
+  unsigned int & out_mx,
+  unsigned int & out_my)
+{
+  if (!snapshot.valid()) {
+    return false;
+  }
+
+  const double step = std::max(0.5 * snapshot.resolution, 0.025);
+  const double first_sample = 0.5 * snapshot.resolution;
+  unsigned int previous_mx = std::numeric_limits<unsigned int>::max();
+  unsigned int previous_my = std::numeric_limits<unsigned int>::max();
+
+  for (double distance = first_sample;
+    distance <= max_search_m + 1e-9; distance += step)
   {
-    return {};
+    const double wx = base_x + side_sign * normal_x * distance;
+    const double wy = base_y + side_sign * normal_y * distance;
+    unsigned int mx = 0;
+    unsigned int my = 0;
+    if (!snapshot.worldToMap(wx, wy, mx, my)) {
+      continue;
+    }
+    if (mx == previous_mx && my == previous_my) {
+      continue;
+    }
+    previous_mx = mx;
+    previous_my = my;
+
+    if (!isKnownBad(snapshot.getCost(mx, my))) {
+      continue;
+    }
+
+    double boundary_x = 0.0;
+    double boundary_y = 0.0;
+    snapshot.mapToWorld(mx, my, boundary_x, boundary_y);
+    const double signed_projection = side_sign * (
+      (boundary_x - base_x) * normal_x +
+      (boundary_y - base_y) * normal_y);
+    if (signed_projection <= 0.0) {
+      continue;
+    }
+
+    out_distance_m = signed_projection;
+    out_mx = mx;
+    out_my = my;
+    return true;
   }
 
-  // Include known boundary and obstacle costs at the planner's existing hard
-  // threshold. Preserve NO_INFORMATION as a separate state.
-  for (size_t i = 0; i < cell_count; ++i) {
-    const unsigned char cost = source_costmap[i];
-    if (cost != nav2_costmap_2d::NO_INFORMATION &&
-      cost >= kNonTraversableCost)
+  return false;
+}
+
+// Build a medial centreline from paired road-boundary observations along the
+// active directed segment. The OSM geometry supplies only stationing and local
+// direction. The centre position itself comes from the midpoint of the two
+// costmap-observed boundaries, never from the OSM lateral coordinate.
+//
+// A pair must have plausible width and a known-traversable midpoint. The
+// lateral offset and width are averaged over a short longitudinal window, and
+// at least three paired observations are required. Short gaps are therefore
+// bridged smoothly; a long stretch with only one visible boundary produces no
+// centreline preference at all. The original graded costmap values remain in
+// force there, so the planner still avoids the observed edge without chasing it
+// across the entire road.
+std::vector<MedialCenterlineSample> buildPairedBoundaryCenterline(
+  const SegmentGeometry & reference,
+  double start_s,
+  double end_s,
+  const CostmapSnapshot & snapshot,
+  double max_side_search_m,
+  double max_center_offset_m,
+  double min_road_width_m,
+  double max_road_width_m,
+  size_t & out_paired_sections)
+{
+  out_paired_sections = 0;
+  std::vector<MedialCenterlineSample> centerline;
+
+  if (!snapshot.valid() || !reference.valid || reference.points.size() < 2 ||
+    reference.cumdist.size() != reference.points.size())
+  {
+    return centerline;
+  }
+
+  const double s0 = std::clamp(start_s, 0.0, reference.length);
+  const double s1 = std::clamp(end_s, s0, reference.length);
+  if (s1 - s0 < 0.5) {
+    return centerline;
+  }
+
+  const double sample_step = std::clamp(
+    std::max(0.25, 4.0 * snapshot.resolution), 0.25, 0.50);
+  const size_t intervals = std::max<size_t>(
+    2, static_cast<size_t>(std::ceil((s1 - s0) / sample_step)));
+  std::vector<BoundaryPairObservation> observations;
+  observations.reserve(intervals + 1);
+
+  for (size_t i = 0; i <= intervals; ++i) {
+    BoundaryPairObservation observation;
+    observation.s = s0 + (s1 - s0) *
+      static_cast<double>(i) / static_cast<double>(intervals);
+
+    double yaw = 0.0;
+    if (!pointAtArcLength(
+        reference.points, reference.cumdist, observation.s,
+        observation.base_x, observation.base_y) ||
+      !tangentYawAtArcLength(
+        reference.points, reference.cumdist, observation.s, 0.5, yaw))
     {
-      distance_cells[i] = 0.0F;
-      ++out_boundary_cells;
+      observations.push_back(observation);
+      continue;
+    }
+
+    observation.normal_x = -std::sin(yaw);
+    observation.normal_y = std::cos(yaw);
+    observation.frame_valid = true;
+
+    double left_distance = 0.0;
+    double right_distance = 0.0;
+    unsigned int left_mx = 0;
+    unsigned int left_my = 0;
+    unsigned int right_mx = 0;
+    unsigned int right_my = 0;
+
+    const bool have_left = findBoundaryOnNormal(
+      snapshot, observation.base_x, observation.base_y,
+      observation.normal_x, observation.normal_y, 1.0,
+      max_side_search_m, left_distance, left_mx, left_my);
+    const bool have_right = findBoundaryOnNormal(
+      snapshot, observation.base_x, observation.base_y,
+      observation.normal_x, observation.normal_y, -1.0,
+      max_side_search_m, right_distance, right_mx, right_my);
+
+    if (!have_left || !have_right ||
+      (left_mx == right_mx && left_my == right_my))
+    {
+      observations.push_back(observation);
+      continue;
+    }
+
+    const double width = left_distance + right_distance;
+    const double lateral_offset = 0.5 * (left_distance - right_distance);
+    if (!std::isfinite(width) || width < min_road_width_m ||
+      width > max_road_width_m ||
+      std::abs(lateral_offset) > max_center_offset_m)
+    {
+      observations.push_back(observation);
+      continue;
+    }
+
+    const double center_x = observation.base_x +
+      lateral_offset * observation.normal_x;
+    const double center_y = observation.base_y +
+      lateral_offset * observation.normal_y;
+    unsigned int center_mx = 0;
+    unsigned int center_my = 0;
+    if (!snapshot.worldToMap(center_x, center_y, center_mx, center_my) ||
+      !isKnownTraversable(snapshot.getCost(center_mx, center_my)))
+    {
+      observations.push_back(observation);
+      continue;
+    }
+
+    observation.lateral_offset_m = lateral_offset;
+    observation.width_m = width;
+    observation.valid = true;
+    ++out_paired_sections;
+    observations.push_back(observation);
+  }
+
+  // Smooth the measured lateral offset and width along the route station.
+  // Requiring multiple paired sections prevents a single obstacle cell or
+  // transient boundary detection from moving the preferred centreline.
+  constexpr double kSmoothingHalfWindowM = 0.75;
+  constexpr size_t kMinimumPairSupport = 3;
+  centerline.reserve(observations.size());
+
+  for (size_t i = 0; i < observations.size(); ++i) {
+    const auto & current = observations[i];
+    if (!current.frame_valid) {
+      continue;
+    }
+    double offset_sum = 0.0;
+    double width_sum = 0.0;
+    size_t support = 0;
+
+    for (size_t j = 0; j < observations.size(); ++j) {
+      const auto & candidate = observations[j];
+      if (!candidate.valid ||
+        std::abs(candidate.s - current.s) > kSmoothingHalfWindowM)
+      {
+        continue;
+      }
+      offset_sum += candidate.lateral_offset_m;
+      width_sum += candidate.width_m;
+      ++support;
+    }
+
+    if (support < kMinimumPairSupport) {
+      continue;
+    }
+
+    const double smoothed_offset = offset_sum / static_cast<double>(support);
+    const double smoothed_width = width_sum / static_cast<double>(support);
+    MedialCenterlineSample sample;
+    sample.s = current.s;
+    sample.x = current.base_x + smoothed_offset * current.normal_x;
+    sample.y = current.base_y + smoothed_offset * current.normal_y;
+    sample.width_m = smoothed_width;
+    centerline.push_back(sample);
+  }
+
+  return centerline;
+}
+
+// Apply a soft quadratic penalty for lateral distance from the paired-boundary
+// centreline. The penalty is only applied where a reliable two-sided centreline
+// exists. In one-sided or partially observed areas, the original graded road
+// costs and lethal boundary threshold remain the only boundary guidance.
+size_t applyPairedCenterlinePenalty(
+  const std::vector<MedialCenterlineSample> & centerline,
+  const CostmapSnapshot & snapshot,
+  std::vector<unsigned char> & planner_costmap,
+  const std::vector<unsigned char> & exempt_mask,
+  double weight,
+  double max_penalty)
+{
+  if (centerline.size() < 2 || !snapshot.valid() ||
+    planner_costmap.size() != snapshot.costs.size() ||
+    exempt_mask.size() != planner_costmap.size() ||
+    weight <= 0.0 || max_penalty <= 0.0)
+  {
+    return 0;
+  }
+
+  const size_t cell_count = planner_costmap.size();
+  const float infinity = std::numeric_limits<float>::infinity();
+  std::vector<float> penalty_field(cell_count, infinity);
+  const double padding_m = std::max(0.35, snapshot.resolution);
+  constexpr double kMaxCenterlineGapM = 1.0;
+
+  for (size_t i = 1; i < centerline.size(); ++i) {
+    const auto & a = centerline[i - 1];
+    const auto & b = centerline[i];
+    if (b.s - a.s > kMaxCenterlineGapM) {
+      continue;
+    }
+
+    const double vx = b.x - a.x;
+    const double vy = b.y - a.y;
+    const double length_sq = vx * vx + vy * vy;
+    if (length_sq < 1e-8) {
+      continue;
+    }
+
+    const double max_half_width = 0.5 * std::max(a.width_m, b.width_m);
+    const double pad = max_half_width + padding_m;
+    const double min_wx = std::min(a.x, b.x) - pad;
+    const double max_wx = std::max(a.x, b.x) + pad;
+    const double min_wy = std::min(a.y, b.y) - pad;
+    const double max_wy = std::max(a.y, b.y) + pad;
+
+    const int min_x = std::max(0, static_cast<int>(std::floor(
+      (min_wx - snapshot.origin_x) / snapshot.resolution)));
+    const int max_x = std::min(static_cast<int>(snapshot.size_x) - 1,
+      static_cast<int>(std::floor(
+        (max_wx - snapshot.origin_x) / snapshot.resolution)));
+    const int min_y = std::max(0, static_cast<int>(std::floor(
+      (min_wy - snapshot.origin_y) / snapshot.resolution)));
+    const int max_y = std::min(static_cast<int>(snapshot.size_y) - 1,
+      static_cast<int>(std::floor(
+        (max_wy - snapshot.origin_y) / snapshot.resolution)));
+
+    if (min_x > max_x || min_y > max_y) {
+      continue;
+    }
+
+    for (int y = min_y; y <= max_y; ++y) {
+      for (int x = min_x; x <= max_x; ++x) {
+        const size_t index = static_cast<size_t>(y) * snapshot.size_x +
+          static_cast<size_t>(x);
+        if (exempt_mask[index] || !isKnownTraversable(planner_costmap[index])) {
+          continue;
+        }
+
+        double wx = 0.0;
+        double wy = 0.0;
+        snapshot.mapToWorld(
+          static_cast<unsigned int>(x), static_cast<unsigned int>(y), wx, wy);
+        const double t = std::clamp(
+          ((wx - a.x) * vx + (wy - a.y) * vy) / length_sq, 0.0, 1.0);
+        const double qx = a.x + t * vx;
+        const double qy = a.y + t * vy;
+        const double lateral_distance = std::hypot(wx - qx, wy - qy);
+        const double local_half_width = 0.5 * (
+          a.width_m + t * (b.width_m - a.width_m));
+
+        if (lateral_distance > local_half_width + padding_m) {
+          continue;
+        }
+
+        // Cost grows smoothly with squared distance from the medial line.
+        // The nearest centreline segment wins where neighbouring segments
+        // overlap, so costs never accumulate at bends or sample joins.
+        const double penalty = std::min(
+          max_penalty, weight * lateral_distance * lateral_distance);
+        penalty_field[index] = std::min(
+          penalty_field[index], static_cast<float>(penalty));
+      }
     }
   }
 
-  if (out_boundary_cells == 0) {
-    const float fallback = static_cast<float>(
-      std::max(0.0, max_distance_m) / resolution);
-    return std::vector<float>(cell_count, fallback * static_cast<float>(resolution));
-  }
-
-  constexpr float kDiagonal = 1.41421356237F;
-  const float max_cells = static_cast<float>(
-    std::max(0.0, max_distance_m) / resolution);
-
-  // Forward pass: left, up, up-left, up-right.
-  for (unsigned int y = 0; y < size_y; ++y) {
-    for (unsigned int x = 0; x < size_x; ++x) {
-      const size_t idx = static_cast<size_t>(y) * size_x + x;
-      float & d = distance_cells[idx];
-      if (x > 0) {
-        d = std::min(d, distance_cells[idx - 1] + 1.0F);
-      }
-      if (y > 0) {
-        d = std::min(d, distance_cells[idx - size_x] + 1.0F);
-        if (x > 0) {
-          d = std::min(d, distance_cells[idx - size_x - 1] + kDiagonal);
-        }
-        if (x + 1 < size_x) {
-          d = std::min(d, distance_cells[idx - size_x + 1] + kDiagonal);
-        }
-      }
-    }
-  }
-
-  // Reverse pass: right, down, down-right, down-left.
-  for (int y = static_cast<int>(size_y) - 1; y >= 0; --y) {
-    for (int x = static_cast<int>(size_x) - 1; x >= 0; --x) {
-      const size_t idx = static_cast<size_t>(y) * size_x + static_cast<size_t>(x);
-      float & d = distance_cells[idx];
-      if (x + 1 < static_cast<int>(size_x)) {
-        d = std::min(d, distance_cells[idx + 1] + 1.0F);
-      }
-      if (y + 1 < static_cast<int>(size_y)) {
-        d = std::min(d, distance_cells[idx + size_x] + 1.0F);
-        if (x + 1 < static_cast<int>(size_x)) {
-          d = std::min(d, distance_cells[idx + size_x + 1] + kDiagonal);
-        }
-        if (x > 0) {
-          d = std::min(d, distance_cells[idx + size_x - 1] + kDiagonal);
-        }
-      }
-      d = std::min(d, max_cells);
-    }
-  }
-
-  std::vector<float> clearance_m(cell_count, 0.0F);
-  const float resolution_f = static_cast<float>(resolution);
+  size_t penalized_cells = 0;
   for (size_t i = 0; i < cell_count; ++i) {
-    clearance_m[i] = std::min(distance_cells[i], max_cells) * resolution_f;
+    if (!std::isfinite(penalty_field[i]) || exempt_mask[i] ||
+      !isKnownTraversable(planner_costmap[i]))
+    {
+      continue;
+    }
+
+    const int updated_cost = static_cast<int>(planner_costmap[i]) +
+      static_cast<int>(std::lround(penalty_field[i]));
+    const unsigned char bounded_cost = static_cast<unsigned char>(std::min(
+      static_cast<int>(kNonTraversableCost) - 1, updated_cost));
+    if (bounded_cost != planner_costmap[i]) {
+      planner_costmap[i] = bounded_cost;
+      ++penalized_cells;
+    }
   }
-  return clearance_m;
+
+  return penalized_cells;
 }
 
 // Flood-fills (4-connected, matching NavFn's propagation) outward from the
@@ -1002,37 +1270,39 @@ void VascoV3Navfn::configure(
     name_ + ".target_projection_distance_weight",
     4.0);
 
-  // Explicit preference for the medial portion of the traversable road.
-  // The clearance field is measured from known lethal boundary/obstacle
-  // cells; this weight adds a bounded soft cost to cells with low clearance.
-  boundary_clearance_weight_ = node->declare_parameter<double>(
-    name_ + ".boundary_clearance_weight", 3.0);
-  boundary_clearance_max_penalty_ = node->declare_parameter<double>(
-    name_ + ".boundary_clearance_max_penalty", 24.0);
-  boundary_target_search_radius_m_ = node->declare_parameter<double>(
-    name_ + ".boundary_target_search_radius_m", 1.5);
-  boundary_target_max_longitudinal_shift_m_ = node->declare_parameter<double>(
-    name_ + ".boundary_target_max_longitudinal_shift_m", 0.35);
+  // Prefer the middle ONLY when both road boundaries are visible and can
+  // be paired consistently along the active directed segment. This is a
+  // quadratic lateral-deviation penalty in cost units per square metre.
+  boundary_centerline_weight_ = node->declare_parameter<double>(
+    name_ + ".boundary_centerline_weight", 8.0);
+  boundary_centerline_max_penalty_ = node->declare_parameter<double>(
+    name_ + ".boundary_centerline_max_penalty", 24.0);
 
-  if (!std::isfinite(boundary_clearance_weight_)) {
-    boundary_clearance_weight_ = 3.0;
+  if (!std::isfinite(boundary_centerline_weight_)) {
+    boundary_centerline_weight_ = 8.0;
   }
-  boundary_clearance_weight_ = std::clamp(boundary_clearance_weight_, 0.0, 20.0);
-  if (!std::isfinite(boundary_clearance_max_penalty_)) {
-    boundary_clearance_max_penalty_ = 24.0;
+  boundary_centerline_weight_ =
+    std::clamp(boundary_centerline_weight_, 0.0, 30.0);
+  if (!std::isfinite(boundary_centerline_max_penalty_)) {
+    boundary_centerline_max_penalty_ = 24.0;
   }
-  boundary_clearance_max_penalty_ =
-    std::clamp(boundary_clearance_max_penalty_, 0.0, 40.0);
-  if (!std::isfinite(boundary_target_search_radius_m_)) {
-    boundary_target_search_radius_m_ = 1.5;
+  boundary_centerline_max_penalty_ =
+    std::clamp(boundary_centerline_max_penalty_, 0.0, 40.0);
+
+  // Declare the previous parameter names for YAML compatibility, but do not
+  // use them: the old one-sided clearance field and moving target were removed.
+  node->declare_parameter<double>(name_ + ".boundary_clearance_weight", 3.0);
+  node->declare_parameter<double>(name_ + ".boundary_clearance_max_penalty", 24.0);
+  const double legacy_target_search = node->declare_parameter<double>(
+    name_ + ".boundary_target_search_radius_m", 0.0);
+  const double legacy_target_shift = node->declare_parameter<double>(
+    name_ + ".boundary_target_max_longitudinal_shift_m", 0.0);
+  if (legacy_target_search > 0.0 || legacy_target_shift > 0.0) {
+    RCLCPP_WARN(
+      node->get_logger(),
+      "VASCO v3: legacy boundary target-recentering parameters are ignored; "
+      "the rolling target is no longer moved for clearance");
   }
-  boundary_target_search_radius_m_ =
-    std::clamp(boundary_target_search_radius_m_, 0.0, 3.0);
-  if (!std::isfinite(boundary_target_max_longitudinal_shift_m_)) {
-    boundary_target_max_longitudinal_shift_m_ = 0.35;
-  }
-  boundary_target_max_longitudinal_shift_m_ =
-    std::clamp(boundary_target_max_longitudinal_shift_m_, 0.0, 1.0);
 
   // Allow the planner to bridge a short, forward-facing unobserved strip
   // immediately in front of the robot. This models the camera's near-field
@@ -1151,10 +1421,9 @@ route_status_pub_ =
 
   RCLCPP_INFO(
     node->get_logger(),
-    "VASCO v3 boundary clearance: weight=%.2f max_penalty=%.1f "
-    "target_search_radius=%.2f m max_longitudinal_shift=%.2f m",
-    boundary_clearance_weight_, boundary_clearance_max_penalty_,
-    boundary_target_search_radius_m_, boundary_target_max_longitudinal_shift_m_);
+    "VASCO v3 paired-boundary centre preference: weight=%.2f cost/m^2 "
+    "max_penalty=%.1f (target recentering disabled)",
+    boundary_centerline_weight_, boundary_centerline_max_penalty_);
 }
 
 void VascoV3Navfn::cleanup()
@@ -2233,10 +2502,10 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   gap_half_width_m = std::clamp(gap_half_width_m, 0.0, 2.0);
 
   // Cells deliberately opened by the existing near-field / turn-in-place
-  // exceptions are exempt from the new soft clearance penalty. Their current
+  // exceptions are exempt from the paired-centreline preference. Their current
   // semantics remain exactly as before.
-  std::vector<unsigned char> clearance_exempt_mask(planner_costmap.size(), 0);
-  clearance_exempt_mask[start_index] = 1;
+  std::vector<unsigned char> centerline_exempt_mask(planner_costmap.size(), 0);
+  centerline_exempt_mask[start_index] = 1;
 
   size_t forced_free_cells = 0;
   if (gap_tolerance_m > 0.0 && gap_half_width_m > 0.0)
@@ -2271,7 +2540,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
         const size_t idx = static_cast<size_t>(my) * size_x +
           static_cast<size_t>(mx);
-        clearance_exempt_mask[idx] = 1;
+        centerline_exempt_mask[idx] = 1;
         if (planner_costmap[idx] != nav2_costmap_2d::FREE_SPACE) {
           planner_costmap[idx] = nav2_costmap_2d::FREE_SPACE;
           ++forced_free_cells;
@@ -2366,7 +2635,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
           static_cast<size_t>(mx);
         if (planner_costmap[idx] == nav2_costmap_2d::NO_INFORMATION) {
           planner_costmap[idx] = nav2_costmap_2d::FREE_SPACE;
-          clearance_exempt_mask[idx] = 1;
+          centerline_exempt_mask[idx] = 1;
           ++turn_free_cells;
         }
       }
@@ -2399,55 +2668,6 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     node->get_logger(), *node->get_clock(), 5000,
     "VASCO v3: treated %zu known costmap cells with cost >= %u as lethal",
     blocked_high_cost_cells, static_cast<unsigned int>(kNonTraversableCost));
-
-  // ------------------------------------------------------------
-  // Build an explicit clearance field from the hard boundary costs and
-  // add a soft penalty to traversable cells near those boundaries.
-  //
-  // This is an O(N) two-pass distance transform over the original per-call
-  // snapshot, so temporary nearfield/turn overrides cannot erase the boundary
-  // geometry. It does not modify the live costmap and never changes a cell's
-  // traversability: the added penalty is clamped below kNonTraversableCost.
-  // Higher-clearance cells therefore become cheaper to NavFn, encouraging
-  // the path to follow the medial portion of the road through bends.
-  // ------------------------------------------------------------
-  size_t boundary_seed_cells = 0;
-  constexpr double kMaxBoundaryClearanceDistanceM = 8.0;
-  const std::vector<float> boundary_clearance_m = computeBoundaryClearanceField(
-    source_costmap_snapshot, size_x, size_y, resolution,
-    kMaxBoundaryClearanceDistanceM, boundary_seed_cells);
-
-  size_t clearance_penalized_cells = 0;
-  if (boundary_clearance_m.size() == planner_costmap.size() &&
-    boundary_clearance_weight_ > 0.0 && boundary_clearance_max_penalty_ > 0.0)
-  {
-    const double clearance_floor_m = std::max(0.05, 0.5 * resolution);
-    for (size_t i = 0; i < planner_costmap.size(); ++i) {
-      const unsigned char original_cost = planner_costmap[i];
-      if (clearance_exempt_mask[i] || !isKnownTraversable(original_cost)) {
-        continue;
-      }
-
-      const double clearance = std::max(
-        clearance_floor_m, static_cast<double>(boundary_clearance_m[i]));
-      const double penalty = std::min(
-        boundary_clearance_max_penalty_, boundary_clearance_weight_ / clearance);
-      const int penalized_cost = static_cast<int>(original_cost) +
-        static_cast<int>(std::lround(penalty));
-      planner_costmap[i] = static_cast<unsigned char>(std::min(
-        static_cast<int>(kNonTraversableCost) - 1, penalized_cost));
-      if (planner_costmap[i] != original_cost) {
-        ++clearance_penalized_cells;
-      }
-    }
-  }
-
-  RCLCPP_INFO_THROTTLE(
-    node->get_logger(), *node->get_clock(), 3000,
-    "VASCO v3 boundary clearance: %zu boundary cells, penalized %zu traversable cells "
-    "(weight=%.2f, max penalty=%.1f)",
-    boundary_seed_cells, clearance_penalized_cells,
-    boundary_clearance_weight_, boundary_clearance_max_penalty_);
 
   // IMPORTANT: compute connectivity AFTER applying the temporary gap bridge
   // and the configured hard-block threshold.
@@ -2809,92 +3029,6 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     return plan;
   }
 
-  // For any rolling target (active OSM segment or rolling final-goal ray),
-  // keep the target near its current forward station but move it laterally
-  // toward a higher-clearance part of the same connected road corridor. This
-  // prevents a valid target near one side from pulling the complete NavFn path
-  // toward that side. Do not shift the actual final goal or the deliberate
-  // turn-in-place target.
-  if (!target_is_true_goal && !turn_in_place && projected &&
-    boundary_target_search_radius_m_ > 0.0 && boundary_clearance_m.size() == planner_costmap.size())
-  {
-    double anchor_x = 0.0;
-    double anchor_y = 0.0;
-    costmap_snapshot.mapToWorld(target_mx, target_my, anchor_x, anchor_y);
-
-    const int radius_cells = static_cast<int>(std::ceil(
-      boundary_target_search_radius_m_ / resolution));
-    const int min_x = std::max(0, static_cast<int>(target_mx) - radius_cells);
-    const int max_x = std::min(
-      static_cast<int>(size_x) - 1, static_cast<int>(target_mx) + radius_cells);
-    const int min_y = std::max(0, static_cast<int>(target_my) - radius_cells);
-    const int max_y = std::min(
-      static_cast<int>(size_y) - 1, static_cast<int>(target_my) + radius_cells);
-
-    const size_t current_idx = static_cast<size_t>(target_my) * size_x + target_mx;
-    const double current_clearance = static_cast<double>(boundary_clearance_m[current_idx]);
-    double best_score = current_clearance;
-    double best_clearance = current_clearance;
-    unsigned int best_x = target_mx;
-    unsigned int best_y = target_my;
-
-    for (int y = min_y; y <= max_y; ++y) {
-      for (int x = min_x; x <= max_x; ++x) {
-        const size_t idx = static_cast<size_t>(y) * size_x +
-          static_cast<size_t>(x);
-        if (clearance_exempt_mask[idx] || !projection_mask[idx] ||
-          !isKnownTraversable(planner_costmap[idx]))
-        {
-          continue;
-        }
-
-        double wx = 0.0;
-        double wy = 0.0;
-        costmap_snapshot.mapToWorld(
-          static_cast<unsigned int>(x), static_cast<unsigned int>(y), wx, wy);
-        const double dx = wx - anchor_x;
-        const double dy = wy - anchor_y;
-        const double offset = std::hypot(dx, dy);
-        if (offset > boundary_target_search_radius_m_ + 0.5 * resolution) {
-          continue;
-        }
-
-        const double along = dx * projection_dir_x + dy * projection_dir_y;
-        const double lateral = std::abs(-dx * projection_dir_y + dy * projection_dir_x);
-        if (std::abs(along) > boundary_target_max_longitudinal_shift_m_ ||
-          lateral > boundary_target_search_radius_m_)
-        {
-          continue;
-        }
-
-        const double clearance = static_cast<double>(boundary_clearance_m[idx]);
-        // Clearance is the primary objective. Small displacement terms keep
-        // the target at the same route station and avoid needless side-to-side
-        // target chatter when neighbouring cells have nearly equal clearance.
-        const double score = clearance - 0.35 * std::abs(along) - 0.25 * lateral;
-        if (score > best_score + 1e-6) {
-          best_score = score;
-          best_clearance = clearance;
-          best_x = static_cast<unsigned int>(x);
-          best_y = static_cast<unsigned int>(y);
-        }
-      }
-    }
-
-    if (best_x != target_mx || best_y != target_my) {
-      const double old_clearance = current_clearance;
-      target_mx = best_x;
-      target_my = best_y;
-      costmap_snapshot.mapToWorld(
-        target_mx, target_my,
-        target_pose.position.x, target_pose.position.y);
-      RCLCPP_DEBUG(
-        node->get_logger(),
-        "VASCO v3: centred rolling target within %.2f m; clearance %.2f -> %.2f m",
-        boundary_target_search_radius_m_, old_clearance, best_clearance);
-    }
-  }
-
   // Move the world-frame target onto the selected known traversable cell when
   // projection changes the requested cell. A requested UNKNOWN cell cannot be
   // kept as the final planning target.
@@ -2936,6 +3070,65 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       return plan;
     }
   }
+
+  // ------------------------------------------------------------
+  // Apply a stable road-centre preference ONLY where two costmap boundaries
+  // can be paired across the active road. The rolling target has already been
+  // selected and resolved; this field changes the route through the corridor,
+  // never the target itself.
+  //
+  // If only one boundary is visible, no centre is fabricated and no long-range
+  // one-sided repulsion is added. The original graded boundary costs remain
+  // untouched, and cells >= kNonTraversableCost remain lethal.
+  // ------------------------------------------------------------
+  size_t paired_boundary_sections = 0;
+  std::vector<MedialCenterlineSample> medial_centerline;
+  if (!turn_in_place && use_route_progression &&
+    active_segment_index < num_segments_snapshot)
+  {
+    const SegmentGeometry & active_geometry =
+      segment_geometry_snapshot[active_segment_index];
+    const double centerline_start_s = std::max(
+      0.0, active_segment_progress_s - 0.5);
+    const double centerline_end_s = std::min(
+      active_geometry.length,
+      active_segment_progress_s + route_lookahead_m + 0.75);
+    const double configured_pair_search_m =
+      std::isfinite(max_route_deviation_m_) ? max_route_deviation_m_ + 4.0 : 10.0;
+    const double max_side_search_m = std::clamp(
+      configured_pair_search_m, 3.0, 12.0);
+    const double max_center_offset_m = std::clamp(
+      std::isfinite(max_route_deviation_m_) ? max_route_deviation_m_ + 0.5 : 6.5,
+      1.0, 8.0);
+
+    medial_centerline = buildPairedBoundaryCenterline(
+      active_geometry,
+      centerline_start_s,
+      centerline_end_s,
+      costmap_snapshot,
+      max_side_search_m,
+      max_center_offset_m,
+      1.2,   // reject implausibly narrow boundary pairs
+      12.0,  // reject implausibly wide pairs / adjacent-road matches
+      paired_boundary_sections);
+  }
+
+  const size_t centerline_penalized_cells = applyPairedCenterlinePenalty(
+    medial_centerline,
+    costmap_snapshot,
+    planner_costmap,
+    centerline_exempt_mask,
+    boundary_centerline_weight_,
+    boundary_centerline_max_penalty_);
+
+  RCLCPP_INFO_THROTTLE(
+    node->get_logger(), *node->get_clock(), 3000,
+    "VASCO v3 paired-boundary centreline: %zu paired cross-sections, "
+    "%zu smoothed samples, penalized %zu traversable cells "
+    "(weight=%.2f cost/m^2, max=%.1f)",
+    paired_boundary_sections, medial_centerline.size(),
+    centerline_penalized_cells,
+    boundary_centerline_weight_, boundary_centerline_max_penalty_);
 
   // OSM spatial cost bias intentionally removed. The live costmap is the
   // sole authority for traversability and path costs. OSM contributes only

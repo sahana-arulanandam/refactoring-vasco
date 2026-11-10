@@ -1,0 +1,16 @@
+# Add this plugin name to the GLOBAL costmap's plugins list, after yolo_costmap_layer:
+# plugins: ["yolo_costmap_layer", "lidar_obstacle_layer"]
+#
+# Then add this block under global_costmap.global_costmap.ros__parameters:
+lidar_obstacle_layer:
+  plugin: "vasco_lidar_obstacle_layer::LidarObstacleLayer"
+  enabled: True
+  pointcloud_topic: "/terrain/non_ground_points"
+  road_mask_topic: "/road_mask/occupancy_grid"
+  observation_timeout: 0.50
+  inflation_radius: 0.35
+  inflation_max_cost: 89
+  inflation_decay: 3.0
+  min_obstacle_height: -0.10
+  max_obstacle_height: 2.0
+  tf_lookup_timeout: 0.10

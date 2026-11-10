@@ -1,0 +1,1 @@
+/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.sh
