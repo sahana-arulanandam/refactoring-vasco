@@ -42,7 +42,7 @@ def generate_launch_description():
             {
                 "datum_lat": 13.0267685,
                 "datum_lon": 77.5627031,
-                "osm_file": os.path.join(pkg_dir, "config", "baylands_offset.osm"),
+                "osm_file": os.path.join(pkg_dir, "config", "baylands.osm"),
                 "sigma_pos": 12.0,
                 "heading_weight": 0.60,
                 "min_speed": 0.05,

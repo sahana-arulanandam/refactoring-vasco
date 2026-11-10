@@ -312,6 +312,13 @@ void publishRouteStatus(
   bool allow_unknown_{false};
 
   bool osm_preference_enabled_{true};
+
+  // Costmap-derived medial-road preference. These affect only the temporary
+  // planner costmap; they never alter the live costmap or lethal threshold.
+  double boundary_clearance_weight_{3.0};
+  double boundary_clearance_max_penalty_{24.0};
+  double boundary_target_search_radius_m_{1.5};
+  double boundary_target_max_longitudinal_shift_m_{0.35};
 };
 
 }  // namespace vasco_v3_navfn
