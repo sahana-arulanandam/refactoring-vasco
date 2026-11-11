@@ -99,7 +99,7 @@ def generate_launch_description():
                 "/root",
                 "refactoring-vasco",
                 "navigator_ws",
-                "road_seg.pt",
+                "garage-seg.pt",
             ),
         ),
         DeclareLaunchArgument(
