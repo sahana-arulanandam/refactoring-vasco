@@ -3,9 +3,12 @@
 // Fixed VASCO v3 revision: endpoint-target semantics + safest live-costmap target resolution.
 
 #include <algorithm>
+#include <atomic>
+#include <cstdint>
 #include <cstddef>
 #include <cmath>
 #include <limits>
+#include <mutex>
 #include <vector>
 
 #include "nav2_costmap_2d/cost_values.hpp"
@@ -230,93 +233,83 @@ bool tangentYawAtArcLength(
   return true;
 }
 
-// Finds the furthest point forward along an active OSM segment that:
-//   - is no more than `max_ahead_m` from matched progress in arc-length,
-//   - is no more than `max_ahead_m` from the physical robot start, and
-//   - lies inside the current rolling/global costmap.
-//
-// The search walks backward from the desired lookahead point, so if the
-// requested point is just outside the rolling window we naturally pick
-// the furthest still-usable point rather than treating that as a planning
-// failure.
-bool findForwardInBoundsSegmentTarget(
-  const SegmentGeometry & geom,
-  double matched_s,
-  double max_ahead_m,
-  double robot_x,
-  double robot_y,
-  nav2_costmap_2d::Costmap2D * costmap,
-  double & out_s,
-  double & out_x,
-  double & out_y)
+// Immutable input captured briefly under the live Costmap2D mutex.
+// Planning uses this geometry and these bytes together after the mutex is
+// released, so a rolling-window origin update cannot reinterpret old cells.
+struct CostmapSnapshot
 {
-  if (!costmap || !geom.valid || geom.points.size() < 2 ||
-    geom.cumdist.size() != geom.points.size() ||
-    !std::isfinite(matched_s) || !std::isfinite(max_ahead_m) ||
-    max_ahead_m <= 0.0)
+  unsigned int size_x{0};
+  unsigned int size_y{0};
+  double resolution{0.0};
+  double origin_x{0.0};
+  double origin_y{0.0};
+  std::vector<unsigned char> costs;
+
+  bool valid() const
   {
-    return false;
+    return size_x > 0 && size_y > 0 && std::isfinite(resolution) && resolution > 0.0 &&
+           std::isfinite(origin_x) && std::isfinite(origin_y) &&
+           costs.size() == static_cast<size_t>(size_x) * size_y;
   }
 
-  const double lower_s = std::clamp(matched_s, 0.0, geom.length);
-  const double desired_s = std::min(lower_s + max_ahead_m, geom.length);
-  const double resolution = std::max(costmap->getResolution(), 0.01);
-  const double step_m = std::max(0.02, 0.5 * resolution);
-  const double range_tol = std::max(0.05, resolution);
-
-  for (double s = desired_s; s >= lower_s - 1e-9; s -= step_m) {
-    const double sample_s = std::max(lower_s, s);
-
-    if (!pointAtArcLength(
-        geom.points, geom.cumdist, sample_s, out_x, out_y))
+  bool worldToMap(
+    double wx, double wy, unsigned int & mx, unsigned int & my) const
+  {
+    if (!valid() || !std::isfinite(wx) || !std::isfinite(wy) ||
+      wx < origin_x || wy < origin_y)
     {
-      continue;
+      return false;
     }
 
-    if (std::hypot(out_x - robot_x, out_y - robot_y) > max_ahead_m + range_tol) {
-      continue;
+    const double cell_x = (wx - origin_x) / resolution;
+    const double cell_y = (wy - origin_y) / resolution;
+    if (cell_x < 0.0 || cell_y < 0.0 ||
+      cell_x >= static_cast<double>(size_x) ||
+      cell_y >= static_cast<double>(size_y))
+    {
+      return false;
     }
 
-    unsigned int mx = 0;
-    unsigned int my = 0;
-    if (!costmap->worldToMap(out_x, out_y, mx, my)) {
-      continue;
-    }
-
-    out_s = sample_s;
-    return true;
+    mx = static_cast<unsigned int>(cell_x);
+    my = static_cast<unsigned int>(cell_y);
+    return mx < size_x && my < size_y;
   }
 
-  return false;
-}
+  void mapToWorld(unsigned int mx, unsigned int my, double & wx, double & wy) const
+  {
+    wx = origin_x + (static_cast<double>(mx) + 0.5) * resolution;
+    wy = origin_y + (static_cast<double>(my) + 0.5) * resolution;
+  }
 
-// Fallback used when NO point of the active OSM segment's forward
-// window lies inside the current rolling costmap (OSM line offset from
-// the real road, or the road bends out of the window).
-//
-// OSM stays authoritative for ORDER and DIRECTION: the target is built
-// from the robot's own position along the active segment's local
-// directed tangent, never from the final goal and never from another
-// segment. It is capped by both the lookahead horizon and the
-// remaining length of the ACTIVE segment (so it cannot run past the
-// segment end into the next one). NavFn + the live costmap then find
-// the actual drivable path; step 7 projects the point onto known
-// traversable space.
-//
-// out_dir_s receives the arc-length at which the direction was sampled
-// (diagnostics and target yaw).
-bool findForwardSegmentFallbackTarget(
+  unsigned char getCost(unsigned int mx, unsigned int my) const
+  {
+    if (mx >= size_x || my >= size_y || costs.empty()) {
+      return nav2_costmap_2d::NO_INFORMATION;
+    }
+    return costs[static_cast<size_t>(my) * size_x + mx];
+  }
+};
+
+// Builds a target ON the active ordered OSM segment. Unlike the old
+// robot-position + tangent ray, this preserves the segment's actual geometry
+// through bends and turns. The point is later projected onto known,
+// reachable costmap cells, so small OSM/camera offsets remain acceptable.
+// During route recovery the requested point may be behind the robot (for
+// example, after it has driven past a missed intersection); that is deliberate:
+// NavFn must return to the active segment instead of continuing down the wrong
+// branch.
+bool findForwardSegmentRouteTarget(
   const SegmentGeometry & geom,
   double matched_s,
   double max_ahead_m,
   double robot_x,
   double robot_y,
-  nav2_costmap_2d::Costmap2D * costmap,
-  double & out_dir_s,
+  const CostmapSnapshot & costmap,
+  double & out_target_s,
   double & out_x,
   double & out_y)
 {
-  if (!costmap || !geom.valid || geom.points.size() < 2 ||
+  if (!costmap.valid() || !geom.valid || geom.points.size() < 2 ||
     geom.cumdist.size() != geom.points.size() ||
     !std::isfinite(matched_s) || !std::isfinite(max_ahead_m) ||
     max_ahead_m <= 0.0 || !std::isfinite(robot_x) || !std::isfinite(robot_y))
@@ -324,48 +317,50 @@ bool findForwardSegmentFallbackTarget(
     return false;
   }
 
-  const double resolution = std::max(costmap->getResolution(), 0.01);
-  const double step_m = std::max(0.02, 0.5 * resolution);
-
   const double lower_s = std::clamp(matched_s, 0.0, geom.length);
-  const double remaining = geom.length - lower_s;
   const double desired_s = std::min(lower_s + max_ahead_m, geom.length);
+  const double step_m = std::max(0.10, 0.5 * costmap.resolution);
+  const double max_euclidean_range = max_ahead_m + costmap.resolution;
 
-  // Forward direction: segment tangent halfway through the forward window.
-  const double dir_s = lower_s + 0.5 * (desired_s - lower_s);
-  double yaw = 0.0;
-  if (!tangentYawAtArcLength(geom.points, geom.cumdist, dir_s, 1.0, yaw)) {
-    const auto & first = geom.points.front();
-    const auto & last = geom.points.back();
-    if (std::hypot(last.first - first.first, last.second - first.second) <= 1e-6) {
-      return false;
-    }
-    yaw = std::atan2(last.second - first.second, last.first - first.first);
-  }
-
-  const double ux = std::cos(yaw);
-  const double uy = std::sin(yaw);
-
-  // Never aim past the end of the active segment, nor past the horizon.
-  const double d_max = std::min(max_ahead_m, remaining);
-  const double d_min = 2.0 * resolution;
-  if (d_max < d_min) {
-    return false;
-  }
-
-  for (double d = d_max; d >= d_min - 1e-9; d -= step_m) {
-    const double x = robot_x + ux * d;
-    const double y = robot_y + uy * d;
-
+  // Prefer the furthest point in the active segment that is still inside the
+  // current map and within the bounded planning/recovery horizon. Backing up
+  // along this SAME segment is important near a missed turn or a partially
+  // outside rolling-map window.
+  for (double s = desired_s; s >= lower_s - 1e-9; s -= step_m) {
+    const double candidate_s = std::max(lower_s, s);
+    double x = 0.0;
+    double y = 0.0;
     unsigned int mx = 0;
     unsigned int my = 0;
-    if (!costmap->worldToMap(x, y, mx, my)) {
+    if (!pointAtArcLength(geom.points, geom.cumdist, candidate_s, x, y) ||
+      !costmap.worldToMap(x, y, mx, my))
+    {
       continue;
     }
 
+    if (std::hypot(x - robot_x, y - robot_y) > max_euclidean_range) {
+      continue;
+    }
+
+    out_target_s = candidate_s;
     out_x = x;
     out_y = y;
-    out_dir_s = dir_s;
+    return true;
+  }
+
+  // Always test the exact current progress once; the decrementing loop may
+  // step over it due to floating-point rounding.
+  double x = 0.0;
+  double y = 0.0;
+  unsigned int mx = 0;
+  unsigned int my = 0;
+  if (pointAtArcLength(geom.points, geom.cumdist, lower_s, x, y) &&
+    costmap.worldToMap(x, y, mx, my) &&
+    std::hypot(x - robot_x, y - robot_y) <= max_euclidean_range)
+  {
+    out_target_s = lower_s;
+    out_x = x;
+    out_y = y;
     return true;
   }
 
@@ -381,10 +376,10 @@ bool findRollingGoalTarget(
   const geometry_msgs::msg::PoseStamped & start,
   const geometry_msgs::msg::PoseStamped & goal,
   double max_ahead_m,
-  nav2_costmap_2d::Costmap2D * costmap,
+  const CostmapSnapshot & costmap,
   geometry_msgs::msg::Pose & out_pose)
 {
-  if (!costmap || !std::isfinite(max_ahead_m) || max_ahead_m <= 0.0) {
+  if (!costmap.valid() || !std::isfinite(max_ahead_m) || max_ahead_m <= 0.0) {
     return false;
   }
 
@@ -405,14 +400,14 @@ bool findRollingGoalTarget(
     out_pose = goal.pose;
     unsigned int mx = 0;
     unsigned int my = 0;
-    return costmap->worldToMap(out_pose.position.x, out_pose.position.y, mx, my);
+    return costmap.worldToMap(out_pose.position.x, out_pose.position.y, mx, my);
   }
 
   const double target_distance = std::min(max_ahead_m, distance);
   const double ux = dx / distance;
   const double uy = dy / distance;
 
-  const double resolution = std::max(costmap->getResolution(), 0.01);
+  const double resolution = std::max(costmap.resolution, 0.01);
   const double step_m = std::max(0.02, 0.5 * resolution);
   const double range_tol = std::max(0.05, resolution);
 
@@ -423,7 +418,7 @@ bool findRollingGoalTarget(
 
     unsigned int mx = 0;
     unsigned int my = 0;
-    if (!costmap->worldToMap(x, y, mx, my)) {
+    if (!costmap.worldToMap(x, y, mx, my)) {
       continue;
     }
 
@@ -451,6 +446,11 @@ bool findRollingGoalTarget(
   return false;
 }
 
+// A road-boundary cost at or above kNonTraversableCost is a hard traversal
+// limit for this planner. The current configured threshold is 90.
+// NO_INFORMATION remains distinct and is handled by the known-only policy.
+constexpr unsigned char kNonTraversableCost = 90;
+
 // Target semantics are deliberately safety-first:
 //
 //   1. NO_INFORMATION means "unobserved", so it is not a valid driving target.
@@ -458,7 +458,7 @@ bool findRollingGoalTarget(
 //      is traversable and connected to the robot (after the bounded start-gap
 //      bridge, if that exception applies).
 //
-//   2. A known cost >= INSCRIBED_INFLATED_OBSTACLE is not traversable.
+//   2. A known cost >= kNonTraversableCost is not traversable.
 //      Relocation candidates must be confirmed known traversable cells.
 //
 // This lets a distant OSM target guide direction without authorizing travel
@@ -466,20 +466,503 @@ bool findRollingGoalTarget(
 inline bool isKnownTraversable(unsigned char cost)
 {
   return cost != nav2_costmap_2d::NO_INFORMATION &&
-    cost < nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE;
+    cost < kNonTraversableCost;
 }
 
 inline bool isKnownBad(unsigned char cost)
 {
   return cost != nav2_costmap_2d::NO_INFORMATION &&
-    cost >= nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE;
+    cost >= kNonTraversableCost;
+}
+
+// A paired cross-section is accepted only when a hard boundary is observed on
+// BOTH sides of the local road direction. A single observed boundary is not
+// enough to define a road centre and therefore must not create a long-range
+// lateral attraction/repulsion field.
+struct BoundaryPairObservation
+{
+  double s{0.0};
+  double base_x{0.0};
+  double base_y{0.0};
+  double normal_x{0.0};
+  double normal_y{0.0};
+  double lateral_offset_m{0.0};
+  double width_m{0.0};
+  bool frame_valid{false};
+  bool valid{false};
+};
+
+struct MedialCenterlineSample
+{
+  double s{0.0};
+  double x{0.0};
+  double y{0.0};
+  double width_m{0.0};
+};
+
+// Search from a reference point along one side of its local normal and return
+// the first known hard boundary cell. Unknown cells are not boundary evidence.
+bool findBoundaryOnNormal(
+  const CostmapSnapshot & snapshot,
+  double base_x,
+  double base_y,
+  double normal_x,
+  double normal_y,
+  double side_sign,
+  double max_search_m,
+  double & out_distance_m,
+  unsigned int & out_mx,
+  unsigned int & out_my)
+{
+  if (!snapshot.valid()) {
+    return false;
+  }
+
+  const double step = std::max(0.5 * snapshot.resolution, 0.025);
+  const double first_sample = 0.5 * snapshot.resolution;
+  unsigned int previous_mx = std::numeric_limits<unsigned int>::max();
+  unsigned int previous_my = std::numeric_limits<unsigned int>::max();
+
+  for (double distance = first_sample;
+    distance <= max_search_m + 1e-9; distance += step)
+  {
+    const double wx = base_x + side_sign * normal_x * distance;
+    const double wy = base_y + side_sign * normal_y * distance;
+    unsigned int mx = 0;
+    unsigned int my = 0;
+    if (!snapshot.worldToMap(wx, wy, mx, my)) {
+      continue;
+    }
+    if (mx == previous_mx && my == previous_my) {
+      continue;
+    }
+    previous_mx = mx;
+    previous_my = my;
+
+    if (!isKnownBad(snapshot.getCost(mx, my))) {
+      continue;
+    }
+
+    double boundary_x = 0.0;
+    double boundary_y = 0.0;
+    snapshot.mapToWorld(mx, my, boundary_x, boundary_y);
+    const double signed_projection = side_sign * (
+      (boundary_x - base_x) * normal_x +
+      (boundary_y - base_y) * normal_y);
+    if (signed_projection <= 0.0) {
+      continue;
+    }
+
+    out_distance_m = signed_projection;
+    out_mx = mx;
+    out_my = my;
+    return true;
+  }
+
+  return false;
+}
+
+// Build a medial centreline from paired road-boundary observations along the
+// active directed segment. The OSM geometry supplies only stationing and local
+// direction. The centre position itself comes from the midpoint of the two
+// costmap-observed boundaries, never from the OSM lateral coordinate.
+//
+// A pair must have plausible width and a known-traversable midpoint. The
+// lateral offset and width are averaged over a short longitudinal window, and
+// at least three paired observations are required. Short gaps are therefore
+// bridged smoothly; a long stretch with only one visible boundary produces no
+// centreline preference at all. The original graded costmap values remain in
+// force there, so the planner still avoids the observed edge without chasing it
+// across the entire road.
+std::vector<MedialCenterlineSample> buildPairedBoundaryCenterline(
+  const SegmentGeometry & reference,
+  double start_s,
+  double end_s,
+  const CostmapSnapshot & snapshot,
+  double max_side_search_m,
+  double max_center_offset_m,
+  double min_road_width_m,
+  double max_road_width_m,
+  size_t & out_paired_sections)
+{
+  out_paired_sections = 0;
+  std::vector<MedialCenterlineSample> centerline;
+
+  if (!snapshot.valid() || !reference.valid || reference.points.size() < 2 ||
+    reference.cumdist.size() != reference.points.size())
+  {
+    return centerline;
+  }
+
+  const double s0 = std::clamp(start_s, 0.0, reference.length);
+  const double s1 = std::clamp(end_s, s0, reference.length);
+  if (s1 - s0 < 0.5) {
+    return centerline;
+  }
+
+  const double sample_step = std::clamp(
+    std::max(0.25, 4.0 * snapshot.resolution), 0.25, 0.50);
+  const size_t intervals = std::max<size_t>(
+    2, static_cast<size_t>(std::ceil((s1 - s0) / sample_step)));
+  std::vector<BoundaryPairObservation> observations;
+  observations.reserve(intervals + 1);
+
+  for (size_t i = 0; i <= intervals; ++i) {
+    BoundaryPairObservation observation;
+    observation.s = s0 + (s1 - s0) *
+      static_cast<double>(i) / static_cast<double>(intervals);
+
+    double yaw = 0.0;
+    if (!pointAtArcLength(
+        reference.points, reference.cumdist, observation.s,
+        observation.base_x, observation.base_y) ||
+      !tangentYawAtArcLength(
+        reference.points, reference.cumdist, observation.s, 0.5, yaw))
+    {
+      observations.push_back(observation);
+      continue;
+    }
+
+    observation.normal_x = -std::sin(yaw);
+    observation.normal_y = std::cos(yaw);
+    observation.frame_valid = true;
+
+    double left_distance = 0.0;
+    double right_distance = 0.0;
+    unsigned int left_mx = 0;
+    unsigned int left_my = 0;
+    unsigned int right_mx = 0;
+    unsigned int right_my = 0;
+
+    const bool have_left = findBoundaryOnNormal(
+      snapshot, observation.base_x, observation.base_y,
+      observation.normal_x, observation.normal_y, 1.0,
+      max_side_search_m, left_distance, left_mx, left_my);
+    const bool have_right = findBoundaryOnNormal(
+      snapshot, observation.base_x, observation.base_y,
+      observation.normal_x, observation.normal_y, -1.0,
+      max_side_search_m, right_distance, right_mx, right_my);
+
+    if (!have_left || !have_right ||
+      (left_mx == right_mx && left_my == right_my))
+    {
+      observations.push_back(observation);
+      continue;
+    }
+
+    const double width = left_distance + right_distance;
+    const double lateral_offset = 0.5 * (left_distance - right_distance);
+    if (!std::isfinite(width) || width < min_road_width_m ||
+      width > max_road_width_m ||
+      std::abs(lateral_offset) > max_center_offset_m)
+    {
+      observations.push_back(observation);
+      continue;
+    }
+
+    const double center_x = observation.base_x +
+      lateral_offset * observation.normal_x;
+    const double center_y = observation.base_y +
+      lateral_offset * observation.normal_y;
+    unsigned int center_mx = 0;
+    unsigned int center_my = 0;
+    if (!snapshot.worldToMap(center_x, center_y, center_mx, center_my) ||
+      !isKnownTraversable(snapshot.getCost(center_mx, center_my)))
+    {
+      observations.push_back(observation);
+      continue;
+    }
+
+    observation.lateral_offset_m = lateral_offset;
+    observation.width_m = width;
+    observation.valid = true;
+    ++out_paired_sections;
+    observations.push_back(observation);
+  }
+
+  // Smooth the measured lateral offset and width along the route station.
+  // Requiring multiple paired sections prevents a single obstacle cell or
+  // transient boundary detection from moving the preferred centreline.
+  constexpr double kSmoothingHalfWindowM = 0.75;
+  constexpr size_t kMinimumPairSupport = 3;
+  centerline.reserve(observations.size());
+
+  for (size_t i = 0; i < observations.size(); ++i) {
+    const auto & current = observations[i];
+    if (!current.frame_valid) {
+      continue;
+    }
+    double offset_sum = 0.0;
+    double width_sum = 0.0;
+    size_t support = 0;
+
+    for (size_t j = 0; j < observations.size(); ++j) {
+      const auto & candidate = observations[j];
+      if (!candidate.valid ||
+        std::abs(candidate.s - current.s) > kSmoothingHalfWindowM)
+      {
+        continue;
+      }
+      offset_sum += candidate.lateral_offset_m;
+      width_sum += candidate.width_m;
+      ++support;
+    }
+
+    if (support < kMinimumPairSupport) {
+      continue;
+    }
+
+    const double smoothed_offset = offset_sum / static_cast<double>(support);
+    const double smoothed_width = width_sum / static_cast<double>(support);
+    MedialCenterlineSample sample;
+    sample.s = current.s;
+    sample.x = current.base_x + smoothed_offset * current.normal_x;
+    sample.y = current.base_y + smoothed_offset * current.normal_y;
+    sample.width_m = smoothed_width;
+    centerline.push_back(sample);
+  }
+
+  return centerline;
+}
+
+// Apply a soft quadratic penalty for lateral distance from the paired-boundary
+// centreline. The penalty is only applied where a reliable two-sided centreline
+// exists. In one-sided or partially observed areas, the original graded road
+// costs and lethal boundary threshold remain the only boundary guidance.
+size_t applyPairedCenterlinePenalty(
+  const std::vector<MedialCenterlineSample> & centerline,
+  const CostmapSnapshot & snapshot,
+  std::vector<unsigned char> & planner_costmap,
+  const std::vector<unsigned char> & exempt_mask,
+  double weight,
+  double max_penalty)
+{
+  if (centerline.size() < 2 || !snapshot.valid() ||
+    planner_costmap.size() != snapshot.costs.size() ||
+    exempt_mask.size() != planner_costmap.size() ||
+    weight <= 0.0 || max_penalty <= 0.0)
+  {
+    return 0;
+  }
+
+  const size_t cell_count = planner_costmap.size();
+  const float infinity = std::numeric_limits<float>::infinity();
+  std::vector<float> penalty_field(cell_count, infinity);
+  const double padding_m = std::max(0.35, snapshot.resolution);
+  constexpr double kMaxCenterlineGapM = 1.0;
+
+  for (size_t i = 1; i < centerline.size(); ++i) {
+    const auto & a = centerline[i - 1];
+    const auto & b = centerline[i];
+    if (b.s - a.s > kMaxCenterlineGapM) {
+      continue;
+    }
+
+    const double vx = b.x - a.x;
+    const double vy = b.y - a.y;
+    const double length_sq = vx * vx + vy * vy;
+    if (length_sq < 1e-8) {
+      continue;
+    }
+
+    const double max_half_width = 0.5 * std::max(a.width_m, b.width_m);
+    const double pad = max_half_width + padding_m;
+    const double min_wx = std::min(a.x, b.x) - pad;
+    const double max_wx = std::max(a.x, b.x) + pad;
+    const double min_wy = std::min(a.y, b.y) - pad;
+    const double max_wy = std::max(a.y, b.y) + pad;
+
+    const int min_x = std::max(0, static_cast<int>(std::floor(
+      (min_wx - snapshot.origin_x) / snapshot.resolution)));
+    const int max_x = std::min(static_cast<int>(snapshot.size_x) - 1,
+      static_cast<int>(std::floor(
+        (max_wx - snapshot.origin_x) / snapshot.resolution)));
+    const int min_y = std::max(0, static_cast<int>(std::floor(
+      (min_wy - snapshot.origin_y) / snapshot.resolution)));
+    const int max_y = std::min(static_cast<int>(snapshot.size_y) - 1,
+      static_cast<int>(std::floor(
+        (max_wy - snapshot.origin_y) / snapshot.resolution)));
+
+    if (min_x > max_x || min_y > max_y) {
+      continue;
+    }
+
+    for (int y = min_y; y <= max_y; ++y) {
+      for (int x = min_x; x <= max_x; ++x) {
+        const size_t index = static_cast<size_t>(y) * snapshot.size_x +
+          static_cast<size_t>(x);
+        if (exempt_mask[index] || !isKnownTraversable(planner_costmap[index])) {
+          continue;
+        }
+
+        double wx = 0.0;
+        double wy = 0.0;
+        snapshot.mapToWorld(
+          static_cast<unsigned int>(x), static_cast<unsigned int>(y), wx, wy);
+        const double t = std::clamp(
+          ((wx - a.x) * vx + (wy - a.y) * vy) / length_sq, 0.0, 1.0);
+        const double qx = a.x + t * vx;
+        const double qy = a.y + t * vy;
+        const double lateral_distance = std::hypot(wx - qx, wy - qy);
+        const double local_half_width = 0.5 * (
+          a.width_m + t * (b.width_m - a.width_m));
+
+        if (lateral_distance > local_half_width + padding_m) {
+          continue;
+        }
+
+        // Cost grows smoothly with squared distance from the medial line.
+        // The nearest centreline segment wins where neighbouring segments
+        // overlap, so costs never accumulate at bends or sample joins.
+        const double penalty = std::min(
+          max_penalty, weight * lateral_distance * lateral_distance);
+        penalty_field[index] = std::min(
+          penalty_field[index], static_cast<float>(penalty));
+      }
+    }
+  }
+
+  size_t penalized_cells = 0;
+  for (size_t i = 0; i < cell_count; ++i) {
+    if (!std::isfinite(penalty_field[i]) || exempt_mask[i] ||
+      !isKnownTraversable(planner_costmap[i]))
+    {
+      continue;
+    }
+
+    const int updated_cost = static_cast<int>(planner_costmap[i]) +
+      static_cast<int>(std::lround(penalty_field[i]));
+    const unsigned char bounded_cost = static_cast<unsigned char>(std::min(
+      static_cast<int>(kNonTraversableCost) - 1, updated_cost));
+    if (bounded_cost != planner_costmap[i]) {
+      planner_costmap[i] = bounded_cost;
+      ++penalized_cells;
+    }
+  }
+
+  return penalized_cells;
+}
+
+// Adds a symmetric clearance preference away from ALL known hard-cost cells
+// (camera road boundaries and LiDAR obstacle cores). A two-pass 8-neighbour
+// chamfer distance transform is linear in the costmap size. Because distance
+// is measured from every hard boundary/obstacle seed, both sides of a road
+// contribute equally: the middle of a bounded corridor generally has the
+// greatest clearance, rather than a one-sided normal search pulling the path
+// toward one particular edge.
+size_t applyBoundaryClearancePenalty(
+  const CostmapSnapshot & snapshot,
+  std::vector<unsigned char> & planner_costmap,
+  const std::vector<unsigned char> & exempt_mask,
+  double weight,
+  double decay_m,
+  double max_penalty)
+{
+  if (!snapshot.valid() || planner_costmap.size() != snapshot.costs.size() ||
+    exempt_mask.size() != planner_costmap.size() ||
+    !std::isfinite(weight) || weight <= 0.0 ||
+    !std::isfinite(decay_m) || decay_m <= 0.0 ||
+    !std::isfinite(max_penalty) || max_penalty <= 0.0)
+  {
+    return 0;
+  }
+
+  const unsigned int size_x = snapshot.size_x;
+  const unsigned int size_y = snapshot.size_y;
+  const size_t cell_count = snapshot.costs.size();
+  const float infinity = std::numeric_limits<float>::max() / 4.0F;
+  const float axial = static_cast<float>(snapshot.resolution);
+  const float diagonal = static_cast<float>(snapshot.resolution * std::sqrt(2.0));
+  std::vector<float> distance(cell_count, infinity);
+  size_t seed_count = 0;
+
+  for (size_t i = 0; i < cell_count; ++i) {
+    const unsigned char source = snapshot.costs[i];
+    if (source != nav2_costmap_2d::NO_INFORMATION &&
+      source >= kNonTraversableCost)
+    {
+      distance[i] = 0.0F;
+      ++seed_count;
+    }
+  }
+
+  if (seed_count == 0) {
+    return 0;
+  }
+
+  // Forward pass: left, up, and the two upper diagonals.
+  for (unsigned int y = 0; y < size_y; ++y) {
+    for (unsigned int x = 0; x < size_x; ++x) {
+      const size_t idx = static_cast<size_t>(y) * size_x + x;
+      float best = distance[idx];
+      if (x > 0) {
+        best = std::min(best, distance[idx - 1] + axial);
+      }
+      if (y > 0) {
+        best = std::min(best, distance[idx - size_x] + axial);
+        if (x > 0) {
+          best = std::min(best, distance[idx - size_x - 1] + diagonal);
+        }
+        if (x + 1 < size_x) {
+          best = std::min(best, distance[idx - size_x + 1] + diagonal);
+        }
+      }
+      distance[idx] = best;
+    }
+  }
+
+  // Backward pass: right, down, and the two lower diagonals.
+  for (int y = static_cast<int>(size_y) - 1; y >= 0; --y) {
+    for (int x = static_cast<int>(size_x) - 1; x >= 0; --x) {
+      const size_t idx = static_cast<size_t>(y) * size_x + static_cast<size_t>(x);
+      float best = distance[idx];
+      if (x + 1 < static_cast<int>(size_x)) {
+        best = std::min(best, distance[idx + 1] + axial);
+      }
+      if (y + 1 < static_cast<int>(size_y)) {
+        best = std::min(best, distance[idx + size_x] + axial);
+        if (x > 0) {
+          best = std::min(best, distance[idx + size_x - 1] + diagonal);
+        }
+        if (x + 1 < static_cast<int>(size_x)) {
+          best = std::min(best, distance[idx + size_x + 1] + diagonal);
+        }
+      }
+      distance[idx] = best;
+    }
+  }
+
+  size_t penalized_cells = 0;
+  for (size_t i = 0; i < cell_count; ++i) {
+    if (exempt_mask[i] || !isKnownTraversable(planner_costmap[i]) ||
+      !std::isfinite(distance[i]) || distance[i] >= infinity * 0.5F)
+    {
+      continue;
+    }
+
+    // Exponential decay gives a smooth preference that is strongest beside a
+    // hard edge/obstacle and fades with distance. It never changes a cell into
+    // a lethal cell; the existing >=90 hard threshold remains authoritative.
+    const double clearance_m = static_cast<double>(distance[i]);
+    const double penalty = std::min(
+      max_penalty, weight * std::exp(-clearance_m / decay_m));
+    const int updated = static_cast<int>(planner_costmap[i]) +
+      static_cast<int>(std::lround(penalty));
+    const unsigned char bounded = static_cast<unsigned char>(std::min(
+      static_cast<int>(kNonTraversableCost) - 1, updated));
+    if (bounded != planner_costmap[i]) {
+      planner_costmap[i] = bounded;
+      ++penalized_cells;
+    }
+  }
+
+  return penalized_cells;
 }
 
 // Flood-fills (4-connected, matching NavFn's propagation) outward from the
-// robot start over KNOWN traversable cells only, bounded to
-// `max_radius_cells` of the start. The result is the set of cells NavFn can
-// genuinely reach without ever touching unknown (NO_INFORMATION), lethal or
-// inscribed space. Any target must come from this set, which is what makes
+// robot start over KNOWN traversable cells only, bounded to `max_radius_cells`.
+// The result excludes unknown and known cells at or above the hard threshold.
+// Any target must come from this set, which is what makes
 // "never plan through places with no costmap" a hard guarantee rather than
 // a hope.
 std::vector<unsigned char> computeReachableKnownMask(
@@ -548,7 +1031,7 @@ std::vector<unsigned char> computeReachableKnownMask(
   return mask;
 }
 
-// Search a bounded disk for a confirmed, known traversable cell. 
+// Search a bounded disk for a confirmed, known traversable cell.
 // Candidates are ranked by:
 //   - a small distance term (stay near the requested point), and
 //   - the live cost (prefer road interior / lower obstacle inflation),
@@ -699,7 +1182,9 @@ inline double dist2d(const Point2 & a, const Point2 & b)
 
 std::vector<Point2> sanitizePathPoints(
   const std::vector<Point2> & raw,
-  double min_spacing)
+  double min_spacing,
+  std::vector<Point2> * after_spacing = nullptr,
+  std::vector<Point2> * after_cusp_removal = nullptr)
 {
   // 1. Drop non-finite points.
   std::vector<Point2> pts;
@@ -710,6 +1195,12 @@ std::vector<Point2> sanitizePathPoints(
     }
   }
   if (pts.size() < 2) {
+    if (after_spacing != nullptr) {
+      *after_spacing = pts;
+    }
+    if (after_cusp_removal != nullptr) {
+      *after_cusp_removal = pts;
+    }
     return pts;
   }
 
@@ -739,6 +1230,11 @@ std::vector<Point2> sanitizePathPoints(
     // else: whole path collapses to a single point (start == target).
   }
 
+  // Diagnostic snapshot: after minimum-spacing filtering, before cusp removal.
+  if (after_spacing != nullptr) {
+    *after_spacing = out;
+  }
+
   // 3. Remove spikes / cusps: a point where the path turns back on
   //    itself by more than ~120 degrees.
   bool changed = true;
@@ -760,6 +1256,11 @@ std::vector<Point2> sanitizePathPoints(
         break;
       }
     }
+  }
+
+  // Diagnostic snapshot: after cusp removal, before any short-path resampling.
+  if (after_cusp_removal != nullptr) {
+    *after_cusp_removal = out;
   }
 
   // 4. Very short polylines (2-3 points) are resampled to 4 evenly
@@ -881,6 +1382,75 @@ void VascoV3Navfn::configure(
     name_ + ".target_projection_distance_weight",
     4.0);
 
+  // Prefer the middle ONLY when both road boundaries are visible and can
+  // be paired consistently along the active directed segment. This is a
+  // quadratic lateral-deviation penalty in cost units per square metre.
+  boundary_centerline_weight_ = node->declare_parameter<double>(
+    name_ + ".boundary_centerline_weight", 12.0);
+  boundary_centerline_max_penalty_ = node->declare_parameter<double>(
+    name_ + ".boundary_centerline_max_penalty", 32.0);
+
+  if (!std::isfinite(boundary_centerline_weight_)) {
+    boundary_centerline_weight_ = 12.0;
+  }
+  boundary_centerline_weight_ =
+    std::clamp(boundary_centerline_weight_, 0.0, 40.0);
+  if (!std::isfinite(boundary_centerline_max_penalty_)) {
+    boundary_centerline_max_penalty_ = 32.0;
+  }
+  boundary_centerline_max_penalty_ =
+    std::clamp(boundary_centerline_max_penalty_, 0.0, 45.0);
+
+  // Symmetric clearance preference from hard camera boundaries and LiDAR
+  // obstacle cores. Existing graded costmap inflation remains in the map;
+  // this adds a smooth secondary cost for cells too close to those hard seeds.
+  boundary_clearance_weight_ = node->declare_parameter<double>(
+    name_ + ".boundary_clearance_weight", 32.0);
+  boundary_clearance_decay_m_ = node->declare_parameter<double>(
+    name_ + ".boundary_clearance_decay_m", 0.80);
+  boundary_clearance_max_penalty_ = node->declare_parameter<double>(
+    name_ + ".boundary_clearance_max_penalty", 38.0);
+
+  if (!std::isfinite(boundary_clearance_weight_)) {
+    boundary_clearance_weight_ = 32.0;
+  }
+  boundary_clearance_weight_ = std::clamp(boundary_clearance_weight_, 0.0, 50.0);
+  if (!std::isfinite(boundary_clearance_decay_m_)) {
+    boundary_clearance_decay_m_ = 0.80;
+  }
+  boundary_clearance_decay_m_ = std::clamp(boundary_clearance_decay_m_, 0.15, 3.0);
+  if (!std::isfinite(boundary_clearance_max_penalty_)) {
+    boundary_clearance_max_penalty_ = 38.0;
+  }
+  boundary_clearance_max_penalty_ =
+    std::clamp(boundary_clearance_max_penalty_, 0.0, 50.0);
+
+  route_endpoint_capture_radius_m_ = node->declare_parameter<double>(
+    name_ + ".route_endpoint_capture_radius_m", 1.25);
+  if (!std::isfinite(route_endpoint_capture_radius_m_)) {
+    route_endpoint_capture_radius_m_ = 1.25;
+  }
+  route_endpoint_capture_radius_m_ =
+    std::clamp(route_endpoint_capture_radius_m_, 0.25, 3.0);
+
+  route_recovery_horizon_m_ = node->declare_parameter<double>(
+    name_ + ".route_recovery_horizon_m", 12.0);
+  if (!std::isfinite(route_recovery_horizon_m_)) {
+    route_recovery_horizon_m_ = 12.0;
+  }
+  route_recovery_horizon_m_ =
+    std::clamp(route_recovery_horizon_m_, 8.0, 20.0);
+  const double legacy_target_search = node->declare_parameter<double>(
+    name_ + ".boundary_target_search_radius_m", 0.0);
+  const double legacy_target_shift = node->declare_parameter<double>(
+    name_ + ".boundary_target_max_longitudinal_shift_m", 0.0);
+  if (legacy_target_search > 0.0 || legacy_target_shift > 0.0) {
+    RCLCPP_WARN(
+      node->get_logger(),
+      "VASCO v3: legacy boundary target-recentering parameters are ignored; "
+      "the rolling target is no longer moved for clearance");
+  }
+
   // Allow the planner to bridge a short, forward-facing unobserved strip
   // immediately in front of the robot. This models the camera's near-field
   // blind gap without treating all unknown space as free. Only NO_INFORMATION
@@ -995,6 +1565,21 @@ route_status_pub_ =
     matched_pose_tolerance_m_,
     max_route_deviation_m_,
     configured_route_lookahead_m);
+
+  RCLCPP_INFO(
+    node->get_logger(),
+    "VASCO v3 paired-boundary centre preference: weight=%.2f cost/m^2 "
+    "max_penalty=%.1f (target recentering disabled)",
+    boundary_centerline_weight_, boundary_centerline_max_penalty_);
+
+  RCLCPP_INFO(
+    node->get_logger(),
+    "VASCO v3 route recovery: lateral capture=%.2f m, endpoint capture=%.2f m, "
+    "recovery horizon=%.1f m; symmetric boundary clearance weight=%.1f, "
+    "decay=%.2f m, max_penalty=%.1f",
+    matched_pose_tolerance_m_, route_endpoint_capture_radius_m_,
+    route_recovery_horizon_m_, boundary_clearance_weight_,
+    boundary_clearance_decay_m_, boundary_clearance_max_penalty_);
 }
 
 void VascoV3Navfn::cleanup()
@@ -1050,6 +1635,7 @@ void VascoV3Navfn::resetRouteProgressLocked()
   current_segment_progress_s_ = 0.0;
   current_segment_search_index_ = 0;
   have_progress_ = false;
+  route_recovery_active_ = false;
 
   // Any cached guidance field was built against the previous route's
   // progress/active segment and is no longer meaningful.
@@ -1311,11 +1897,28 @@ bool VascoV3Navfn::updateRouteProgressLocked()
   const Projection proj = projectOntoPolyline(
     px, py, active.points, active.cumdist, current_segment_search_index_);
 
-  if (!proj.valid || proj.lateral_distance > matched_pose_tolerance_m_) {
-    // Not confidently on the active segment's own geometry right now
-    // (e.g. mid-obstacle detour, or the matched pose has not caught
-    // up yet). Hold progress -- do not reset it, and do not treat
-    // this as completion or as license to jump segments.
+  if (!proj.valid) {
+    // The matched pose could not be projected onto the active segment.
+    // Hold progress and request recovery toward the active route segment;
+    // never reset it or skip an ordered segment.
+    route_recovery_active_ = true;
+    return false;
+  }
+
+  // Route progress is only trusted while the matched pose remains inside the
+  // active segment's capture corridor. Without this gate, a robot pushed onto
+  // a parallel/wrong branch can be projected onto the clamped segment endpoint
+  // and falsely consume the turn it has not actually reached.
+  if (proj.lateral_distance > matched_pose_tolerance_m_) {
+    route_recovery_active_ = true;
+    if (auto node = node_.lock()) {
+      RCLCPP_WARN_THROTTLE(
+        node->get_logger(), *node->get_clock(), 2000,
+        "VASCO route recovery: matched pose is %.2f m from active segment %zu/%zu "
+        "(capture limit %.2f m); holding ordered progress",
+        proj.lateral_distance, current_segment_index_ + 1,
+        num_route_segments_, matched_pose_tolerance_m_);
+    }
     return false;
   }
 
@@ -1327,8 +1930,31 @@ bool VascoV3Navfn::updateRouteProgressLocked()
 
   have_progress_ = true;
 
-  const bool segment_complete =
+  const double endpoint_distance = std::hypot(
+    px - active.points.back().first,
+    py - active.points.back().second);
+  const bool segment_progress_reached_end =
     current_segment_progress_s_ >= (active.length - matched_pose_tolerance_m_);
+  const bool endpoint_captured =
+    endpoint_distance <= route_endpoint_capture_radius_m_;
+  const bool segment_complete = segment_progress_reached_end && endpoint_captured;
+
+  // A pose that has reached the end station but is not physically near the
+  // endpoint is a missed-turn/rejoin case. Keep the incoming segment active;
+  // createPlan() will aim back at its actual geometry instead of advancing.
+  route_recovery_active_ = segment_progress_reached_end && !endpoint_captured;
+
+  if (route_recovery_active_) {
+    if (auto node = node_.lock()) {
+      RCLCPP_WARN_THROTTLE(
+        node->get_logger(), *node->get_clock(), 2000,
+        "VASCO route recovery: active segment %zu/%zu is at its end station, "
+        "but endpoint distance is %.2f m (capture radius %.2f m); retaining "
+        "the segment and routing back to its endpoint",
+        current_segment_index_ + 1, num_route_segments_, endpoint_distance,
+        route_endpoint_capture_radius_m_);
+    }
+  }
 
   if (segment_complete) {
     // Advance AT MOST ONE ordered segment per call -- never a
@@ -1336,6 +1962,7 @@ bool VascoV3Navfn::updateRouteProgressLocked()
     current_segment_index_ += 1;
     current_segment_progress_s_ = 0.0;
     current_segment_search_index_ = 0;
+    route_recovery_active_ = false;
 
     // The cached guidance field described the segment we just left.
     osm_field_valid_ = false;
@@ -1652,6 +2279,10 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 {
   nav_msgs::msg::Path plan;
 
+  static std::atomic<std::uint64_t> diagnostic_plan_sequence{0};
+  const std::uint64_t diagnostic_plan_id =
+    diagnostic_plan_sequence.fetch_add(1, std::memory_order_relaxed) + 1;
+
   auto node = node_.lock();
 
   if (!node || !costmap_ || !navfn_) {
@@ -1666,21 +2297,62 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   if (!std::isfinite(route_lookahead_m) || route_lookahead_m <= 0.0) {
     route_lookahead_m = 8.0;
   }
+  double configured_recovery_horizon_m = route_recovery_horizon_m_;
+  node->get_parameter(
+    name_ + ".route_recovery_horizon_m", configured_recovery_horizon_m);
+  if (!std::isfinite(configured_recovery_horizon_m)) {
+    configured_recovery_horizon_m = 12.0;
+  }
+  configured_recovery_horizon_m = std::clamp(
+    configured_recovery_horizon_m,
+    route_lookahead_m,
+    std::max(20.0, route_lookahead_m));
 
   /*
    * ------------------------------------------------------------
-   * 1. Convert start to map cells.
+   * 1. Take one internally consistent costmap snapshot.
    *
-   * The NavFn target (goal cell) is resolved further down, since it
-   * is normally the end of the currently active ordered OSM segment,
-   * not the final goal.
+   * Hold the live costmap mutex only while copying its metadata and bytes.
+   * The live rolling costmap remains free to update during the subsequent
+   * planning work. All world/map conversions below use this snapshot.
    * ------------------------------------------------------------
    */
 
-  unsigned int start_mx;
-  unsigned int start_my;
+  CostmapSnapshot costmap_snapshot;
+  {
+    std::unique_lock<nav2_costmap_2d::Costmap2D::mutex_t> costmap_lock(
+      *(costmap_->getMutex()));
 
-  if (!costmap_->worldToMap(
+    costmap_snapshot.size_x = costmap_->getSizeInCellsX();
+    costmap_snapshot.size_y = costmap_->getSizeInCellsY();
+    costmap_snapshot.resolution = costmap_->getResolution();
+    costmap_snapshot.origin_x = costmap_->getOriginX();
+    costmap_snapshot.origin_y = costmap_->getOriginY();
+
+    const size_t cell_count =
+      static_cast<size_t>(costmap_snapshot.size_x) * costmap_snapshot.size_y;
+    const unsigned char * live_cells = costmap_->getCharMap();
+    if (live_cells != nullptr && cell_count > 0) {
+      costmap_snapshot.costs.assign(live_cells, live_cells + cell_count);
+    }
+  }
+
+  if (!costmap_snapshot.valid()) {
+    RCLCPP_WARN(
+      node->get_logger(),
+      "VASCO v3: could not take a valid costmap snapshot");
+    return plan;
+  }
+
+  const unsigned int size_x = costmap_snapshot.size_x;
+  const unsigned int size_y = costmap_snapshot.size_y;
+  const double diagnostic_copy_origin_x = costmap_snapshot.origin_x;
+  const double diagnostic_copy_origin_y = costmap_snapshot.origin_y;
+  const double diagnostic_copy_resolution = costmap_snapshot.resolution;
+
+  unsigned int start_mx = 0;
+  unsigned int start_my = 0;
+  if (!costmap_snapshot.worldToMap(
       start.pose.position.x,
       start.pose.position.y,
       start_mx,
@@ -1688,13 +2360,9 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   {
     RCLCPP_WARN(
       node->get_logger(),
-      "VASCO v3: start position is outside global costmap");
-
+      "VASCO v3: start position is outside the captured global costmap snapshot");
     return plan;
   }
-
-  const unsigned int size_x = costmap_->getSizeInCellsX();
-  const unsigned int size_y = costmap_->getSizeInCellsY();
 
   /*
    * ------------------------------------------------------------
@@ -1715,9 +2383,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    */
 
-  std::vector<unsigned char> planner_costmap(
-    costmap_->getCharMap(),
-    costmap_->getCharMap() + (static_cast<size_t>(size_x) * size_y));
+  const std::vector<unsigned char> & source_costmap_snapshot = costmap_snapshot.costs;
+  std::vector<unsigned char> planner_costmap = source_costmap_snapshot;
 
   /*
    * ------------------------------------------------------------
@@ -1750,6 +2417,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
   size_t active_segment_index = 0;
   double active_segment_progress_s = 0.0;
+  bool route_recovery_active_snapshot = false;
 
   // True only on the single createPlan() cycle whose call to
   // updateRouteProgressLocked() is the one that advances
@@ -1781,6 +2449,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
       active_segment_index = current_segment_index_;
       active_segment_progress_s = current_segment_progress_s_;
+      route_recovery_active_snapshot = route_recovery_active_;
     }
   }
 
@@ -1797,6 +2466,12 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       "VASCO route #%u consumed",
       consumed_route_id);
   }
+
+  // A missed turn/off-route pose gets a longer, but still bounded, horizon so
+  // NavFn can target the active OSM segment even when its endpoint is now
+  // behind the robot. Normal route tracking retains the configured lookahead.
+  const double planning_horizon_m = route_recovery_active_snapshot ?
+    std::max(route_lookahead_m, configured_recovery_horizon_m) : route_lookahead_m;
 
   /*
    * ------------------------------------------------------------
@@ -1840,10 +2515,6 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   // Arc-length of the temporary active-segment target. Kept for diagnostics.
   double active_target_s = 0.0;
 
-  // True when no OSM point was inside the costmap and the target is a
-  // forward ray along the active segment's direction instead.
-  bool target_is_fallback_ray = false;
-
   if (use_route_progression && active_segment_index < num_segments_snapshot) {
     targeting_final_goal = false;
 
@@ -1868,59 +2539,30 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     double target_x = 0.0;
     double target_y = 0.0;
 
-    if (!findForwardInBoundsSegmentTarget(
+    // Use an actual point on the active segment geometry. It is subsequently
+    // projected onto known, connected road cells, allowing small OSM/camera
+    // offsets without discarding the shape of the route at an intersection.
+    // During recovery this point may be behind the robot; that is intentional
+    // so NavFn returns to the required turn instead of continuing straight.
+    if (!findForwardSegmentRouteTarget(
         target_geom,
         matched_s,
-        route_lookahead_m,
+        planning_horizon_m,
         start.pose.position.x,
         start.pose.position.y,
-        costmap_,
+        costmap_snapshot,
         active_target_s,
         target_x,
         target_y))
     {
-      // No OSM point of the forward window is inside the rolling costmap.
-      // That is NOT a planning failure: keep following the ACTIVE
-      // segment's forward direction and let NavFn find the real road.
-      if (!findForwardSegmentFallbackTarget(
-          target_geom,
-          matched_s,
-          route_lookahead_m,
-          start.pose.position.x,
-          start.pose.position.y,
-          costmap_,
-          active_target_s,
-          target_x,
-          target_y))
-      {
-        RCLCPP_WARN(
-          node->get_logger(),
-          "VASCO v3: no OSM point within %.1f m ahead on active segment "
-          "%zu/%zu is inside the costmap, and no forward local target could "
-          "be built along that segment (remaining length %.2f m); "
-          "reporting planning failure",
-          route_lookahead_m,
-          active_segment_index + 1,
-          num_segments_snapshot,
-          target_geom.length - matched_s);
-
-        return plan;
-      }
-
-      target_is_fallback_ray = true;
-
-      RCLCPP_INFO_THROTTLE(
+      RCLCPP_WARN(
         node->get_logger(),
-        *node->get_clock(),
-        2000,
-        "VASCO v3: OSM segment %zu/%zu is outside the current costmap; "
-        "using a forward local target along the segment direction "
-        "(%.1f m from robot) instead of the OSM point",
+        "VASCO v3: could not build a route-geometry target along active "
+        "segment %zu/%zu (remaining length %.2f m); reporting planning failure",
         active_segment_index + 1,
         num_segments_snapshot,
-        std::hypot(
-          target_x - start.pose.position.x,
-          target_y - start.pose.position.y));
+        target_geom.length - matched_s);
+      return plan;
     }
 
     target_pose.position.x = target_x;
@@ -1953,7 +2595,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     // The ordered route is fully consumed (or absent). The final goal is
     // still treated as a rolling-horizon objective: its exact world point
     // does NOT have to be inside the current rolling costmap.
-    if (!findRollingGoalTarget(start, goal, route_lookahead_m, costmap_, target_pose)) {
+    if (!findRollingGoalTarget(start, goal, route_lookahead_m, costmap_snapshot, target_pose)) {
       RCLCPP_WARN(
         node->get_logger(),
         "VASCO v3: could not construct a %.1f m rolling target toward the "
@@ -1966,7 +2608,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
   /*
    * ------------------------------------------------------------
-   * 7. Resolve the rolling target against the live costmap.
+   * 7. Resolve the rolling target against the per-call costmap snapshot.
    *
    * Preserve the OSM route as the forward target. If its cell is already
    * known traversable and connected to the robot, keep it exactly as chosen;
@@ -1982,11 +2624,11 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    */
 
-  const double resolution = std::max(costmap_->getResolution(), 0.01);
+  const double resolution = std::max(costmap_snapshot.resolution, 0.01);
   const unsigned int max_radius_cells =
     static_cast<unsigned int>(std::ceil(max_route_deviation_m_ / resolution));
   const unsigned int max_horizon_cells =
-    static_cast<unsigned int>(std::ceil(route_lookahead_m / resolution));
+    static_cast<unsigned int>(std::ceil(planning_horizon_m / resolution));
 
   double projection_distance_weight = 4.0;
   node->get_parameter(
@@ -2003,7 +2645,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
   unsigned int requested_mx = 0;
   unsigned int requested_my = 0;
-  if (!costmap_->worldToMap(desired_x, desired_y, requested_mx, requested_my)) {
+  if (!costmap_snapshot.worldToMap(desired_x, desired_y, requested_mx, requested_my)) {
     RCLCPP_WARN(
       node->get_logger(),
       "VASCO v3: resolved rolling target is outside the global costmap; "
@@ -2067,6 +2709,12 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   }
   gap_half_width_m = std::clamp(gap_half_width_m, 0.0, 2.0);
 
+  // Cells deliberately opened by the existing near-field / turn-in-place
+  // exceptions are exempt from the paired-centreline preference. Their current
+  // semantics remain exactly as before.
+  std::vector<unsigned char> centerline_exempt_mask(planner_costmap.size(), 0);
+  centerline_exempt_mask[start_index] = 1;
+
   size_t forced_free_cells = 0;
   if (gap_tolerance_m > 0.0 && gap_half_width_m > 0.0)
   {
@@ -2083,7 +2731,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       for (int mx = min_x; mx <= max_x; ++mx) {
         double wx = 0.0;
         double wy = 0.0;
-        costmap_->mapToWorld(
+        costmap_snapshot.mapToWorld(
           static_cast<unsigned int>(mx), static_cast<unsigned int>(my), wx, wy);
 
         const double dx = wx - start.pose.position.x;
@@ -2100,6 +2748,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
         const size_t idx = static_cast<size_t>(my) * size_x +
           static_cast<size_t>(mx);
+        centerline_exempt_mask[idx] = 1;
         if (planner_costmap[idx] != nav2_costmap_2d::FREE_SPACE) {
           planner_costmap[idx] = nav2_costmap_2d::FREE_SPACE;
           ++forced_free_cells;
@@ -2176,7 +2825,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       for (int mx = tmin_x; mx <= tmax_x; ++mx) {
         double wx = 0.0;
         double wy = 0.0;
-        costmap_->mapToWorld(
+        costmap_snapshot.mapToWorld(
           static_cast<unsigned int>(mx), static_cast<unsigned int>(my), wx, wy);
 
         const double dx = wx - start.pose.position.x;
@@ -2194,6 +2843,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
           static_cast<size_t>(mx);
         if (planner_costmap[idx] == nav2_costmap_2d::NO_INFORMATION) {
           planner_costmap[idx] = nav2_costmap_2d::FREE_SPACE;
+          centerline_exempt_mask[idx] = 1;
           ++turn_free_cells;
         }
       }
@@ -2207,8 +2857,49 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       rotate_angle_deg, turn_free_cells, rotate_corridor_m);
   }
 
+  // Enforce the road-boundary traversal threshold in the TEMPORARY planner map.
+  // This happens AFTER the intentional near-field and turn-in-place overrides,
+  // so their existing behaviour is preserved. NavFn's native lethal threshold
+  // is higher than kNonTraversableCost; without this conversion it would
+  // still route through expensive boundary cells. Keep NO_INFORMATION unchanged.
+  size_t blocked_high_cost_cells = 0;
+  for (auto & cell_cost : planner_costmap) {
+    if (cell_cost != nav2_costmap_2d::NO_INFORMATION &&
+      cell_cost >= kNonTraversableCost)
+    {
+      cell_cost = nav2_costmap_2d::LETHAL_OBSTACLE;
+      ++blocked_high_cost_cells;
+    }
+  }
 
-  // IMPORTANT: compute connectivity AFTER applying the temporary gap bridge.
+  RCLCPP_INFO_THROTTLE(
+    node->get_logger(), *node->get_clock(), 5000,
+    "VASCO v3: treated %zu known costmap cells with cost >= %u as lethal",
+    blocked_high_cost_cells, static_cast<unsigned int>(kNonTraversableCost));
+
+  // Restore symmetric clearance preference BEFORE reachability and target
+  // projection are computed. This lets both NavFn and target-cell selection
+  // prefer the interior of the drivable corridor and maintain clearance from
+  // camera boundaries and LiDAR obstacle cores. All additions stay below the
+  // existing hard traversal threshold; live costmap bytes remain untouched.
+  const size_t clearance_penalized_cells = applyBoundaryClearancePenalty(
+    costmap_snapshot,
+    planner_costmap,
+    centerline_exempt_mask,
+    boundary_clearance_weight_,
+    boundary_clearance_decay_m_,
+    boundary_clearance_max_penalty_);
+
+  RCLCPP_INFO_THROTTLE(
+    node->get_logger(), *node->get_clock(), 3000,
+    "VASCO v3 symmetric boundary clearance: penalized %zu traversable cells "
+    "(weight=%.1f, decay=%.2f m, max=%.1f)",
+    clearance_penalized_cells,
+    boundary_clearance_weight_, boundary_clearance_decay_m_,
+    boundary_clearance_max_penalty_);
+
+  // IMPORTANT: compute connectivity AFTER applying the temporary gap bridge
+  // and the configured hard-block threshold.
   // Previously this mask was computed before the bridge, so target selection
   // still saw the disconnected pre-bridge map and repeatedly reported only one
   // reachable cell even when the bridge had changed planner_costmap.
@@ -2220,7 +2911,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   RCLCPP_INFO_THROTTLE(
     node->get_logger(), *node->get_clock(), 2000,
     "VASCO v3: %zu known traversable cells connected within %.1f m after gap bridge",
-    reachable_count, route_lookahead_m);
+    reachable_count, planning_horizon_m);
 
   // Read target occupancy AFTER the bridge too, so if the requested target cell
   // lies inside the bounded bridge corridor its temporary planner cost is used
@@ -2269,7 +2960,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
       double wx = 0.0;
       double wy = 0.0;
-      costmap_->mapToWorld(mx, my, wx, wy);
+      costmap_snapshot.mapToWorld(mx, my, wx, wy);
       const double dx_from_start = wx - start.pose.position.x;
       const double dy_from_start = wy - start.pose.position.y;
       const double distance_from_start = std::hypot(dx_from_start, dy_from_start);
@@ -2291,7 +2982,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     {
       unsigned int mx = 0;
       unsigned int my = 0;
-      if (!costmap_->worldToMap(wx, wy, mx, my)) {
+      if (!costmap_snapshot.worldToMap(wx, wy, mx, my)) {
         return false;
       }
 
@@ -2354,7 +3045,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
         double wx = 0.0;
         double wy = 0.0;
-        costmap_->mapToWorld(
+        costmap_snapshot.mapToWorld(
           static_cast<unsigned int>(x), static_cast<unsigned int>(y), wx, wy);
 
         const double dx = wx - start.pose.position.x;
@@ -2410,7 +3101,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     constexpr double kBackoffStepM = 0.5;
     const double range_tol = std::max(0.05, resolution);
 
-    if (!targeting_final_goal && !target_is_fallback_ray) {
+    if (!targeting_final_goal) {
       // Walk back along the active OSM segment toward matched progress.
       const SegmentGeometry & geom = segment_geometry_snapshot[active_segment_index];
       const double lower_s = std::isfinite(active_segment_progress_s) ?
@@ -2425,7 +3116,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
           continue;
         }
         if (std::hypot(bx - start.pose.position.x, by - start.pose.position.y) >
-          route_lookahead_m + range_tol)
+          planning_horizon_m + range_tol)
         {
           continue;
         }
@@ -2439,8 +3130,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
         }
       }
     } else {
-      // Walk back along the line toward the target (final goal or route
-      // fallback ray), retaining the same forward-progress projection mask.
+      // Walk back along the line toward the final rolling goal, retaining the
+      // same reachable known-cell projection mask.
       const double sx = start.pose.position.x;
       const double sy = start.pose.position.y;
       const double ddx = target_pose.position.x - sx;
@@ -2463,12 +3154,12 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     }
   }
 
-  if (!projected) {
-    // Last resort, even when the requested target was UNKNOWN: select a
-    // reachable known cell that makes useful progress toward the OSM target,
-    // while allowing lateral progress for real road bends/turns. The OSM
-    // direction is a soft score, not a constraint that excludes cells on the
-    // other side of its tangent.
+  if (!projected && targeting_final_goal) {
+    // A broad frontier fallback remains available only after the ordered OSM
+    // route has been consumed. While an OSM segment is active, choosing an
+    // arbitrary forward reachable cell can silently select the straight road
+    // at a junction and abandon the required turn. In route mode we instead
+    // fail this planning cycle and retry the same active segment target.
     const double sx_w = start.pose.position.x;
     const double sy_w = start.pose.position.y;
     const double ux = projection_dir_x;
@@ -2509,7 +3200,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
           double wx = 0.0;
           double wy = 0.0;
-          costmap_->mapToWorld(
+          costmap_snapshot.mapToWorld(
             static_cast<unsigned int>(x), static_cast<unsigned int>(y), wx, wy);
 
           const double dx = wx - sx_w;
@@ -2555,15 +3246,26 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     }
   }
 
+  if (!projected && !targeting_final_goal) {
+    RCLCPP_WARN_THROTTLE(
+      node->get_logger(), *node->get_clock(), 1000,
+      "VASCO route recovery: no connected, known target could be resolved "
+      "on active OSM segment %zu/%zu within %.1f m; holding segment and "
+      "refusing an off-route forward frontier",
+      active_segment_index + 1, num_segments_snapshot, planning_horizon_m);
+    return plan;
+  }
+
   if (!projected) {
     RCLCPP_WARN(
       node->get_logger(),
-      "VASCO v3: no suitable target is reachable ahead (target_unknown=%s, "
-      "target_known_bad=%s; %zu known traversable cells connected within %.1f m)",
+      "VASCO v3: no suitable final-goal target is reachable ahead "
+      "(target_unknown=%s, target_known_bad=%s; %zu known traversable cells "
+      "connected within %.1f m)",
       target_is_unknown ? "true" : "false",
       target_is_known_bad ? "true" : "false",
       reachable_count,
-      route_lookahead_m);
+      planning_horizon_m);
     return plan;
   }
 
@@ -2573,13 +3275,13 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   {
     unsigned int cur_mx = 0;
     unsigned int cur_my = 0;
-    const bool in_map = costmap_->worldToMap(
+    const bool in_map = costmap_snapshot.worldToMap(
       target_pose.position.x, target_pose.position.y, cur_mx, cur_my);
 
     if (!in_map || cur_mx != target_mx || cur_my != target_my) {
       const double old_x = target_pose.position.x;
       const double old_y = target_pose.position.y;
-      costmap_->mapToWorld(
+      costmap_snapshot.mapToWorld(
         target_mx, target_my,
         target_pose.position.x, target_pose.position.y);
 
@@ -2598,119 +3300,74 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       target_pose.position.x - start.pose.position.x,
       target_pose.position.y - start.pose.position.y);
 
-    if (resolved_distance_from_start > route_lookahead_m + resolution) {
+    if (resolved_distance_from_start > planning_horizon_m + resolution) {
       RCLCPP_WARN(
         node->get_logger(),
         "VASCO v3: resolved target is %.2f m from start, beyond the %.1f m "
         "horizon; reporting planning failure",
         resolved_distance_from_start,
-        route_lookahead_m);
+        planning_horizon_m);
       return plan;
     }
   }
 
-  /*
-   * ------------------------------------------------------------
-   * 8. Apply the cached OSM guidance bias.
-   *
-   * This is a SECONDARY effect on top of the segment-target placement
-   * above: it makes NavFn prefer to hug the actual OSM line (case:
-   * road and OSM line coincide) while still letting the live costmap
-   * pull the path onto nearby traversable space when the OSM line is
-   * offset, or around an obstacle sitting on the route (cases: OSM
-   * offset from the physical road; obstacle on the road; grass beside
-   * the road already discouraged by the semantic costmap). It is
-   * bounded so it never overrides lethal obstacle costs, and it never
-   * decides which segment is active -- only how to traverse it.
-   *
-   * The guidance window's bounds are computed directly from the
-   * ordered-route arc lengths (route_segment_start_s_ +
-   * per-segment progress/length) -- never by dividing anything.
-   *
-   * osm_preference_enabled_ only ever gates this soft bias. It never
-   * gates ordered segment progression or target selection above.
-   * ------------------------------------------------------------
-   */
-
-  if (osm_preference_enabled_ &&
-    use_route_progression &&
+  // Paired medial-centre preference supplies an additional route-aligned
+  // centre bias only when both sides can be matched consistently. This avoids
+  // inventing a centreline from a single visible edge.
+  // ------------------------------------------------------------
+  size_t paired_boundary_sections = 0;
+  std::vector<MedialCenterlineSample> medial_centerline;
+  if (!turn_in_place && use_route_progression &&
     active_segment_index < num_segments_snapshot)
   {
-    const SegmentGeometry & active_geom = segment_geometry_snapshot[active_segment_index];
+    const SegmentGeometry & active_geometry =
+      segment_geometry_snapshot[active_segment_index];
+    const double centerline_start_s = std::max(
+      0.0, active_segment_progress_s - 0.5);
+    const double centerline_end_s = std::min(
+      active_geometry.length,
+      active_segment_progress_s + planning_horizon_m + 0.75);
+    const double configured_pair_search_m =
+      std::isfinite(max_route_deviation_m_) ? max_route_deviation_m_ + 4.0 : 10.0;
+    const double max_side_search_m = std::clamp(
+      configured_pair_search_m, 3.0, 12.0);
+    const double max_center_offset_m = std::clamp(
+      std::isfinite(max_route_deviation_m_) ? max_route_deviation_m_ + 0.5 : 6.5,
+      1.0, 8.0);
 
-    const double window_start_s =
-      segment_start_s_snapshot[active_segment_index] + active_segment_progress_s;
-
-    const double window_end_s =
-      std::min(
-      segment_start_s_snapshot[active_segment_index] + active_geom.length,
-      window_start_s + route_lookahead_m);
-
-    bool need_build = false;
-
-    {
-      std::lock_guard<std::mutex> lock(route_mutex_);
-
-      const double rebuild_threshold_m =
-        std::max(1.0, osm_corridor_width_ * 0.5);
-
-      if (!osm_field_valid_ ||
-        osm_field_route_id_ != route_id_snapshot ||
-        osm_field_segment_index_ != active_segment_index ||
-        osm_field_size_x_ != size_x ||
-        osm_field_size_y_ != size_y ||
-        std::abs(window_end_s - osm_field_window_end_s_) > 1e-6 ||
-        std::abs(window_start_s - osm_field_built_window_start_s_) >
-          rebuild_threshold_m)
-      {
-        need_build = true;
-      }
-    }
-
-    if (need_build) {
-      buildOsmCostField(
-        window_start_s, window_end_s, route_id_snapshot, active_segment_index,
-        size_x, size_y);
-    }
-
-    std::lock_guard<std::mutex> lock(route_mutex_);
-
-    if (osm_field_valid_ &&
-      osm_field_size_x_ == size_x &&
-      osm_field_size_y_ == size_y &&
-      osm_cost_penalty_.size() == planner_costmap.size())
-    {
-      for (unsigned int my = osm_field_min_my_; my <= osm_field_max_my_; ++my) {
-        for (unsigned int mx = osm_field_min_mx_; mx <= osm_field_max_mx_; ++mx) {
-          const size_t i = static_cast<size_t>(my) * size_x + mx;
-
-          const unsigned char live_cost = planner_costmap[i];
-
-          // Unknown is "unobserved", not an OSM-penalized road class.
-          // Preserve NO_INFORMATION exactly; NavFn's allow_unknown setting
-          // decides whether unknown is traversable this cycle.
-          if (live_cost == nav2_costmap_2d::NO_INFORMATION) {
-            continue;
-          }
-
-          // Lethal cells remain lethal: OSM guidance is never allowed
-          // to make an unsafe cell look traversable.
-          if (live_cost >= nav2_costmap_2d::LETHAL_OBSTACLE) {
-            continue;
-          }
-
-          const unsigned char osm_penalty = osm_cost_penalty_[i];
-
-          const int new_cost = static_cast<int>(live_cost) + static_cast<int>(osm_penalty);
-
-          planner_costmap[i] = static_cast<unsigned char>(
-            std::clamp(
-              new_cost, 0,
-              static_cast<int>(nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE) - 1));
-        }
-      }
-    }
+    medial_centerline = buildPairedBoundaryCenterline(
+      active_geometry,
+      centerline_start_s,
+      centerline_end_s,
+      costmap_snapshot,
+      max_side_search_m,
+      max_center_offset_m,
+      1.2,   // reject implausibly narrow boundary pairs
+      12.0,  // reject implausibly wide pairs / adjacent-road matches
+      paired_boundary_sections);
   }
+
+  const size_t centerline_penalized_cells = applyPairedCenterlinePenalty(
+    medial_centerline,
+    costmap_snapshot,
+    planner_costmap,
+    centerline_exempt_mask,
+    boundary_centerline_weight_,
+    boundary_centerline_max_penalty_);
+
+  RCLCPP_INFO_THROTTLE(
+    node->get_logger(), *node->get_clock(), 3000,
+    "VASCO v3 paired-boundary centreline: %zu paired cross-sections, "
+    "%zu smoothed samples, penalized %zu traversable cells "
+    "(weight=%.2f cost/m^2, max=%.1f)",
+    paired_boundary_sections, medial_centerline.size(),
+    centerline_penalized_cells,
+    boundary_centerline_weight_, boundary_centerline_max_penalty_);
+
+  // OSM spatial cost bias intentionally removed. The live costmap is the
+  // sole authority for traversability and path costs. OSM contributes only
+  // the active segment's directed tangent and along-segment progress used
+  // to place the local rolling target from the robot's actual pose.
 
   /*
    * ------------------------------------------------------------
@@ -2732,10 +3389,10 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * route_lookahead_m ahead on that segment; once the route is consumed it
    * is a point up to the same horizon toward the final goal. The exact
    * final goal never needs to be inside the current rolling map. NavFn
-   * searches over the live costmap plus the bounded near-field bridge and
-   * weak OSM bias. Unknown traversal is disabled; targets are projected onto
-   * known connected traversable cells. OSM supplies ordered-segment direction,
-   * while the live costmap determines where the robot may drive.
+   * searches over the per-call costmap snapshot plus the bounded near-field
+   * bridge. Unknown traversal is disabled; targets are projected onto known,
+   * connected traversable cells. OSM supplies ordered-segment direction,
+   * while the captured costmap snapshot determines where the robot may drive.
    * ------------------------------------------------------------
    */
 
@@ -2820,19 +3477,24 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    */
 
-  const double res_m = std::max(costmap_->getResolution(), 0.01);
-  const double origin_x = costmap_->getOriginX();
-  const double origin_y = costmap_->getOriginY();
+  const double res_m = std::max(costmap_snapshot.resolution, 0.01);
+  const double origin_x = costmap_snapshot.origin_x;
+  const double origin_y = costmap_snapshot.origin_y;
   const double min_spacing_m = std::max(0.5 * res_m, 0.02);
 
-  std::vector<Point2> raw_points;
-  raw_points.reserve(static_cast<size_t>(actual_path_len) + 2);
+  std::vector<Point2> navfn_points;
+  navfn_points.reserve(static_cast<size_t>(actual_path_len));
 
   for (int i = 0; i < actual_path_len; ++i) {
-    raw_points.emplace_back(
+    navfn_points.emplace_back(
       origin_x + (static_cast<double>(path_x[i]) + 0.5) * res_m,
       origin_y + (static_cast<double>(path_y[i]) + 0.5) * res_m);
   }
+
+  // Keep a separate copy of the points exactly as converted from NavFn.
+  // This allows diagnostics to distinguish NavFn output from VASCO's
+  // endpoint adjustments and path sanitisation.
+  std::vector<Point2> raw_points = navfn_points;
 
   // Anchor the first point on the real robot start.
   raw_points.front() = Point2(start.pose.position.x, start.pose.position.y);
@@ -2846,76 +3508,219 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     raw_points.push_back(target_pt);
   }
 
-  const std::vector<Point2> clean_points =
-    sanitizePathPoints(raw_points, min_spacing_m);
+  std::vector<Point2> points_after_spacing;
+  std::vector<Point2> points_after_cusp_removal;
+  const std::vector<Point2> clean_points = sanitizePathPoints(
+    raw_points, min_spacing_m,
+    &points_after_spacing, &points_after_cusp_removal);
 
   if (clean_points.empty()) {
     RCLCPP_WARN(
       node->get_logger(),
-      "VASCO v3: NavFn path was empty after sanitising");
+      "VASCO v3: NavFn path was empty after sanitising (diag plan=%llu, "
+      "NavFn points=%zu, endpoint-adjusted points=%zu)",
+      static_cast<unsigned long long>(diagnostic_plan_id),
+      navfn_points.size(), raw_points.size());
     return plan;
   }
 
-  // Final hard safety check on the actual returned polyline, not just NavFn's
-  // internal grid path. Sampling every half cell catches short segments that
-  // might cut across unknown/lethal cells after path sanitisation. The only
-  // unknown cells made traversable are those in the explicitly bounded,
-  // temporary near-field bridge created above; the live costmap is unchanged.
+  // Final hard safety check on the actual returned polyline. Diagnostic
+  // stage checks below run only after a rejection, so successful planning
+  // retains almost all of its previous validation cost.
   const double validation_step_m = std::max(0.01, 0.5 * res_m);
-  double invalid_x = clean_points.front().first;
-  double invalid_y = clean_points.front().second;
-  unsigned char invalid_cost = nav2_costmap_2d::NO_INFORMATION;
 
-  auto pointIsTraversable = [&](const Point2 & p) -> bool {
-      unsigned int mx = 0;
-      unsigned int my = 0;
-      if (!costmap_->worldToMap(p.first, p.second, mx, my)) {
-        invalid_x = p.first;
-        invalid_y = p.second;
-        invalid_cost = nav2_costmap_2d::NO_INFORMATION;
-        return false;
+  enum class ValidationFailure { NONE, OUTSIDE_MAP, UNKNOWN_CELL, BLOCKED_CELL };
+  struct ValidationResult
+  {
+    bool safe{true};
+    ValidationFailure failure{ValidationFailure::NONE};
+    Point2 point{0.0, 0.0};
+    Point2 segment_start{0.0, 0.0};
+    Point2 segment_end{0.0, 0.0};
+    size_t segment_index{0};
+    int sample_index{0};
+    int sample_count{0};
+    double sample_t{0.0};
+    double segment_length{0.0};
+    int map_x{-1};
+    int map_y{-1};
+    unsigned char planner_cost{nav2_costmap_2d::NO_INFORMATION};
+    unsigned char source_cost{nav2_costmap_2d::NO_INFORMATION};
+    unsigned char snapshot_cost_at_check{nav2_costmap_2d::NO_INFORMATION};
+  };
+
+  auto validatePolyline = [&](const std::vector<Point2> & points) -> ValidationResult {
+      ValidationResult result;
+      auto check_sample = [&](const Point2 & p,
+          const Point2 & a, const Point2 & b,
+          size_t segment_index, int sample_index, int sample_count,
+          double sample_t, double segment_length) -> bool
+        {
+          unsigned int mx = 0;
+          unsigned int my = 0;
+          result.point = p;
+          result.segment_start = a;
+          result.segment_end = b;
+          result.segment_index = segment_index;
+          result.sample_index = sample_index;
+          result.sample_count = sample_count;
+          result.sample_t = sample_t;
+          result.segment_length = segment_length;
+
+          if (!costmap_snapshot.worldToMap(p.first, p.second, mx, my)) {
+            result.safe = false;
+            result.failure = ValidationFailure::OUTSIDE_MAP;
+            result.map_x = -1;
+            result.map_y = -1;
+            return false;
+          }
+
+          result.map_x = static_cast<int>(mx);
+          result.map_y = static_cast<int>(my);
+          const size_t idx = static_cast<size_t>(my) * size_x + mx;
+          result.planner_cost = planner_costmap[idx];
+          result.source_cost = source_costmap_snapshot[idx];
+          result.snapshot_cost_at_check = costmap_snapshot.getCost(mx, my);
+
+          if (result.planner_cost == nav2_costmap_2d::NO_INFORMATION) {
+            result.safe = false;
+            result.failure = ValidationFailure::UNKNOWN_CELL;
+            return false;
+          }
+          if (!isKnownTraversable(result.planner_cost)) {
+            result.safe = false;
+            result.failure = ValidationFailure::BLOCKED_CELL;
+            return false;
+          }
+          return true;
+        };
+
+      if (points.empty()) {
+        result.safe = false;
+        result.failure = ValidationFailure::OUTSIDE_MAP;
+        return result;
       }
-      const size_t idx = static_cast<size_t>(my) * size_x + mx;
-      invalid_x = p.first;
-      invalid_y = p.second;
-      invalid_cost = planner_costmap[idx];
-      return isKnownTraversable(invalid_cost);
-    };
 
-  auto segmentIsTraversable = [&](const Point2 & a, const Point2 & b) -> bool {
-      const double length = dist2d(a, b);
-      const int steps = std::max(
-        1, static_cast<int>(std::ceil(length / validation_step_m)));
-      for (int k = 0; k <= steps; ++k) {
-        const double t = static_cast<double>(k) / static_cast<double>(steps);
-        const Point2 p(
-          a.first + t * (b.first - a.first),
-          a.second + t * (b.second - a.second));
-        if (!pointIsTraversable(p)) {
-          return false;
+      if (points.size() == 1) {
+        check_sample(points.front(), points.front(), points.front(),
+          0, 0, 0, 0.0, 0.0);
+        return result;
+      }
+
+      for (size_t i = 1; i < points.size(); ++i) {
+        const Point2 & a = points[i - 1];
+        const Point2 & b = points[i];
+        const double length = dist2d(a, b);
+        const int steps = std::max(
+          1, static_cast<int>(std::ceil(length / validation_step_m)));
+        for (int k = 0; k <= steps; ++k) {
+          const double t = static_cast<double>(k) / static_cast<double>(steps);
+          const Point2 p(
+            a.first + t * (b.first - a.first),
+            a.second + t * (b.second - a.second));
+          if (!check_sample(p, a, b, i - 1, k, steps, t, length)) {
+            return result;
+          }
         }
       }
-      return true;
+      return result;
     };
 
-  bool path_is_safe = true;
-  if (clean_points.size() == 1) {
-    path_is_safe = pointIsTraversable(clean_points.front());
-  } else {
-    for (size_t i = 1; i < clean_points.size(); ++i) {
-      if (!segmentIsTraversable(clean_points[i - 1], clean_points[i])) {
-        path_is_safe = false;
-        break;
+  auto failureName = [](ValidationFailure failure) -> const char * {
+      switch (failure) {
+        case ValidationFailure::OUTSIDE_MAP: return "OUTSIDE_MAP";
+        case ValidationFailure::UNKNOWN_CELL: return "UNKNOWN_CELL";
+        case ValidationFailure::BLOCKED_CELL: return "BLOCKED_CELL";
+        default: return "NONE";
       }
-    }
-  }
+    };
 
-  if (!path_is_safe) {
-    RCLCPP_WARN(
+  const ValidationResult final_validation = validatePolyline(clean_points);
+  if (!final_validation.safe) {
+    // These additional checks are diagnostic only. The returned path remains
+    // rejected exactly as before; the checks identify the first stage at which
+    // the invalid segment appears.
+    const ValidationResult navfn_validation = validatePolyline(navfn_points);
+    const ValidationResult endpoint_validation = validatePolyline(raw_points);
+    const ValidationResult spacing_validation = validatePolyline(points_after_spacing);
+    const ValidationResult cusp_validation = validatePolyline(points_after_cusp_removal);
+
+    auto log_stage = [&](const char * stage, const ValidationResult & check,
+        size_t point_count) {
+        RCLCPP_INFO(
+          node->get_logger(),
+          "VASCO_DIAG plan=%llu stage=%s result=%s reason=%s points=%zu",
+          static_cast<unsigned long long>(diagnostic_plan_id), stage,
+          check.safe ? "PASS" : "FAIL", failureName(check.failure), point_count);
+      };
+
+    log_stage("NAVFN_RAW", navfn_validation, navfn_points.size());
+    log_stage("ENDPOINT_ADJUSTED", endpoint_validation, raw_points.size());
+    log_stage("AFTER_MIN_SPACING", spacing_validation, points_after_spacing.size());
+    log_stage("AFTER_CUSP_REMOVAL", cusp_validation, points_after_cusp_removal.size());
+    log_stage("FINAL_SANITIZED", final_validation, clean_points.size());
+
+    const double validation_origin_x = costmap_snapshot.origin_x;
+    const double validation_origin_y = costmap_snapshot.origin_y;
+    const double validation_resolution = costmap_snapshot.resolution;
+
+    const char * first_bad_stage = "FINAL_SANITIZED";
+    const ValidationResult * first_bad_validation = &final_validation;
+    if (!navfn_validation.safe) {
+      first_bad_stage = "NAVFN_RAW";
+      first_bad_validation = &navfn_validation;
+    } else if (!endpoint_validation.safe) {
+      first_bad_stage = "ENDPOINT_ADJUSTED";
+      first_bad_validation = &endpoint_validation;
+    } else if (!spacing_validation.safe) {
+      first_bad_stage = "AFTER_MIN_SPACING";
+      first_bad_validation = &spacing_validation;
+    } else if (!cusp_validation.safe) {
+      first_bad_stage = "AFTER_CUSP_REMOVAL";
+      first_bad_validation = &cusp_validation;
+    }
+
+    RCLCPP_ERROR(
       node->get_logger(),
-      "VASCO v3: rejecting path because the returned polyline crosses "
-      "unknown/blocked costmap space near (%.2f, %.2f), sampled cost=%u",
-      invalid_x, invalid_y, static_cast<unsigned int>(invalid_cost));
+      "VASCO_DIAG plan=%llu REJECT first_bad_stage=%s reason=%s "
+      "sample=(%.3f,%.3f) cell=(%d,%d) segment=%zu t=%.4f "
+      "segment_length=%.3f segment=(%.3f,%.3f)->(%.3f,%.3f) "
+      "planner_cost=%u source_snapshot_cost=%u snapshot_cost_at_check=%u "
+      "final_sample=(%.3f,%.3f) final_reason=%s final_cell=(%d,%d) "
+      "start=(%.3f,%.3f) requested_goal=(%.3f,%.3f) resolved_target=(%.3f,%.3f) "
+      "navfn_points=%zu endpoint_points=%zu spacing_points=%zu cusp_points=%zu final_points=%zu "
+      "start_cell=(%u,%u) target_cell=(%u,%u) "
+      "map_size=%ux%u snapshot_origin=(%.3f,%.3f) path_origin=(%.3f,%.3f) "
+      "validation_origin=(%.3f,%.3f) "
+      "snapshot_resolution=%.4f path_resolution=%.4f validation_resolution=%.4f "
+      "validation_step=%.4f threshold=%u",
+      static_cast<unsigned long long>(diagnostic_plan_id), first_bad_stage,
+      failureName(first_bad_validation->failure),
+      first_bad_validation->point.first, first_bad_validation->point.second,
+      first_bad_validation->map_x, first_bad_validation->map_y,
+      first_bad_validation->segment_index, first_bad_validation->sample_t,
+      first_bad_validation->segment_length,
+      first_bad_validation->segment_start.first, first_bad_validation->segment_start.second,
+      first_bad_validation->segment_end.first, first_bad_validation->segment_end.second,
+      static_cast<unsigned int>(first_bad_validation->planner_cost),
+      static_cast<unsigned int>(first_bad_validation->source_cost),
+      static_cast<unsigned int>(first_bad_validation->snapshot_cost_at_check),
+      final_validation.point.first, final_validation.point.second,
+      failureName(final_validation.failure),
+      final_validation.map_x, final_validation.map_y,
+      start.pose.position.x, start.pose.position.y,
+      goal.pose.position.x, goal.pose.position.y,
+      target_pose.position.x, target_pose.position.y,
+      navfn_points.size(), raw_points.size(), points_after_spacing.size(),
+      points_after_cusp_removal.size(), clean_points.size(),
+      start_mx, start_my, target_mx, target_my,
+      size_x, size_y,
+      diagnostic_copy_origin_x, diagnostic_copy_origin_y,
+      origin_x, origin_y,
+      validation_origin_x, validation_origin_y,
+      diagnostic_copy_resolution, res_m, validation_resolution,
+      validation_step_m, static_cast<unsigned int>(kNonTraversableCost));
+
     return plan;
   }
 
@@ -2958,22 +3763,31 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     RCLCPP_INFO(
       node->get_logger(),
       "VASCO v3 generated NavFn path with %zu poses (rolling target toward "
-      "final goal, route consumed, horizon=%.1f m)",
+      "final goal, route consumed, horizon=%.1f m, diag_plan=%llu, "
+      "start=(%.2f,%.2f), goal=(%.2f,%.2f))",
       plan.poses.size(),
-      route_lookahead_m);
+      route_lookahead_m,
+      static_cast<unsigned long long>(diagnostic_plan_id),
+      start.pose.position.x, start.pose.position.y,
+      goal.pose.position.x, goal.pose.position.y);
   } else {
     RCLCPP_INFO(
       node->get_logger(),
       "VASCO v3 generated NavFn path with %zu poses (rolling target on ordered "
       "OSM segment %zu/%zu: matched progress=%.1f m, target=%.1f m, "
-      "horizon=%.1f m, segment length=%.1f m)",
+      "horizon=%.1f m, recovery=%s, segment length=%.1f m, diag_plan=%llu, "
+      "start=(%.2f,%.2f), goal=(%.2f,%.2f))",
       plan.poses.size(),
       active_segment_index + 1,
       num_segments_snapshot,
       active_segment_progress_s,
       active_target_s,
-      route_lookahead_m,
-      segment_geometry_snapshot[active_segment_index].length);
+      planning_horizon_m,
+      route_recovery_active_snapshot ? "active" : "inactive",
+      segment_geometry_snapshot[active_segment_index].length,
+      static_cast<unsigned long long>(diagnostic_plan_id),
+      start.pose.position.x, start.pose.position.y,
+      goal.pose.position.x, goal.pose.position.y);
   }
 
   return plan;

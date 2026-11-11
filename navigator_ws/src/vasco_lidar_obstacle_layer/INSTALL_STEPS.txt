@@ -1,0 +1,20 @@
+1) Backup the previous incomplete assistant-generated directory, if present:
+   cd ~/refactor_vasco/navigator_ws/src
+   mv vasco_lidar_obstacle_layer vasco_lidar_obstacle_layer_previous
+
+2) Extract the complete package archive into src so the result is:
+   ~/refactor_vasco/navigator_ws/src/vasco_lidar_obstacle_layer/package.xml
+
+3) Do not replace, rename, or edit src/yolo_plugin.
+
+4) Build:
+   cd ~/refactor_vasco/navigator_ws
+   source /opt/ros/$ROS_DISTRO/setup.bash
+   rosdep install --from-paths src --ignore-src -r -y
+   colcon build --packages-up-to vasco_lidar_obstacle_layer --symlink-install
+   source install/setup.bash
+
+5) In the GLOBAL costmap YAML, add lidar_obstacle_layer to the plugins list after yolo_costmap_layer and use:
+   plugin: "vasco_lidar_obstacle_layer::LidarObstacleLayer"
+
+6) Keep the local costmap unchanged for the first test.

@@ -21,10 +21,10 @@ public:
     declare_parameter("input_topic", std::string("/road_mask/occupancy_grid"));
     declare_parameter("output_topic", std::string("/road_mask/costmap"));
     declare_parameter("visual_topic", std::string("/road_mask/costmap_visual"));
-    declare_parameter("boundary_band_m", 0.50);
+    declare_parameter("boundary_band_m", 1.0);
     declare_parameter("boundary_max_cost", 100);
-    declare_parameter("minimum_road_axis_ratio", 1.25);
-    declare_parameter("side_wall_width_m", 0.15);
+    declare_parameter("minimum_road_axis_ratio", 1.75);
+    declare_parameter("side_wall_width_m", 0.2);
 
     const auto input_topic = get_parameter("input_topic").as_string();
     const auto output_topic = get_parameter("output_topic").as_string();

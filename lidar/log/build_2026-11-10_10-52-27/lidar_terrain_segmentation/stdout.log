@@ -1,0 +1,134 @@
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Found rclcpp: 16.0.19 (/opt/ros/humble/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 3.1.9 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.9 (/opt/ros/humble/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.9 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+-- Found rmw_zenoh_cpp: 0.1.9 (/opt/ros/humble/share/rmw_zenoh_cpp/cmake)
+-- Using RMW implementation 'rmw_zenoh_cpp' as default
+-- Looking for pthread.h
+-- Looking for pthread.h - found
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Found sensor_msgs: 4.9.1 (/opt/ros/humble/share/sensor_msgs/cmake)
+-- Found nav_msgs: 4.9.1 (/opt/ros/humble/share/nav_msgs/cmake)
+-- Found tf2_ros: 0.25.22 (/opt/ros/humble/share/tf2_ros/cmake)
+-- Found tf2_sensor_msgs: 0.25.23 (/opt/ros/humble/share/tf2_sensor_msgs/cmake)
+-- Found cv_bridge: 3.2.1 (/opt/ros/humble/share/cv_bridge/cmake)
+-- Found image_geometry: 3.2.1 (/opt/ros/humble/share/image_geometry/cmake)
+-- Found pcl_ros: 2.4.5 (/opt/ros/humble/share/pcl_ros/cmake)
+-- Checking for module 'eigen3'
+--   Found eigen3, version 3.4.0
+-- Found Eigen: /usr/include/eigen3 (Required is at least version "3.1") 
+-- Eigen found (include: /usr/include/eigen3, version: 3.4.0)
+-- Checking for module 'flann'
+--   Found flann, version 1.9.1
+-- Found FLANN: /usr/lib/x86_64-linux-gnu/libflann_cpp.so  
+-- FLANN found (include: /usr/include, lib: /usr/lib/x86_64-linux-gnu/libflann_cpp.so)
+-- Checking for module 'libusb-1.0'
+--   Found libusb-1.0, version 1.0.25
+-- Found libusb: /usr/lib/x86_64-linux-gnu/libusb-1.0.so  
+-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+-- Eigen found (include: /usr/include/eigen3, version: 3.4.0)
+-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+-- Found Qhull version 8.0.2
+-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+-- Found PCL_COMMON: /usr/lib/x86_64-linux-gnu/libpcl_common.so  
+-- Found PCL_KDTREE: /usr/lib/x86_64-linux-gnu/libpcl_kdtree.so  
+-- Found PCL_OCTREE: /usr/lib/x86_64-linux-gnu/libpcl_octree.so  
+-- Found PCL_SEARCH: /usr/lib/x86_64-linux-gnu/libpcl_search.so  
+-- Found PCL_SAMPLE_CONSENSUS: /usr/lib/x86_64-linux-gnu/libpcl_sample_consensus.so  
+-- Found PCL_FILTERS: /usr/lib/x86_64-linux-gnu/libpcl_filters.so  
+-- Found PCL_2D: /usr/include/pcl-1.12  
+-- Found PCL_GEOMETRY: /usr/include/pcl-1.12  
+-- Found PCL_IO: /usr/lib/x86_64-linux-gnu/libpcl_io.so  
+-- Found PCL_FEATURES: /usr/lib/x86_64-linux-gnu/libpcl_features.so  
+-- Found PCL_ML: /usr/lib/x86_64-linux-gnu/libpcl_ml.so  
+-- Found PCL_SEGMENTATION: /usr/lib/x86_64-linux-gnu/libpcl_segmentation.so  
+-- Found PCL_VISUALIZATION: /usr/lib/x86_64-linux-gnu/libpcl_visualization.so  
+-- Found PCL_SURFACE: /usr/lib/x86_64-linux-gnu/libpcl_surface.so  
+-- Found PCL_REGISTRATION: /usr/lib/x86_64-linux-gnu/libpcl_registration.so  
+-- Found PCL_KEYPOINTS: /usr/lib/x86_64-linux-gnu/libpcl_keypoints.so  
+-- Found PCL_TRACKING: /usr/lib/x86_64-linux-gnu/libpcl_tracking.so  
+-- Found PCL_RECOGNITION: /usr/lib/x86_64-linux-gnu/libpcl_recognition.so  
+-- Found PCL_STEREO: /usr/lib/x86_64-linux-gnu/libpcl_stereo.so  
+-- Found PCL_APPS: /usr/lib/x86_64-linux-gnu/libpcl_apps.so  
+-- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.12  
+-- Found PCL_MODELER: /usr/include/pcl-1.12  
+-- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.12  
+-- Found PCL_OUTOFCORE: /usr/lib/x86_64-linux-gnu/libpcl_outofcore.so  
+-- Found PCL_PEOPLE: /usr/lib/x86_64-linux-gnu/libpcl_people.so  
+-- Found Eigen3: TRUE (found version "3.4.0") 
+-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/refactor_vasco/lidar/build/lidar_terrain_segmentation
+[  7%] [32mBuilding CXX object CMakeFiles/lidar_ground_segmentation.dir/src/lidar_ground_segmentation.cpp.o[0m
+[ 14%] [32mBuilding CXX object CMakeFiles/pcd_to_occ.dir/src/pcd_to_occ.cpp.o[0m
+[ 28%] [32mBuilding CXX object CMakeFiles/traversability_grid_builder.dir/src/traversability_grid_builder.cpp.o[0m
+[ 28%] [32mBuilding CXX object CMakeFiles/lidar_ground_segmentation_opt.dir/src/lidar_ground_segmentation_opt.cpp.o[0m
+[ 35%] [32mBuilding CXX object CMakeFiles/terrain_grid_builder.dir/src/terrain_grid_builder.cpp.o[0m
+[ 42%] [32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan.dir/src/pointcloud_to_laserscan.cpp.o[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/color_pointcloud.dir/src/color_pointcloud.cpp.o[0m
+[ 57%] [32m[1mLinking CXX executable pcd_to_occ[0m
+[ 64%] [32m[1mLinking CXX executable traversability_grid_builder[0m
+[ 64%] Built target pcd_to_occ
+[ 64%] Built target traversability_grid_builder
+[ 71%] [32m[1mLinking CXX executable pointcloud_to_laserscan[0m
+[ 78%] [32m[1mLinking CXX executable lidar_ground_segmentation[0m
+[ 85%] [32m[1mLinking CXX executable terrain_grid_builder[0m
+[ 85%] Built target pointcloud_to_laserscan
+[ 85%] Built target lidar_ground_segmentation
+[ 85%] Built target terrain_grid_builder
+[ 92%] [32m[1mLinking CXX executable lidar_ground_segmentation_opt[0m
+[ 92%] Built target lidar_ground_segmentation_opt
+[100%] [32m[1mLinking CXX executable color_pointcloud[0m
+[100%] Built target color_pointcloud
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/lidar_ground_segmentation
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/lidar_ground_segmentation_opt
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/terrain_grid_builder
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/traversability_grid_builder
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/pcd_to_occ
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/color_pointcloud
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/pointcloud_to_laserscan
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//launch/lidar_terrain_segmentation.launch copy.py
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//launch/lidar_terrain_segmentation_husky.launch.py
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/backup.txt
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/lidar_segmentation.rviz
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/lidar_segmentation.yaml
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/package_run_dependencies/lidar_terrain_segmentation
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/parent_prefix_path/lidar_terrain_segmentation
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/ament_prefix_path.sh
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/ament_prefix_path.dsv
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/path.sh
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/path.dsv
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.bash
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.sh
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.zsh
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.dsv
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.dsv
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/packages/lidar_terrain_segmentation
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/cmake/lidar_terrain_segmentationConfig.cmake
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/cmake/lidar_terrain_segmentationConfig-version.cmake
+-- Symlinking: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.xml

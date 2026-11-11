@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<library path="vasco_lidar_obstacle_layer">
+  <class
+    name="vasco_lidar_obstacle_layer::LidarObstacleLayer"
+    type="vasco_lidar_obstacle_layer::LidarObstacleLayer"
+    base_class_type="nav2_costmap_2d::Layer">
+    <description>
+      LiDAR non-ground obstacle layer restricted to camera-confirmed road cells.
+    </description>
+  </class>
+</library>

@@ -34,11 +34,12 @@ namespace vasco_v3_navfn
 // traversed in order, one at a time, based on the robot's actual
 // matched-pose progress ALONG THE REAL GEOMETRY OF THE CURRENTLY
 // ACTIVE SEGMENT. NavFn is never simply pointed at the final goal and
-// left to find whatever is cheapest -- it is always pointed at the
-// end of the CURRENT active OSM segment, so it cannot cut across a
-// junction or shortcut past segments the route says must be traversed
-// first. Only once the ordered route has genuinely been consumed does
-// the real, final goal become NavFn's target.
+// left to find whatever is cheapest -- it is pointed at a rolling target
+// sampled ON the current active segment. The active segment is not advanced
+// until the matched pose captures its endpoint, so passing a junction on the
+// wrong branch triggers recovery back to the required endpoint. Only once the
+// ordered route has genuinely been consumed does the real final goal become
+// NavFn's target.
 //
 // Responsibilities:
 //   - VASCO (this class): WHICH OSM segment comes next, and whether it
@@ -62,8 +63,8 @@ namespace vasco_v3_navfn
 // route segment, exactly as published on /route_segments.
 //
 // points.front() is the directed traversal START of this segment,
-// points.back() is the directed traversal END -- i.e. the point NavFn
-// is targeted at while this segment is the active one.
+// points.back() is the directed traversal END. NavFn uses rolling targets
+// sampled along this geometry while the segment is active.
 struct SegmentGeometry
 {
   std::vector<std::pair<double, double>> points;
@@ -118,10 +119,11 @@ private:
   // Advances ordered-route progress against the latest matched pose:
   // projects latest_matched_pose_ onto the CURRENTLY ACTIVE segment's
   // own directed geometry only (forward-restricted search from
-  // current_segment_search_index_), updates
-  // current_segment_progress_s_ (monotonically forward only), and, if
-  // that progress has genuinely reached the active segment's directed
-  // end, advances current_segment_index_ by AT MOST ONE segment.
+  // current_segment_search_index_), updates current_segment_progress_s_
+  // monotonically, and advances by AT MOST ONE segment only when the pose
+  // is inside the segment corridor AND has captured the physical endpoint.
+  // Otherwise route_recovery_active_ remains set and createPlan() continues
+  // targeting the active segment, including behind the robot if necessary.
   //
   // Caller must already hold route_mutex_.
 
@@ -238,6 +240,11 @@ void publishRouteStatus(
   // time the active segment changes.
   size_t current_segment_search_index_{0};
   bool have_progress_{false};
+  // True while the latest matched pose is outside the active segment capture
+  // corridor or has passed its endpoint without actually capturing the turn.
+  // In this state the planner targets the active segment itself (including a
+  // point behind the robot) and uses the longer recovery horizon.
+  bool route_recovery_active_{false};
 
   // Route identity/segment/progress window the cached OSM guidance
   // field (below) was last built for. Used to decide when a rebuild is
@@ -312,6 +319,24 @@ void publishRouteStatus(
   bool allow_unknown_{false};
 
   bool osm_preference_enabled_{true};
+
+  // Costmap-derived medial-road preference. It is applied only where both
+  // road boundaries can be paired consistently; it never moves the target.
+  double boundary_centerline_weight_{12.0};
+  double boundary_centerline_max_penalty_{32.0};
+
+  // Symmetric clearance preference from all hard camera boundaries and LiDAR
+  // obstacle cores. This reinforces existing graded inflation costs while
+  // preferring cells with greater clearance from both sides of the road.
+  double boundary_clearance_weight_{32.0};
+  double boundary_clearance_decay_m_{0.80};
+  double boundary_clearance_max_penalty_{38.0};
+
+  // The robot must physically recapture the active segment endpoint before
+  // the ordered route advances to the next segment. This prevents a robot that
+  // drives past a junction from silently consuming the incoming segment.
+  double route_endpoint_capture_radius_m_{1.25};
+  double route_recovery_horizon_m_{12.0};
 };
 
 }  // namespace vasco_v3_navfn
