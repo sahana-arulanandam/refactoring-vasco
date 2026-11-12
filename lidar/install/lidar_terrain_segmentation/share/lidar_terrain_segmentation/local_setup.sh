@@ -1,1 +1,1 @@
-/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.sh
+/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.sh

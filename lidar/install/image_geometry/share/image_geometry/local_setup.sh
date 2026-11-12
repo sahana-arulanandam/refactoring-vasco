@@ -1,0 +1,1 @@
+/root/refactoring-vasco/lidar/build/image_geometry/ament_cmake_environment_hooks/local_setup.sh

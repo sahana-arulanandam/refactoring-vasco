@@ -1,0 +1,6 @@
+Invoking command in '/root/refactoring-vasco/lidar/build/pointcloud_filters': /usr/local/bin/cmake /root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters -DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/pointcloud_filters
+Invoked command in '/root/refactoring-vasco/lidar/build/pointcloud_filters' returned '0': /usr/local/bin/cmake /root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters -DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/pointcloud_filters
+Invoking command in '/root/refactoring-vasco/lidar/build/pointcloud_filters': /usr/local/bin/cmake --build /root/refactoring-vasco/lidar/build/pointcloud_filters -- -j12 -l12
+Invoked command in '/root/refactoring-vasco/lidar/build/pointcloud_filters' returned '0': /usr/local/bin/cmake --build /root/refactoring-vasco/lidar/build/pointcloud_filters -- -j12 -l12
+Invoking command in '/root/refactoring-vasco/lidar/build/pointcloud_filters': /usr/local/bin/cmake --install /root/refactoring-vasco/lidar/build/pointcloud_filters
+Invoked command in '/root/refactoring-vasco/lidar/build/pointcloud_filters' returned '0': /usr/local/bin/cmake --install /root/refactoring-vasco/lidar/build/pointcloud_filters

@@ -1,0 +1,195 @@
+[0.259s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build']
+[0.259s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=False, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=12, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=None, packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, verb_parser=<colcon_defaults.argument_parser.defaults.DefaultArgumentsDecorator object at 0xffff8e829600>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0xffff8ea01ae0>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0xffff8ea01ae0>>)
+[0.355s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.356s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.356s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.356s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.356s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.356s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.356s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/root/refactoring-vasco/lidar'
+[0.356s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.357s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.357s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.357s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.357s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.357s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.357s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.357s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.358s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.393s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[0.393s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[0.393s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[0.393s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[0.393s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[0.394s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[0.394s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[0.394s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[0.395s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[0.395s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[0.395s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[0.395s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[0.395s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[0.395s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.396s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.397s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.397s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.397s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.397s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.397s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.397s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extensions ['ignore', 'ignore_ament_install']
+[0.397s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extension 'ignore'
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extension 'ignore_ament_install'
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extensions ['colcon_pkg']
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extension 'colcon_pkg'
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extensions ['colcon_meta']
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extension 'colcon_meta'
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extensions ['ros']
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extension 'ros'
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extensions ['cmake', 'python']
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extension 'cmake'
+[0.398s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extension 'python'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extensions ['python_setup_py']
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation) by extension 'python_setup_py'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extensions ['ignore', 'ignore_ament_install']
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extension 'ignore'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extension 'ignore_ament_install'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extensions ['colcon_pkg']
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extension 'colcon_pkg'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extensions ['colcon_meta']
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extension 'colcon_meta'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extensions ['ros']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/lidar_terrain_segmentation) by extension 'ros'
+[0.405s] DEBUG:colcon.colcon_core.package_identification:Package 'src/LidarSegmentation/lidar_terrain_segmentation' with type 'ros.ament_cmake' and name 'lidar_terrain_segmentation'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extensions ['ignore', 'ignore_ament_install']
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extension 'ignore'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extension 'ignore_ament_install'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extensions ['colcon_pkg']
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extension 'colcon_pkg'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extensions ['colcon_meta']
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extension 'colcon_meta'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extensions ['ros']
+[0.407s] Level 1:colcon.colcon_core.package_identification:_identify(src/LidarSegmentation/pointcloud_filters) by extension 'ros'
+[0.408s] DEBUG:colcon.colcon_core.package_identification:Package 'src/LidarSegmentation/pointcloud_filters' with type 'ros.ament_cmake' and name 'pointcloud_filters'
+[0.408s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.408s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.408s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.408s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.408s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[0.451s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'cmake_args' from command line to 'None'
+[0.452s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'cmake_target' from command line to 'None'
+[0.452s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.452s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'cmake_clean_cache' from command line to 'False'
+[0.452s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'cmake_clean_first' from command line to 'False'
+[0.452s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'cmake_force_configure' from command line to 'False'
+[0.452s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'ament_cmake_args' from command line to 'None'
+[0.452s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'catkin_cmake_args' from command line to 'None'
+[0.452s] Level 5:colcon.colcon_core.verb:set package 'lidar_terrain_segmentation' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.452s] DEBUG:colcon.colcon_core.verb:Building package 'lidar_terrain_segmentation' with the following arguments: {'ament_cmake_args': None, 'build_base': '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation', 'merge_install': False, 'path': '/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation', 'symlink_install': False, 'test_result_base': None}
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'cmake_args' from command line to 'None'
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'cmake_target' from command line to 'None'
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'cmake_clean_cache' from command line to 'False'
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'cmake_clean_first' from command line to 'False'
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'cmake_force_configure' from command line to 'False'
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'ament_cmake_args' from command line to 'None'
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'catkin_cmake_args' from command line to 'None'
+[0.454s] Level 5:colcon.colcon_core.verb:set package 'pointcloud_filters' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.454s] DEBUG:colcon.colcon_core.verb:Building package 'pointcloud_filters' with the following arguments: {'ament_cmake_args': None, 'build_base': '/root/refactoring-vasco/lidar/build/pointcloud_filters', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/root/refactoring-vasco/lidar/install/pointcloud_filters', 'merge_install': False, 'path': '/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters', 'symlink_install': False, 'test_result_base': None}
+[0.455s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.459s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.460s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation' with build type 'ament_cmake'
+[0.460s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation'
+[0.465s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.466s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.466s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.486s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters' with build type 'ament_cmake'
+[0.486s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters'
+[0.487s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.487s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.509s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation': /usr/local/bin/cmake /root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation -DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation
+[0.521s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/root/refactoring-vasco/lidar/build/pointcloud_filters': /usr/local/bin/cmake /root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters -DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/pointcloud_filters
+[9.024s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/root/refactoring-vasco/lidar/build/pointcloud_filters' returned '0': /usr/local/bin/cmake /root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters -DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/pointcloud_filters
+[9.030s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/root/refactoring-vasco/lidar/build/pointcloud_filters': /usr/local/bin/cmake --build /root/refactoring-vasco/lidar/build/pointcloud_filters -- -j12 -l12
+[9.054s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation' returned '0': /usr/local/bin/cmake /root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation -DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation
+[9.055s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation': /usr/local/bin/cmake --build /root/refactoring-vasco/lidar/build/lidar_terrain_segmentation -- -j12 -l12
+[54.754s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/root/refactoring-vasco/lidar/build/pointcloud_filters' returned '0': /usr/local/bin/cmake --build /root/refactoring-vasco/lidar/build/pointcloud_filters -- -j12 -l12
+[55.236s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/root/refactoring-vasco/lidar/build/pointcloud_filters': /usr/local/bin/cmake --install /root/refactoring-vasco/lidar/build/pointcloud_filters
+[55.519s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(pointcloud_filters)
+[55.526s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters' for CMake module files
+[55.527s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters' for CMake config files
+[55.528s] Level 1:colcon.colcon_core.shell:create_environment_hook('pointcloud_filters', 'cmake_prefix_path')
+[55.528s] INFO:colcon.colcon_core.shell:Creating environment hook '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/hook/cmake_prefix_path.ps1'
+[55.530s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/hook/cmake_prefix_path.dsv'
+[55.530s] INFO:colcon.colcon_core.shell:Creating environment hook '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/hook/cmake_prefix_path.sh'
+[55.532s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/root/refactoring-vasco/lidar/build/pointcloud_filters' returned '0': /usr/local/bin/cmake --install /root/refactoring-vasco/lidar/build/pointcloud_filters
+[55.533s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/lib'
+[55.534s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/bin'
+[55.534s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/lib/pkgconfig/pointcloud_filters.pc'
+[55.537s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/lib/python3.10/site-packages'
+[55.538s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/bin'
+[55.539s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.ps1'
+[55.541s] INFO:colcon.colcon_core.shell:Creating package descriptor '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.dsv'
+[55.542s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.sh'
+[55.544s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.bash'
+[55.546s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.zsh'
+[55.548s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/root/refactoring-vasco/lidar/install/pointcloud_filters/share/colcon-core/packages/pointcloud_filters)
+[55.795s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(pointcloud_filters)
+[55.795s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters' for CMake module files
+[55.796s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters' for CMake config files
+[55.797s] Level 1:colcon.colcon_core.shell:create_environment_hook('pointcloud_filters', 'cmake_prefix_path')
+[55.797s] INFO:colcon.colcon_core.shell:Creating environment hook '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/hook/cmake_prefix_path.ps1'
+[55.798s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/hook/cmake_prefix_path.dsv'
+[55.799s] INFO:colcon.colcon_core.shell:Creating environment hook '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/hook/cmake_prefix_path.sh'
+[55.800s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/lib'
+[55.800s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/bin'
+[55.801s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/lib/pkgconfig/pointcloud_filters.pc'
+[55.801s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/lib/python3.10/site-packages'
+[55.802s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/pointcloud_filters/bin'
+[55.802s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.ps1'
+[55.803s] INFO:colcon.colcon_core.shell:Creating package descriptor '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.dsv'
+[55.804s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.sh'
+[55.805s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.bash'
+[55.806s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.zsh'
+[55.807s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/root/refactoring-vasco/lidar/install/pointcloud_filters/share/colcon-core/packages/pointcloud_filters)
+[81.445s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation' returned '2': /usr/local/bin/cmake --build /root/refactoring-vasco/lidar/build/lidar_terrain_segmentation -- -j12 -l12
+[81.695s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(lidar_terrain_segmentation)
+[81.695s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation' for CMake module files
+[81.697s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation' for CMake config files
+[81.697s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/bin'
+[81.698s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/pkgconfig/lidar_terrain_segmentation.pc'
+[81.699s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/python3.10/site-packages'
+[81.699s] Level 1:colcon.colcon_core.environment:checking '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/bin'
+[81.700s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.ps1'
+[81.701s] INFO:colcon.colcon_core.shell:Creating package descriptor '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.dsv'
+[81.703s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.sh'
+[81.704s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.bash'
+[81.705s] INFO:colcon.colcon_core.shell:Creating package script '/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.zsh'
+[81.706s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/colcon-core/packages/lidar_terrain_segmentation)
+[81.717s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[81.718s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[81.718s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '2'
+[81.718s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[81.734s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.notify_send': Could not find 'notify-send'
+[81.735s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[81.735s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[81.735s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[81.736s] DEBUG:colcon.colcon_notification.desktop_notification.notify2:Failed to initialize notify2: org.freedesktop.DBus.Error.NotSupported: Unable to autolaunch a dbus-daemon without a $DISPLAY for X11
+[81.736s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[81.736s] INFO:colcon.colcon_core.shell:Creating prefix script '/root/refactoring-vasco/lidar/install/local_setup.ps1'
+[81.739s] INFO:colcon.colcon_core.shell:Creating prefix util module '/root/refactoring-vasco/lidar/install/_local_setup_util_ps1.py'
+[81.742s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/root/refactoring-vasco/lidar/install/setup.ps1'
+[81.745s] INFO:colcon.colcon_core.shell:Creating prefix script '/root/refactoring-vasco/lidar/install/local_setup.sh'
+[81.746s] INFO:colcon.colcon_core.shell:Creating prefix util module '/root/refactoring-vasco/lidar/install/_local_setup_util_sh.py'
+[81.748s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/root/refactoring-vasco/lidar/install/setup.sh'
+[81.751s] INFO:colcon.colcon_core.shell:Creating prefix script '/root/refactoring-vasco/lidar/install/local_setup.bash'
+[81.752s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/root/refactoring-vasco/lidar/install/setup.bash'
+[81.755s] INFO:colcon.colcon_core.shell:Creating prefix script '/root/refactoring-vasco/lidar/install/local_setup.zsh'
+[81.756s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/root/refactoring-vasco/lidar/install/setup.zsh'

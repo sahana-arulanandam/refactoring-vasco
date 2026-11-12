@@ -23,7 +23,7 @@ function(ament_cmake_symlink_install_directory cmake_current_source_dir)
 
   # make destination absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -128,7 +128,7 @@ function(ament_cmake_symlink_install_files cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -186,7 +186,7 @@ function(ament_cmake_symlink_install_programs cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -256,7 +256,7 @@ function(ament_cmake_symlink_install_targets)
 
     # make destination an absolute path and ensure that it exists
     if(NOT IS_ABSOLUTE "${destination}")
-      set(destination "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/${destination}")
+      set(destination "/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/${destination}")
     endif()
     if(NOT EXISTS "${destination}")
       file(MAKE_DIRECTORY "${destination}")
@@ -297,7 +297,7 @@ function(_ament_cmake_symlink_install_create_symlink absolute_file symlink)
   endif()
 
   execute_process(
-    COMMAND "/usr/bin/cmake" "-E" "create_symlink"
+    COMMAND "/usr/local/lib/python3.10/dist-packages/cmake/data/bin/cmake" "-E" "create_symlink"
       "${absolute_file}"
       "${symlink}"
   )
@@ -316,49 +316,49 @@ message(STATUS "Execute custom install script")
 # begin of custom install code
 
 # install("TARGETS" "lidar_ground_segmentation" "lidar_ground_segmentation_opt" "terrain_grid_builder" "traversability_grid_builder" "pcd_to_occ" "color_pointcloud" "pointcloud_to_laserscan" "DESTINATION" "lib/lidar_terrain_segmentation")
-include("/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
+include("/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
 
 # install(DIRECTORY "launch" "config" "DESTINATION" "share/lidar_terrain_segmentation/")
-ament_cmake_symlink_install_directory("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" DIRECTORY "launch" "config" "DESTINATION" "share/lidar_terrain_segmentation/")
+ament_cmake_symlink_install_directory("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" DIRECTORY "launch" "config" "DESTINATION" "share/lidar_terrain_segmentation/")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
 
 # install(FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/lidar_terrain_segmentation/environment")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/lidar_terrain_segmentation/environment")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/lidar_terrain_segmentation/environment")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/lidar_terrain_segmentation/environment")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/lidar_terrain_segmentation/environment")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/lidar_terrain_segmentation/environment")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/lidar_terrain_segmentation/environment")
 
 # install(FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/lidar_terrain_segmentation/environment")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/lidar_terrain_segmentation/environment")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/lidar_terrain_segmentation/environment")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/lidar_terrain_segmentation/environment")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/lidar_terrain_segmentation/environment")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/lidar_terrain_segmentation/environment")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/lidar_terrain_segmentation/environment")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/lidar_terrain_segmentation")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/lidar_terrain_segmentation")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/lidar_terrain_segmentation")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/lidar_terrain_segmentation")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/lidar_terrain_segmentation")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/lidar_terrain_segmentation")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/lidar_terrain_segmentation")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/lidar_terrain_segmentation")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/lidar_terrain_segmentation")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/lidar_terrain_segmentation")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/lidar_terrain_segmentation")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/lidar_terrain_segmentation")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/lidar_terrain_segmentation")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/lidar_terrain_segmentation")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/lidar_terrain_segmentation")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/lidar_terrain_segmentation")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/lidar_terrain_segmentation")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/lidar_terrain_segmentation")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/lidar_terrain_segmentation")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/lidar_terrain_segmentation")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/packages/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/packages")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/packages/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/packages")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/packages/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/packages")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_index/share/ament_index/resource_index/packages/lidar_terrain_segmentation" "DESTINATION" "share/ament_index/resource_index/packages")
 
-# install(FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig.cmake" "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig-version.cmake" "DESTINATION" "share/lidar_terrain_segmentation/cmake")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig.cmake" "/root/refactor_vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig-version.cmake" "DESTINATION" "share/lidar_terrain_segmentation/cmake")
+# install(FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig.cmake" "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig-version.cmake" "DESTINATION" "share/lidar_terrain_segmentation/cmake")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig.cmake" "/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig-version.cmake" "DESTINATION" "share/lidar_terrain_segmentation/cmake")
 
-# install(FILES "/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation/package.xml" "DESTINATION" "share/lidar_terrain_segmentation")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation/package.xml" "DESTINATION" "share/lidar_terrain_segmentation")
+# install(FILES "/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation/package.xml" "DESTINATION" "share/lidar_terrain_segmentation")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation" FILES "/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation/package.xml" "DESTINATION" "share/lidar_terrain_segmentation")

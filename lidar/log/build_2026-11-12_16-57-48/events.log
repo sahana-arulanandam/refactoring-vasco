@@ -1,0 +1,692 @@
+[0.000000] (-) TimerEvent: {}
+[0.000483] (-) JobUnselected: {'identifier': 'image_geometry'}
+[0.002054] (-) JobUnselected: {'identifier': 'lidar_terrain_segmentation'}
+[0.002767] (pointcloud_filters) JobQueued: {'identifier': 'pointcloud_filters', 'dependencies': OrderedDict()}
+[0.002858] (pointcloud_filters) JobStarted: {'identifier': 'pointcloud_filters'}
+[0.031889] (pointcloud_filters) JobProgress: {'identifier': 'pointcloud_filters', 'progress': 'cmake'}
+[0.032066] (pointcloud_filters) Command: {'cmd': ['/usr/local/bin/cmake', '/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters', '-DOpenCV_DIR:PATH=/usr/lib/aarch64-linux-gnu/cmake/opencv4', '-DAMENT_CMAKE_SYMLINK_INSTALL=1', '-DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/pointcloud_filters'], 'cwd': '/root/refactoring-vasco/lidar/build/pointcloud_filters', 'env': OrderedDict([('TWINE_PASSWORD', 'NvidiaJetson24'), ('OPENBLAS_CORETYPE', 'ARMV8'), ('PYTHONFAULTHANDLER', '1'), ('CUDACXX', '/usr/local/cuda/bin/nvcc'), ('PYTHONIOENCODING', 'utf-8'), ('PIP_ROOT_USER_ACTION', 'ignore'), ('LANGUAGE', 'en_US:en'), ('PIP_TRUSTED_HOST', 'jetson.webredirect.org'), ('PIP_DEFAULT_TIMEOUT', '100'), ('PYTHONHASHSEED', 'random'), ('HOSTNAME', 'vasco_humble_docker'), ('TWINE_REPOSITORY_URL', 'http://jao-51/jp6/cu126'), ('TAR_INDEX_URL', 'http://jetson.webredirect.org:8000/jp6/cu126'), ('SHLVL', '2'), ('LD_LIBRARY_PATH', '/root/refactoring-vasco/lidar/install/image_geometry/lib:/opt/ros/humble/opt/zenoh_cpp_vendor/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/root/refactoring-vasco/lidar/src'), ('CMAKE_CUDA_COMPILER', '/usr/local/cuda/bin/nvcc'), ('TORCH_NVCC_FLAGS', '-Xfatbin -compress-all'), ('PYTHONUNBUFFERED', '1'), ('ROS_PYTHON_VERSION', '3'), ('CUDA_TOOLKIT_ROOT_DIR', '/usr/local/cuda'), ('CUDA_NVCC_EXECUTABLE', '/usr/local/cuda/bin/nvcc'), ('CUDNN_LIB_PATH', '/usr/lib/aarch64-linux-gnu'), ('CUDAARCHS', '87'), ('PIP_CACHE_PURGE', 'true'), ('COLCON_PREFIX_PATH', '/root/refactoring-vasco/lidar/install'), ('ROS_DISTRO', 'humble'), ('SCP_UPLOAD_PASS', 'nvidia'), ('PIP_DISABLE_PIP_VERSION_CHECK', 'on'), ('CUDA_ARCHITECTURES', '87'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('PKG_CONFIG_PATH', '/opt/ros/humble/install/lib/aarch64-linux-gnu/pkgconfig:/opt/ros/humble/install/lib/pkgconfig'), ('NVIDIA_DRIVER_CAPABILITIES', 'all'), ('TERM', 'xterm'), ('ROS_LOCALHOST_ONLY', '0'), ('TWINE_USERNAME', 'jp6'), ('QT_X11_NO_MITSHM', '1'), ('PATH', '/opt/ros/humble/bin:/opt/ros/humble/install/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('PIP_INDEX_URL', 'http://jetson.webredirect.org/jp6/cu126'), ('PIP_NO_CACHE_DIR', 'off'), ('SCP_UPLOAD_USER', 'nvidia'), ('LANG', 'en_US.UTF-8'), ('RMW_IMPLEMENTATION', 'rmw_fastrtps_cpp'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('ROS_ROOT', '/opt/ros/humble'), ('ROS_DOMAIN_ID', '6'), ('AMENT_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble'), ('SCP_UPLOAD_URL', 'jao-51:/dist/jp6/cu126'), ('TWINE_NON_INTERACTIVE', '1'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('PYTHON_VERSION', '3.10'), ('OPENCV_VERSION', '4.10.0'), ('NVCC_PATH', '/usr/local/cuda/bin/nvcc'), ('OPENCV_URL', ''), ('PWD', '/root/refactoring-vasco/lidar/build/pointcloud_filters'), ('LC_ALL', 'en_US.UTF-8'), ('CUDA_HOME', '/usr/local/cuda'), ('CUDNN_LIB_INCLUDE_PATH', '/usr/include'), ('PYTHONPATH', '/root/refactoring-vasco/lidar/install/image_geometry/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('NVIDIA_VISIBLE_DEVICES', 'all'), ('COLCON', '1'), ('CUDA_BIN_PATH', '/usr/local/cuda/bin'), ('CMAKE_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble')]), 'shell': False}
+[0.099275] (-) TimerEvent: {}
+[0.199783] (-) TimerEvent: {}
+[0.300289] (-) TimerEvent: {}
+[0.310906] (pointcloud_filters) StdoutLine: {'line': b'-- The C compiler identification is GNU 11.4.0\n'}
+[0.400446] (-) TimerEvent: {}
+[0.429678] (pointcloud_filters) StdoutLine: {'line': b'-- The CXX compiler identification is GNU 11.4.0\n'}
+[0.460917] (pointcloud_filters) StdoutLine: {'line': b'-- Detecting C compiler ABI info\n'}
+[0.500709] (-) TimerEvent: {}
+[0.585878] (pointcloud_filters) StdoutLine: {'line': b'-- Detecting C compiler ABI info - done\n'}
+[0.600870] (-) TimerEvent: {}
+[0.623119] (pointcloud_filters) StdoutLine: {'line': b'-- Check for working C compiler: /usr/bin/cc - skipped\n'}
+[0.623781] (pointcloud_filters) StdoutLine: {'line': b'-- Detecting C compile features\n'}
+[0.624708] (pointcloud_filters) StdoutLine: {'line': b'-- Detecting C compile features - done\n'}
+[0.638888] (pointcloud_filters) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info\n'}
+[0.701074] (-) TimerEvent: {}
+[0.789455] (pointcloud_filters) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info - done\n'}
+[0.801211] (-) TimerEvent: {}
+[0.829737] (pointcloud_filters) StdoutLine: {'line': b'-- Check for working CXX compiler: /usr/bin/c++ - skipped\n'}
+[0.831657] (pointcloud_filters) StdoutLine: {'line': b'-- Detecting CXX compile features\n'}
+[0.832412] (pointcloud_filters) StdoutLine: {'line': b'-- Detecting CXX compile features - done\n'}
+[0.840222] (pointcloud_filters) StdoutLine: {'line': b'-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)\n'}
+[0.901379] (-) TimerEvent: {}
+[1.002050] (-) TimerEvent: {}
+[1.102754] (-) TimerEvent: {}
+[1.149497] (pointcloud_filters) StdoutLine: {'line': b'-- Found Python3: /usr/local/bin/python3 (found version "3.10.12") found components: Interpreter\n'}
+[1.202902] (-) TimerEvent: {}
+[1.291981] (pointcloud_filters) StdoutLine: {'line': b'-- Override CMake install command with custom implementation using symlinks instead of copying resources\n'}
+[1.303038] (-) TimerEvent: {}
+[1.375234] (pointcloud_filters) StdoutLine: {'line': b'-- Found sensor_msgs: 4.9.2 (/opt/ros/humble/share/sensor_msgs/cmake)\n'}
+[1.403199] (-) TimerEvent: {}
+[1.461302] (pointcloud_filters) StdoutLine: {'line': b'-- Found rosidl_generator_c: 3.1.9 (/opt/ros/humble/share/rosidl_generator_c/cmake)\n'}
+[1.473696] (pointcloud_filters) StdoutLine: {'line': b'-- Found rosidl_adapter: 3.1.9 (/opt/ros/humble/share/rosidl_adapter/cmake)\n'}
+[1.495534] (pointcloud_filters) StdoutLine: {'line': b'-- Found rosidl_generator_cpp: 3.1.9 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)\n'}
+[1.503347] (-) TimerEvent: {}
+[1.526998] (pointcloud_filters) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[1.569449] (pointcloud_filters) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[1.603502] (-) TimerEvent: {}
+[1.704040] (-) TimerEvent: {}
+[1.726138] (pointcloud_filters) StdoutLine: {'line': b'-- Found tf2_ros: 0.25.24 (/opt/ros/humble/share/tf2_ros/cmake)\n'}
+[1.804330] (-) TimerEvent: {}
+[1.905102] (-) TimerEvent: {}
+[1.906492] (pointcloud_filters) StdoutLine: {'line': b'-- Found rmw_implementation_cmake: 6.1.4 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)\n'}
+[1.913021] (pointcloud_filters) StdoutLine: {'line': b'-- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)\n'}
+[2.005238] (-) TimerEvent: {}
+[2.106193] (-) TimerEvent: {}
+[2.131035] (pointcloud_filters) StdoutLine: {'line': b'-- Found OpenSSL: /usr/lib/aarch64-linux-gnu/libcrypto.so (found version "3.0.2")\n'}
+[2.206364] (-) TimerEvent: {}
+[2.208566] (pointcloud_filters) StdoutLine: {'line': b'-- Found FastRTPS: /opt/ros/humble/include\n'}
+[2.306556] (-) TimerEvent: {}
+[2.329576] (pointcloud_filters) StdoutLine: {'line': b"-- Using RMW implementation 'rmw_fastrtps_cpp' as default\n"}
+[2.353546] (pointcloud_filters) StdoutLine: {'line': b'-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\n'}
+[2.406699] (-) TimerEvent: {}
+[2.489665] (pointcloud_filters) StdoutLine: {'line': b'-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\n'}
+[2.492793] (pointcloud_filters) StdoutLine: {'line': b'-- Found Threads: TRUE\n'}
+[2.506856] (-) TimerEvent: {}
+[2.607432] (-) TimerEvent: {}
+[2.707985] (-) TimerEvent: {}
+[2.808535] (-) TimerEvent: {}
+[2.846816] (pointcloud_filters) StdoutLine: {'line': b'-- Found tf2_sensor_msgs: 0.25.24 (/opt/ros/humble/share/tf2_sensor_msgs/cmake)\n'}
+[2.896640] (pointcloud_filters) StdoutLine: {'line': b'-- Found pcl_ros: 2.4.5 (/opt/ros/humble/share/pcl_ros/cmake)\n'}
+[2.908680] (-) TimerEvent: {}
+[3.001377] (pointcloud_filters) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:146 (find_package):\n'}
+[3.001888] (pointcloud_filters) StderrLine: {'line': b'  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT\n'}
+[3.002050] (pointcloud_filters) StderrLine: {'line': b'  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the\n'}
+[3.002197] (pointcloud_filters) StderrLine: {'line': b'  cmake_policy command to set the policy and suppress this warning.\n'}
+[3.002325] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[3.002445] (pointcloud_filters) StderrLine: {'line': b'  CMake variable EIGEN_ROOT is set to:\n'}
+[3.002566] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[3.002681] (pointcloud_filters) StderrLine: {'line': b'    /usr/include/eigen3\n'}
+[3.002795] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[3.002918] (pointcloud_filters) StderrLine: {'line': b'  For compatibility, find_package is ignoring the variable, but code in a\n'}
+[3.003035] (pointcloud_filters) StderrLine: {'line': b'  .cmake module might still use it.\n'}
+[3.003147] (pointcloud_filters) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[3.003268] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:299 (find_eigen)\n'}
+[3.003382] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:543 (find_external_library)\n'}
+[3.003496] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.003610] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[3.003720] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.003853] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/pcl_rosConfig.cmake:41 (include)\n'}
+[3.003966] (pointcloud_filters) StderrLine: {'line': b'  CMakeLists.txt:13 (find_package)\n'}
+[3.004077] (pointcloud_filters) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[3.004188] (pointcloud_filters) StderrLine: {'line': b'\x1b[0m\n'}
+[3.008797] (-) TimerEvent: {}
+[3.011830] (pointcloud_filters) StdoutLine: {'line': b"-- Checking for module 'eigen3'\n"}
+[3.040519] (pointcloud_filters) StdoutLine: {'line': b'--   Found eigen3, version 3.4.0\n'}
+[3.108771] (pointcloud_filters) StdoutLine: {'line': b'-- Found Eigen: /usr/include/eigen3 (Required is at least version "3.1")\n'}
+[3.109317] (-) TimerEvent: {}
+[3.109548] (pointcloud_filters) StdoutLine: {'line': b'-- Eigen found (include: /usr/include/eigen3, version: 3.4.0)\n'}
+[3.109962] (pointcloud_filters) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:128 (find_package):\n'}
+[3.110128] (pointcloud_filters) StderrLine: {'line': b'  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake\n'}
+[3.110260] (pointcloud_filters) StderrLine: {'line': b'  --help-policy CMP0167" for policy details.  Use the cmake_policy command to\n'}
+[3.110388] (pointcloud_filters) StderrLine: {'line': b'  set the policy and suppress this warning.\n'}
+[3.110509] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[3.110626] (pointcloud_filters) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[3.110741] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:297 (find_boost)\n'}
+[3.110854] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:543 (find_external_library)\n'}
+[3.110968] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.111082] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[3.111195] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.111345] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/pcl_rosConfig.cmake:41 (include)\n'}
+[3.111815] (pointcloud_filters) StderrLine: {'line': b'  CMakeLists.txt:13 (find_package)\n'}
+[3.111972] (pointcloud_filters) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[3.112111] (pointcloud_filters) StderrLine: {'line': b'\x1b[0m\n'}
+[3.165035] (pointcloud_filters) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/aarch64-linux-gnu/cmake/pcl/Modules/FindFLANN.cmake:44 (find_package):\n'}
+[3.165438] (pointcloud_filters) StderrLine: {'line': b'  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT\n'}
+[3.165595] (pointcloud_filters) StderrLine: {'line': b'  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the\n'}
+[3.165744] (pointcloud_filters) StderrLine: {'line': b'  cmake_policy command to set the policy and suppress this warning.\n'}
+[3.165877] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[3.166004] (pointcloud_filters) StderrLine: {'line': b'  CMake variable FLANN_ROOT is set to:\n'}
+[3.166127] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[3.166244] (pointcloud_filters) StderrLine: {'line': b'    /usr\n'}
+[3.166357] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[3.166469] (pointcloud_filters) StderrLine: {'line': b'  For compatibility, find_package is ignoring the variable, but code in a\n'}
+[3.166583] (pointcloud_filters) StderrLine: {'line': b'  .cmake module might still use it.\n'}
+[3.166694] (pointcloud_filters) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[3.166849] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:256 (find_package)\n'}
+[3.166966] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:301 (find_flann)\n'}
+[3.167079] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:543 (find_external_library)\n'}
+[3.167192] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.167304] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[3.167417] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.167529] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/pcl_rosConfig.cmake:41 (include)\n'}
+[3.167640] (pointcloud_filters) StderrLine: {'line': b'  CMakeLists.txt:13 (find_package)\n'}
+[3.167751] (pointcloud_filters) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[3.167862] (pointcloud_filters) StderrLine: {'line': b'\x1b[0m\n'}
+[3.207788] (pointcloud_filters) StdoutLine: {'line': b"-- Checking for module 'flann'\n"}
+[3.209413] (-) TimerEvent: {}
+[3.235913] (pointcloud_filters) StdoutLine: {'line': b'--   Found flann, version 1.9.1\n'}
+[3.309598] (-) TimerEvent: {}
+[3.325523] (pointcloud_filters) StdoutLine: {'line': b'-- Found FLANN: /usr/lib/aarch64-linux-gnu/libflann_cpp.so\n'}
+[3.326054] (pointcloud_filters) StdoutLine: {'line': b'-- FLANN found (include: /usr/include, lib: /usr/lib/aarch64-linux-gnu/libflann_cpp.so)\n'}
+[3.409739] (-) TimerEvent: {}
+[3.510280] (-) TimerEvent: {}
+[3.610850] (-) TimerEvent: {}
+[3.711537] (-) TimerEvent: {}
+[3.812092] (-) TimerEvent: {}
+[3.912661] (-) TimerEvent: {}
+[4.013232] (-) TimerEvent: {}
+[4.113822] (-) TimerEvent: {}
+[4.214450] (-) TimerEvent: {}
+[4.315003] (-) TimerEvent: {}
+[4.415636] (-) TimerEvent: {}
+[4.516215] (-) TimerEvent: {}
+[4.616785] (-) TimerEvent: {}
+[4.717377] (-) TimerEvent: {}
+[4.817944] (-) TimerEvent: {}
+[4.918534] (-) TimerEvent: {}
+[5.019213] (-) TimerEvent: {}
+[5.119859] (-) TimerEvent: {}
+[5.220406] (-) TimerEvent: {}
+[5.320941] (-) TimerEvent: {}
+[5.421492] (-) TimerEvent: {}
+[5.474156] (pointcloud_filters) StdoutLine: {'line': b"-- Checking for module 'libusb-1.0'\n"}
+[5.507111] (pointcloud_filters) StdoutLine: {'line': b'--   Found libusb-1.0, version 1.0.25\n'}
+[5.521645] (-) TimerEvent: {}
+[5.585613] (pointcloud_filters) StdoutLine: {'line': b'-- Found libusb: /usr/lib/aarch64-linux-gnu/libusb-1.0.so\n'}
+[5.589277] (pointcloud_filters) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[5.621797] (-) TimerEvent: {}
+[5.722478] (-) TimerEvent: {}
+[5.726963] (pointcloud_filters) StdoutLine: {'line': b'-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/aarch64-linux-gnu/libOpenNI2.so;libusb::libusb)\n'}
+[5.822629] (-) TimerEvent: {}
+[5.923709] (-) TimerEvent: {}
+[6.024252] (-) TimerEvent: {}
+[6.124867] (-) TimerEvent: {}
+[6.225421] (-) TimerEvent: {}
+[6.258543] (pointcloud_filters) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:128 (find_package):\n'}
+[6.258956] (pointcloud_filters) StderrLine: {'line': b'  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake\n'}
+[6.259114] (pointcloud_filters) StderrLine: {'line': b'  --help-policy CMP0167" for policy details.  Use the cmake_policy command to\n'}
+[6.259263] (pointcloud_filters) StderrLine: {'line': b'  set the policy and suppress this warning.\n'}
+[6.259402] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[6.259530] (pointcloud_filters) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[6.259650] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:297 (find_boost)\n'}
+[6.259812] (pointcloud_filters) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:543 (find_external_library)\n'}
+[6.259935] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[6.260056] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[6.260202] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[6.260342] (pointcloud_filters) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/pcl_rosConfig.cmake:41 (include)\n'}
+[6.260461] (pointcloud_filters) StderrLine: {'line': b'  CMakeLists.txt:13 (find_package)\n'}
+[6.260578] (pointcloud_filters) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[6.260699] (pointcloud_filters) StderrLine: {'line': b'\x1b[0m\n'}
+[6.289091] (pointcloud_filters) StdoutLine: {'line': b'-- Eigen found (include: /usr/include/eigen3, version: 3.4.0)\n'}
+[6.306035] (pointcloud_filters) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[6.323196] (pointcloud_filters) StdoutLine: {'line': b'-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/aarch64-linux-gnu/libOpenNI2.so;libusb::libusb)\n'}
+[6.325525] (-) TimerEvent: {}
+[6.426012] (-) TimerEvent: {}
+[6.526568] (-) TimerEvent: {}
+[6.627124] (-) TimerEvent: {}
+[6.727970] (-) TimerEvent: {}
+[6.828536] (-) TimerEvent: {}
+[6.860850] (pointcloud_filters) StdoutLine: {'line': b'-- Found Qhull version 8.0.2\n'}
+[6.929037] (-) TimerEvent: {}
+[7.029654] (-) TimerEvent: {}
+[7.130216] (-) TimerEvent: {}
+[7.230757] (-) TimerEvent: {}
+[7.331339] (-) TimerEvent: {}
+[7.415557] (pointcloud_filters) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[7.431490] (-) TimerEvent: {}
+[7.532886] (-) TimerEvent: {}
+[7.633420] (-) TimerEvent: {}
+[7.733981] (-) TimerEvent: {}
+[7.834620] (-) TimerEvent: {}
+[7.935223] (-) TimerEvent: {}
+[7.949997] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_COMMON: /usr/lib/aarch64-linux-gnu/libpcl_common.so\n'}
+[7.952216] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_KDTREE: /usr/lib/aarch64-linux-gnu/libpcl_kdtree.so\n'}
+[7.954239] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_OCTREE: /usr/lib/aarch64-linux-gnu/libpcl_octree.so\n'}
+[7.956041] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_SEARCH: /usr/lib/aarch64-linux-gnu/libpcl_search.so\n'}
+[7.958125] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_SAMPLE_CONSENSUS: /usr/lib/aarch64-linux-gnu/libpcl_sample_consensus.so\n'}
+[7.959944] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_FILTERS: /usr/lib/aarch64-linux-gnu/libpcl_filters.so\n'}
+[7.961078] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_2D: /usr/include/pcl-1.12\n'}
+[7.962007] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_GEOMETRY: /usr/include/pcl-1.12\n'}
+[7.964354] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_IO: /usr/lib/aarch64-linux-gnu/libpcl_io.so\n'}
+[7.966616] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_FEATURES: /usr/lib/aarch64-linux-gnu/libpcl_features.so\n'}
+[7.968294] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_ML: /usr/lib/aarch64-linux-gnu/libpcl_ml.so\n'}
+[7.970595] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_SEGMENTATION: /usr/lib/aarch64-linux-gnu/libpcl_segmentation.so\n'}
+[7.972498] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_VISUALIZATION: /usr/lib/aarch64-linux-gnu/libpcl_visualization.so\n'}
+[7.974735] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_SURFACE: /usr/lib/aarch64-linux-gnu/libpcl_surface.so\n'}
+[7.976890] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_REGISTRATION: /usr/lib/aarch64-linux-gnu/libpcl_registration.so\n'}
+[7.979147] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_KEYPOINTS: /usr/lib/aarch64-linux-gnu/libpcl_keypoints.so\n'}
+[7.981205] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_TRACKING: /usr/lib/aarch64-linux-gnu/libpcl_tracking.so\n'}
+[7.983253] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_RECOGNITION: /usr/lib/aarch64-linux-gnu/libpcl_recognition.so\n'}
+[7.985438] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_STEREO: /usr/lib/aarch64-linux-gnu/libpcl_stereo.so\n'}
+[7.987307] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_APPS: /usr/lib/aarch64-linux-gnu/libpcl_apps.so\n'}
+[7.989430] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.12\n'}
+[7.990365] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_MODELER: /usr/include/pcl-1.12\n'}
+[7.991403] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.12\n'}
+[7.993580] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_OUTOFCORE: /usr/lib/aarch64-linux-gnu/libpcl_outofcore.so\n'}
+[7.996067] (pointcloud_filters) StdoutLine: {'line': b'-- Found PCL_PEOPLE: /usr/lib/aarch64-linux-gnu/libpcl_people.so\n'}
+[8.035354] (-) TimerEvent: {}
+[8.043693] (pointcloud_filters) StdoutLine: {'line': b'-- Found Eigen3: TRUE (found version "3.4.0")\n'}
+[8.044150] (pointcloud_filters) StdoutLine: {'line': b'-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target\n'}
+[8.052551] (pointcloud_filters) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at CMakeLists.txt:15 (find_package):\n'}
+[8.052980] (pointcloud_filters) StderrLine: {'line': b'  Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.\n'}
+[8.053139] (pointcloud_filters) StderrLine: {'line': b'  Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy\n'}
+[8.053270] (pointcloud_filters) StderrLine: {'line': b'  command to set the policy and suppress this warning.\n'}
+[8.053397] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[8.053516] (pointcloud_filters) StderrLine: {'line': b'  CMake variable PCL_ROOT is set to:\n'}
+[8.053637] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[8.053753] (pointcloud_filters) StderrLine: {'line': b'    /usr\n'}
+[8.053867] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[8.053979] (pointcloud_filters) StderrLine: {'line': b'  For compatibility, CMake is ignoring the variable.\n'}
+[8.054091] (pointcloud_filters) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[8.054203] (pointcloud_filters) StderrLine: {'line': b'\x1b[0m\n'}
+[8.135489] (-) TimerEvent: {}
+[8.236009] (-) TimerEvent: {}
+[8.311818] (pointcloud_filters) StdoutLine: {'line': b'-- Configuring done (8.1s)\n'}
+[8.336167] (-) TimerEvent: {}
+[8.436682] (-) TimerEvent: {}
+[8.537230] (-) TimerEvent: {}
+[8.637732] (-) TimerEvent: {}
+[8.654609] (pointcloud_filters) StdoutLine: {'line': b'-- Generating done (0.3s)\n'}
+[8.655116] (pointcloud_filters) StderrLine: {'line': b'\x1b[33mCMake Warning:\n'}
+[8.655284] (pointcloud_filters) StderrLine: {'line': b'  Manually-specified variables were not used by the project:\n'}
+[8.655424] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[8.655551] (pointcloud_filters) StderrLine: {'line': b'    OpenCV_DIR\n'}
+[8.655706] (pointcloud_filters) StderrLine: {'line': b'\n'}
+[8.655830] (pointcloud_filters) StderrLine: {'line': b'\x1b[0m\n'}
+[8.658135] (pointcloud_filters) StdoutLine: {'line': b'-- Build files have been written to: /root/refactoring-vasco/lidar/build/pointcloud_filters\n'}
+[8.737877] (-) TimerEvent: {}
+[8.745903] (pointcloud_filters) CommandEnded: {'returncode': 0}
+[8.747721] (pointcloud_filters) JobProgress: {'identifier': 'pointcloud_filters', 'progress': 'build'}
+[8.749926] (pointcloud_filters) Command: {'cmd': ['/usr/local/bin/cmake', '--build', '/root/refactoring-vasco/lidar/build/pointcloud_filters', '--', '-j12', '-l12'], 'cwd': '/root/refactoring-vasco/lidar/build/pointcloud_filters', 'env': OrderedDict([('TWINE_PASSWORD', 'NvidiaJetson24'), ('OPENBLAS_CORETYPE', 'ARMV8'), ('PYTHONFAULTHANDLER', '1'), ('CUDACXX', '/usr/local/cuda/bin/nvcc'), ('PYTHONIOENCODING', 'utf-8'), ('PIP_ROOT_USER_ACTION', 'ignore'), ('LANGUAGE', 'en_US:en'), ('PIP_TRUSTED_HOST', 'jetson.webredirect.org'), ('PIP_DEFAULT_TIMEOUT', '100'), ('PYTHONHASHSEED', 'random'), ('HOSTNAME', 'vasco_humble_docker'), ('TWINE_REPOSITORY_URL', 'http://jao-51/jp6/cu126'), ('TAR_INDEX_URL', 'http://jetson.webredirect.org:8000/jp6/cu126'), ('SHLVL', '2'), ('LD_LIBRARY_PATH', '/root/refactoring-vasco/lidar/install/image_geometry/lib:/opt/ros/humble/opt/zenoh_cpp_vendor/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/root/refactoring-vasco/lidar/src'), ('CMAKE_CUDA_COMPILER', '/usr/local/cuda/bin/nvcc'), ('TORCH_NVCC_FLAGS', '-Xfatbin -compress-all'), ('PYTHONUNBUFFERED', '1'), ('ROS_PYTHON_VERSION', '3'), ('CUDA_TOOLKIT_ROOT_DIR', '/usr/local/cuda'), ('CUDA_NVCC_EXECUTABLE', '/usr/local/cuda/bin/nvcc'), ('CUDNN_LIB_PATH', '/usr/lib/aarch64-linux-gnu'), ('CUDAARCHS', '87'), ('PIP_CACHE_PURGE', 'true'), ('COLCON_PREFIX_PATH', '/root/refactoring-vasco/lidar/install'), ('ROS_DISTRO', 'humble'), ('SCP_UPLOAD_PASS', 'nvidia'), ('PIP_DISABLE_PIP_VERSION_CHECK', 'on'), ('CUDA_ARCHITECTURES', '87'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('PKG_CONFIG_PATH', '/opt/ros/humble/install/lib/aarch64-linux-gnu/pkgconfig:/opt/ros/humble/install/lib/pkgconfig'), ('NVIDIA_DRIVER_CAPABILITIES', 'all'), ('TERM', 'xterm'), ('ROS_LOCALHOST_ONLY', '0'), ('TWINE_USERNAME', 'jp6'), ('QT_X11_NO_MITSHM', '1'), ('PATH', '/opt/ros/humble/bin:/opt/ros/humble/install/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('PIP_INDEX_URL', 'http://jetson.webredirect.org/jp6/cu126'), ('PIP_NO_CACHE_DIR', 'off'), ('SCP_UPLOAD_USER', 'nvidia'), ('LANG', 'en_US.UTF-8'), ('RMW_IMPLEMENTATION', 'rmw_fastrtps_cpp'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('ROS_ROOT', '/opt/ros/humble'), ('ROS_DOMAIN_ID', '6'), ('AMENT_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble'), ('SCP_UPLOAD_URL', 'jao-51:/dist/jp6/cu126'), ('TWINE_NON_INTERACTIVE', '1'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('PYTHON_VERSION', '3.10'), ('OPENCV_VERSION', '4.10.0'), ('NVCC_PATH', '/usr/local/cuda/bin/nvcc'), ('OPENCV_URL', ''), ('PWD', '/root/refactoring-vasco/lidar/build/pointcloud_filters'), ('LC_ALL', 'en_US.UTF-8'), ('CUDA_HOME', '/usr/local/cuda'), ('CUDNN_LIB_INCLUDE_PATH', '/usr/include'), ('PYTHONPATH', '/root/refactoring-vasco/lidar/install/image_geometry/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('NVIDIA_VISIBLE_DEVICES', 'all'), ('COLCON', '1'), ('CUDA_BIN_PATH', '/usr/local/cuda/bin'), ('CMAKE_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble')]), 'shell': False}
+[8.838021] (-) TimerEvent: {}
+[8.938498] (-) TimerEvent: {}
+[8.988660] (pointcloud_filters) StdoutLine: {'line': b'[  8%] \x1b[32mBuilding CXX object CMakeFiles/pointcloud_nan_filter.dir/src/pointcloud_nan_filter.cpp.o\x1b[0m\n'}
+[8.989272] (pointcloud_filters) StdoutLine: {'line': b'[ 16%] \x1b[32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan_node.dir/src/pointcloud_to_laserscan_node.cpp.o\x1b[0m\n'}
+[9.014475] (pointcloud_filters) StdoutLine: {'line': b'[ 25%] \x1b[32mBuilding CXX object CMakeFiles/pcl_angle_filter.dir/src/pcl_angle_filter.cpp.o\x1b[0m\n'}
+[9.019422] (pointcloud_filters) StdoutLine: {'line': b'[ 33%] \x1b[32mBuilding CXX object CMakeFiles/pcl_passthrough_filter.dir/src/pcl_passthrough_filter.cpp.o\x1b[0m\n'}
+[9.021623] (pointcloud_filters) StdoutLine: {'line': b'[ 41%] \x1b[32mBuilding CXX object CMakeFiles/pcl_cropbox_filter.dir/src/pcl_cropbox_filter.cpp.o\x1b[0m\n'}
+[9.029920] (pointcloud_filters) StdoutLine: {'line': b'[ 50%] \x1b[32mBuilding CXX object CMakeFiles/pcd_ground_remove.dir/src/pcd_ground_remove.cpp.o\x1b[0m\n'}
+[9.038654] (-) TimerEvent: {}
+[9.140866] (-) TimerEvent: {}
+[9.241702] (-) TimerEvent: {}
+[9.342390] (-) TimerEvent: {}
+[9.445824] (-) TimerEvent: {}
+[9.546404] (-) TimerEvent: {}
+[9.647086] (-) TimerEvent: {}
+[9.747622] (-) TimerEvent: {}
+[9.848175] (-) TimerEvent: {}
+[9.948749] (-) TimerEvent: {}
+[10.049339] (-) TimerEvent: {}
+[10.150020] (-) TimerEvent: {}
+[10.250563] (-) TimerEvent: {}
+[10.351106] (-) TimerEvent: {}
+[10.451808] (-) TimerEvent: {}
+[10.557507] (-) TimerEvent: {}
+[10.658160] (-) TimerEvent: {}
+[10.759353] (-) TimerEvent: {}
+[10.859970] (-) TimerEvent: {}
+[10.965608] (-) TimerEvent: {}
+[11.069228] (-) TimerEvent: {}
+[11.169771] (-) TimerEvent: {}
+[11.270375] (-) TimerEvent: {}
+[11.373813] (-) TimerEvent: {}
+[11.474432] (-) TimerEvent: {}
+[11.577596] (-) TimerEvent: {}
+[11.679112] (-) TimerEvent: {}
+[11.779899] (-) TimerEvent: {}
+[11.880466] (-) TimerEvent: {}
+[11.981227] (-) TimerEvent: {}
+[12.081873] (-) TimerEvent: {}
+[12.183653] (-) TimerEvent: {}
+[12.284216] (-) TimerEvent: {}
+[12.385731] (-) TimerEvent: {}
+[12.488660] (-) TimerEvent: {}
+[12.590530] (-) TimerEvent: {}
+[12.692359] (-) TimerEvent: {}
+[12.793960] (-) TimerEvent: {}
+[12.897063] (-) TimerEvent: {}
+[12.998844] (-) TimerEvent: {}
+[13.110233] (-) TimerEvent: {}
+[13.210809] (-) TimerEvent: {}
+[13.311361] (-) TimerEvent: {}
+[13.411936] (-) TimerEvent: {}
+[13.512473] (-) TimerEvent: {}
+[13.613240] (-) TimerEvent: {}
+[13.714794] (-) TimerEvent: {}
+[13.815549] (-) TimerEvent: {}
+[13.916304] (-) TimerEvent: {}
+[14.017749] (-) TimerEvent: {}
+[14.118313] (-) TimerEvent: {}
+[14.218891] (-) TimerEvent: {}
+[14.319678] (-) TimerEvent: {}
+[14.420331] (-) TimerEvent: {}
+[14.520952] (-) TimerEvent: {}
+[14.621529] (-) TimerEvent: {}
+[14.722155] (-) TimerEvent: {}
+[14.822731] (-) TimerEvent: {}
+[14.923315] (-) TimerEvent: {}
+[15.023901] (-) TimerEvent: {}
+[15.124634] (-) TimerEvent: {}
+[15.225304] (-) TimerEvent: {}
+[15.325875] (-) TimerEvent: {}
+[15.426438] (-) TimerEvent: {}
+[15.526991] (-) TimerEvent: {}
+[15.627561] (-) TimerEvent: {}
+[15.728144] (-) TimerEvent: {}
+[15.828750] (-) TimerEvent: {}
+[15.929452] (-) TimerEvent: {}
+[16.030141] (-) TimerEvent: {}
+[16.130813] (-) TimerEvent: {}
+[16.231363] (-) TimerEvent: {}
+[16.332036] (-) TimerEvent: {}
+[16.432579] (-) TimerEvent: {}
+[16.533185] (-) TimerEvent: {}
+[16.633740] (-) TimerEvent: {}
+[16.734354] (-) TimerEvent: {}
+[16.834989] (-) TimerEvent: {}
+[16.935532] (-) TimerEvent: {}
+[17.036083] (-) TimerEvent: {}
+[17.136648] (-) TimerEvent: {}
+[17.237228] (-) TimerEvent: {}
+[17.337780] (-) TimerEvent: {}
+[17.438323] (-) TimerEvent: {}
+[17.541667] (-) TimerEvent: {}
+[17.644860] (-) TimerEvent: {}
+[17.746203] (-) TimerEvent: {}
+[17.847632] (-) TimerEvent: {}
+[17.949176] (-) TimerEvent: {}
+[18.050089] (-) TimerEvent: {}
+[18.157659] (-) TimerEvent: {}
+[18.262022] (-) TimerEvent: {}
+[18.362855] (-) TimerEvent: {}
+[18.463570] (-) TimerEvent: {}
+[18.564910] (-) TimerEvent: {}
+[18.668981] (-) TimerEvent: {}
+[18.769733] (-) TimerEvent: {}
+[18.870815] (-) TimerEvent: {}
+[18.971376] (-) TimerEvent: {}
+[19.072645] (-) TimerEvent: {}
+[19.173357] (-) TimerEvent: {}
+[19.274697] (-) TimerEvent: {}
+[19.376966] (-) TimerEvent: {}
+[19.479205] (-) TimerEvent: {}
+[19.580716] (-) TimerEvent: {}
+[19.683065] (-) TimerEvent: {}
+[19.789200] (-) TimerEvent: {}
+[19.891966] (-) TimerEvent: {}
+[19.992565] (-) TimerEvent: {}
+[20.093967] (-) TimerEvent: {}
+[20.194603] (-) TimerEvent: {}
+[20.296083] (-) TimerEvent: {}
+[20.401915] (-) TimerEvent: {}
+[20.502645] (-) TimerEvent: {}
+[20.604990] (-) TimerEvent: {}
+[20.706921] (-) TimerEvent: {}
+[20.812978] (-) TimerEvent: {}
+[20.913554] (-) TimerEvent: {}
+[21.025111] (-) TimerEvent: {}
+[21.127773] (-) TimerEvent: {}
+[21.229369] (-) TimerEvent: {}
+[21.329935] (-) TimerEvent: {}
+[21.430813] (-) TimerEvent: {}
+[21.531928] (-) TimerEvent: {}
+[21.632921] (-) TimerEvent: {}
+[21.734064] (-) TimerEvent: {}
+[21.835288] (-) TimerEvent: {}
+[21.936298] (-) TimerEvent: {}
+[22.037323] (-) TimerEvent: {}
+[22.138389] (-) TimerEvent: {}
+[22.239310] (-) TimerEvent: {}
+[22.339888] (-) TimerEvent: {}
+[22.440551] (-) TimerEvent: {}
+[22.541148] (-) TimerEvent: {}
+[22.641742] (-) TimerEvent: {}
+[22.742302] (-) TimerEvent: {}
+[22.842839] (-) TimerEvent: {}
+[22.943389] (-) TimerEvent: {}
+[23.044006] (-) TimerEvent: {}
+[23.144735] (-) TimerEvent: {}
+[23.245365] (-) TimerEvent: {}
+[23.345959] (-) TimerEvent: {}
+[23.446600] (-) TimerEvent: {}
+[23.548640] (-) TimerEvent: {}
+[23.650532] (-) TimerEvent: {}
+[23.752459] (-) TimerEvent: {}
+[23.853125] (-) TimerEvent: {}
+[23.954498] (-) TimerEvent: {}
+[24.055855] (-) TimerEvent: {}
+[24.159977] (-) TimerEvent: {}
+[24.262920] (-) TimerEvent: {}
+[24.364084] (-) TimerEvent: {}
+[24.466010] (-) TimerEvent: {}
+[24.567678] (-) TimerEvent: {}
+[24.668232] (-) TimerEvent: {}
+[24.768798] (-) TimerEvent: {}
+[24.869648] (-) TimerEvent: {}
+[24.972403] (-) TimerEvent: {}
+[25.073724] (-) TimerEvent: {}
+[25.165088] (pointcloud_filters) StdoutLine: {'line': b'[ 58%] \x1b[32m\x1b[1mLinking CXX executable pcd_ground_remove\x1b[0m\n'}
+[25.173879] (-) TimerEvent: {}
+[25.275800] (-) TimerEvent: {}
+[25.382030] (-) TimerEvent: {}
+[25.485152] (-) TimerEvent: {}
+[25.589904] (-) TimerEvent: {}
+[25.691283] (-) TimerEvent: {}
+[25.792293] (-) TimerEvent: {}
+[25.893668] (-) TimerEvent: {}
+[25.995374] (-) TimerEvent: {}
+[26.096754] (-) TimerEvent: {}
+[26.197442] (-) TimerEvent: {}
+[26.299911] (-) TimerEvent: {}
+[26.400872] (-) TimerEvent: {}
+[26.502075] (-) TimerEvent: {}
+[26.602992] (-) TimerEvent: {}
+[26.704521] (-) TimerEvent: {}
+[26.805089] (-) TimerEvent: {}
+[26.907336] (-) TimerEvent: {}
+[27.007859] (-) TimerEvent: {}
+[27.108548] (-) TimerEvent: {}
+[27.209145] (-) TimerEvent: {}
+[27.309701] (-) TimerEvent: {}
+[27.410502] (-) TimerEvent: {}
+[27.469955] (pointcloud_filters) StdoutLine: {'line': b'[ 58%] Built target pcd_ground_remove\n'}
+[27.510646] (-) TimerEvent: {}
+[27.611568] (-) TimerEvent: {}
+[27.712610] (-) TimerEvent: {}
+[27.813537] (-) TimerEvent: {}
+[27.914555] (-) TimerEvent: {}
+[28.015253] (-) TimerEvent: {}
+[28.115817] (-) TimerEvent: {}
+[28.216359] (-) TimerEvent: {}
+[28.316924] (-) TimerEvent: {}
+[28.418293] (-) TimerEvent: {}
+[28.519301] (-) TimerEvent: {}
+[28.622548] (-) TimerEvent: {}
+[28.723075] (-) TimerEvent: {}
+[28.824103] (-) TimerEvent: {}
+[28.924644] (-) TimerEvent: {}
+[29.026612] (-) TimerEvent: {}
+[29.127153] (-) TimerEvent: {}
+[29.231079] (-) TimerEvent: {}
+[29.334392] (-) TimerEvent: {}
+[29.434943] (-) TimerEvent: {}
+[29.537808] (-) TimerEvent: {}
+[29.638464] (-) TimerEvent: {}
+[29.740423] (-) TimerEvent: {}
+[29.844035] (-) TimerEvent: {}
+[29.946097] (-) TimerEvent: {}
+[30.047290] (-) TimerEvent: {}
+[30.117341] (pointcloud_filters) StdoutLine: {'line': b'[ 66%] \x1b[32m\x1b[1mLinking CXX executable pointcloud_nan_filter\x1b[0m\n'}
+[30.147447] (-) TimerEvent: {}
+[30.248032] (-) TimerEvent: {}
+[30.348867] (-) TimerEvent: {}
+[30.449416] (-) TimerEvent: {}
+[30.549965] (-) TimerEvent: {}
+[30.591528] (pointcloud_filters) StdoutLine: {'line': b'[ 75%] \x1b[32m\x1b[1mLinking CXX executable pointcloud_to_laserscan_node\x1b[0m\n'}
+[30.650295] (-) TimerEvent: {}
+[30.751849] (-) TimerEvent: {}
+[30.857899] (-) TimerEvent: {}
+[30.960051] (-) TimerEvent: {}
+[30.968463] (pointcloud_filters) StdoutLine: {'line': b'[ 75%] Built target pointcloud_nan_filter\n'}
+[31.065491] (-) TimerEvent: {}
+[31.166155] (-) TimerEvent: {}
+[31.266660] (-) TimerEvent: {}
+[31.368500] (-) TimerEvent: {}
+[31.457570] (pointcloud_filters) StdoutLine: {'line': b'[ 75%] Built target pointcloud_to_laserscan_node\n'}
+[31.468631] (-) TimerEvent: {}
+[31.569178] (-) TimerEvent: {}
+[31.669702] (-) TimerEvent: {}
+[31.770238] (-) TimerEvent: {}
+[31.870778] (-) TimerEvent: {}
+[31.971310] (-) TimerEvent: {}
+[32.071845] (-) TimerEvent: {}
+[32.172419] (-) TimerEvent: {}
+[32.273168] (-) TimerEvent: {}
+[32.373714] (-) TimerEvent: {}
+[32.474247] (-) TimerEvent: {}
+[32.574789] (-) TimerEvent: {}
+[32.675352] (-) TimerEvent: {}
+[32.775904] (-) TimerEvent: {}
+[32.876521] (-) TimerEvent: {}
+[32.977156] (-) TimerEvent: {}
+[33.077719] (-) TimerEvent: {}
+[33.179188] (-) TimerEvent: {}
+[33.279789] (-) TimerEvent: {}
+[33.380340] (-) TimerEvent: {}
+[33.481127] (-) TimerEvent: {}
+[33.581684] (-) TimerEvent: {}
+[33.683061] (-) TimerEvent: {}
+[33.784379] (-) TimerEvent: {}
+[33.884946] (-) TimerEvent: {}
+[33.985483] (-) TimerEvent: {}
+[34.086022] (-) TimerEvent: {}
+[34.186728] (-) TimerEvent: {}
+[34.287405] (-) TimerEvent: {}
+[34.388275] (-) TimerEvent: {}
+[34.489282] (-) TimerEvent: {}
+[34.589835] (-) TimerEvent: {}
+[34.690433] (-) TimerEvent: {}
+[34.790988] (-) TimerEvent: {}
+[34.891529] (-) TimerEvent: {}
+[34.992100] (-) TimerEvent: {}
+[35.092769] (-) TimerEvent: {}
+[35.193361] (-) TimerEvent: {}
+[35.293946] (-) TimerEvent: {}
+[35.394653] (-) TimerEvent: {}
+[35.495204] (-) TimerEvent: {}
+[35.595726] (-) TimerEvent: {}
+[35.696398] (-) TimerEvent: {}
+[35.796932] (-) TimerEvent: {}
+[35.897572] (-) TimerEvent: {}
+[35.998090] (-) TimerEvent: {}
+[36.098614] (-) TimerEvent: {}
+[36.199158] (-) TimerEvent: {}
+[36.299673] (-) TimerEvent: {}
+[36.400234] (-) TimerEvent: {}
+[36.500860] (-) TimerEvent: {}
+[36.602814] (-) TimerEvent: {}
+[36.703360] (-) TimerEvent: {}
+[36.803844] (-) TimerEvent: {}
+[36.904363] (-) TimerEvent: {}
+[37.005284] (-) TimerEvent: {}
+[37.105945] (-) TimerEvent: {}
+[37.207952] (-) TimerEvent: {}
+[37.308957] (-) TimerEvent: {}
+[37.409795] (-) TimerEvent: {}
+[37.510748] (-) TimerEvent: {}
+[37.612119] (-) TimerEvent: {}
+[37.712674] (-) TimerEvent: {}
+[37.816949] (-) TimerEvent: {}
+[37.917514] (-) TimerEvent: {}
+[38.018046] (-) TimerEvent: {}
+[38.118582] (-) TimerEvent: {}
+[38.219109] (-) TimerEvent: {}
+[38.319639] (-) TimerEvent: {}
+[38.340610] (pointcloud_filters) StdoutLine: {'line': b'[ 83%] \x1b[32m\x1b[1mLinking CXX executable pcl_angle_filter\x1b[0m\n'}
+[38.419796] (-) TimerEvent: {}
+[38.520347] (-) TimerEvent: {}
+[38.620898] (-) TimerEvent: {}
+[38.721477] (-) TimerEvent: {}
+[38.822048] (-) TimerEvent: {}
+[38.923285] (-) TimerEvent: {}
+[38.960429] (pointcloud_filters) StdoutLine: {'line': b'[ 91%] \x1b[32m\x1b[1mLinking CXX executable pcl_passthrough_filter\x1b[0m\n'}
+[39.024647] (-) TimerEvent: {}
+[39.125279] (-) TimerEvent: {}
+[39.226165] (-) TimerEvent: {}
+[39.327005] (-) TimerEvent: {}
+[39.427625] (-) TimerEvent: {}
+[39.529356] (-) TimerEvent: {}
+[39.629926] (-) TimerEvent: {}
+[39.730585] (-) TimerEvent: {}
+[39.831130] (-) TimerEvent: {}
+[39.931437] (pointcloud_filters) StdoutLine: {'line': b'[ 91%] Built target pcl_angle_filter\n'}
+[39.931890] (-) TimerEvent: {}
+[40.032338] (-) TimerEvent: {}
+[40.133318] (-) TimerEvent: {}
+[40.233832] (-) TimerEvent: {}
+[40.334358] (-) TimerEvent: {}
+[40.434886] (-) TimerEvent: {}
+[40.535399] (-) TimerEvent: {}
+[40.635921] (-) TimerEvent: {}
+[40.736437] (-) TimerEvent: {}
+[40.836941] (-) TimerEvent: {}
+[40.937449] (-) TimerEvent: {}
+[41.038096] (-) TimerEvent: {}
+[41.138644] (-) TimerEvent: {}
+[41.239198] (-) TimerEvent: {}
+[41.340054] (-) TimerEvent: {}
+[41.440782] (-) TimerEvent: {}
+[41.541661] (-) TimerEvent: {}
+[41.642205] (-) TimerEvent: {}
+[41.742765] (-) TimerEvent: {}
+[41.835428] (pointcloud_filters) StdoutLine: {'line': b'[ 91%] Built target pcl_passthrough_filter\n'}
+[41.842919] (-) TimerEvent: {}
+[41.943478] (-) TimerEvent: {}
+[42.044215] (-) TimerEvent: {}
+[42.144977] (-) TimerEvent: {}
+[42.245540] (-) TimerEvent: {}
+[42.346095] (-) TimerEvent: {}
+[42.447175] (-) TimerEvent: {}
+[42.547766] (-) TimerEvent: {}
+[42.602715] (pointcloud_filters) StdoutLine: {'line': b'[100%] \x1b[32m\x1b[1mLinking CXX executable pcl_cropbox_filter\x1b[0m\n'}
+[42.647930] (-) TimerEvent: {}
+[42.748515] (-) TimerEvent: {}
+[42.849127] (-) TimerEvent: {}
+[42.949784] (-) TimerEvent: {}
+[43.050470] (-) TimerEvent: {}
+[43.151088] (-) TimerEvent: {}
+[43.251752] (-) TimerEvent: {}
+[43.352344] (-) TimerEvent: {}
+[43.453287] (-) TimerEvent: {}
+[43.553842] (-) TimerEvent: {}
+[43.654365] (-) TimerEvent: {}
+[43.755327] (-) TimerEvent: {}
+[43.855883] (-) TimerEvent: {}
+[43.956501] (-) TimerEvent: {}
+[44.057082] (-) TimerEvent: {}
+[44.157639] (-) TimerEvent: {}
+[44.258192] (-) TimerEvent: {}
+[44.358786] (-) TimerEvent: {}
+[44.459394] (-) TimerEvent: {}
+[44.560025] (-) TimerEvent: {}
+[44.660621] (-) TimerEvent: {}
+[44.761207] (-) TimerEvent: {}
+[44.861744] (-) TimerEvent: {}
+[44.962295] (-) TimerEvent: {}
+[45.062832] (-) TimerEvent: {}
+[45.163367] (-) TimerEvent: {}
+[45.263904] (-) TimerEvent: {}
+[45.328775] (pointcloud_filters) StdoutLine: {'line': b'[100%] Built target pcl_cropbox_filter\n'}
+[45.364153] (-) TimerEvent: {}
+[45.373557] (pointcloud_filters) CommandEnded: {'returncode': 0}
+[45.464277] (-) TimerEvent: {}
+[45.565211] (-) TimerEvent: {}
+[45.628509] (pointcloud_filters) JobProgress: {'identifier': 'pointcloud_filters', 'progress': 'install'}
+[45.665363] (-) TimerEvent: {}
+[45.765870] (-) TimerEvent: {}
+[45.821128] (pointcloud_filters) Command: {'cmd': ['/usr/local/bin/cmake', '--install', '/root/refactoring-vasco/lidar/build/pointcloud_filters'], 'cwd': '/root/refactoring-vasco/lidar/build/pointcloud_filters', 'env': OrderedDict([('TWINE_PASSWORD', 'NvidiaJetson24'), ('OPENBLAS_CORETYPE', 'ARMV8'), ('PYTHONFAULTHANDLER', '1'), ('CUDACXX', '/usr/local/cuda/bin/nvcc'), ('PYTHONIOENCODING', 'utf-8'), ('PIP_ROOT_USER_ACTION', 'ignore'), ('LANGUAGE', 'en_US:en'), ('PIP_TRUSTED_HOST', 'jetson.webredirect.org'), ('PIP_DEFAULT_TIMEOUT', '100'), ('PYTHONHASHSEED', 'random'), ('HOSTNAME', 'vasco_humble_docker'), ('TWINE_REPOSITORY_URL', 'http://jao-51/jp6/cu126'), ('TAR_INDEX_URL', 'http://jetson.webredirect.org:8000/jp6/cu126'), ('SHLVL', '2'), ('LD_LIBRARY_PATH', '/root/refactoring-vasco/lidar/install/image_geometry/lib:/opt/ros/humble/opt/zenoh_cpp_vendor/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/root/refactoring-vasco/lidar/src'), ('CMAKE_CUDA_COMPILER', '/usr/local/cuda/bin/nvcc'), ('TORCH_NVCC_FLAGS', '-Xfatbin -compress-all'), ('PYTHONUNBUFFERED', '1'), ('ROS_PYTHON_VERSION', '3'), ('CUDA_TOOLKIT_ROOT_DIR', '/usr/local/cuda'), ('CUDA_NVCC_EXECUTABLE', '/usr/local/cuda/bin/nvcc'), ('CUDNN_LIB_PATH', '/usr/lib/aarch64-linux-gnu'), ('CUDAARCHS', '87'), ('PIP_CACHE_PURGE', 'true'), ('COLCON_PREFIX_PATH', '/root/refactoring-vasco/lidar/install'), ('ROS_DISTRO', 'humble'), ('SCP_UPLOAD_PASS', 'nvidia'), ('PIP_DISABLE_PIP_VERSION_CHECK', 'on'), ('CUDA_ARCHITECTURES', '87'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('PKG_CONFIG_PATH', '/opt/ros/humble/install/lib/aarch64-linux-gnu/pkgconfig:/opt/ros/humble/install/lib/pkgconfig'), ('NVIDIA_DRIVER_CAPABILITIES', 'all'), ('TERM', 'xterm'), ('ROS_LOCALHOST_ONLY', '0'), ('TWINE_USERNAME', 'jp6'), ('QT_X11_NO_MITSHM', '1'), ('PATH', '/opt/ros/humble/bin:/opt/ros/humble/install/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('PIP_INDEX_URL', 'http://jetson.webredirect.org/jp6/cu126'), ('PIP_NO_CACHE_DIR', 'off'), ('SCP_UPLOAD_USER', 'nvidia'), ('LANG', 'en_US.UTF-8'), ('RMW_IMPLEMENTATION', 'rmw_fastrtps_cpp'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('ROS_ROOT', '/opt/ros/humble'), ('ROS_DOMAIN_ID', '6'), ('AMENT_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble'), ('SCP_UPLOAD_URL', 'jao-51:/dist/jp6/cu126'), ('TWINE_NON_INTERACTIVE', '1'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('PYTHON_VERSION', '3.10'), ('OPENCV_VERSION', '4.10.0'), ('NVCC_PATH', '/usr/local/cuda/bin/nvcc'), ('OPENCV_URL', ''), ('PWD', '/root/refactoring-vasco/lidar/build/pointcloud_filters'), ('LC_ALL', 'en_US.UTF-8'), ('CUDA_HOME', '/usr/local/cuda'), ('CUDNN_LIB_INCLUDE_PATH', '/usr/include'), ('PYTHONPATH', '/root/refactoring-vasco/lidar/install/image_geometry/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('NVIDIA_VISIBLE_DEVICES', 'all'), ('COLCON', '1'), ('CUDA_BIN_PATH', '/usr/local/cuda/bin'), ('CMAKE_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble')]), 'shell': False}
+[45.866028] (-) TimerEvent: {}
+[45.966832] (-) TimerEvent: {}
+[45.981102] (pointcloud_filters) StdoutLine: {'line': b'-- Install configuration: ""\n'}
+[45.981962] (pointcloud_filters) StdoutLine: {'line': b'-- Execute custom install script\n'}
+[45.982813] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//launch/angle_filter.launch.py\n'}
+[45.989592] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//launch/cropbox_filter.launch.py\n'}
+[45.995820] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//launch/passthrough_filter.launch.py\n'}
+[46.002634] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//config/filter.yaml\n'}
+[46.009529] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pcl_cropbox_filter\n'}
+[46.016778] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pcl_passthrough_filter\n'}
+[46.025698] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pcl_angle_filter\n'}
+[46.034018] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pointcloud_to_laserscan_node\n'}
+[46.041457] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pcd_ground_remove\n'}
+[46.048280] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pointcloud_nan_filter\n'}
+[46.056119] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/ament_index/resource_index/package_run_dependencies/pointcloud_filters\n'}
+[46.063132] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/ament_index/resource_index/parent_prefix_path/pointcloud_filters\n'}
+[46.066951] (-) TimerEvent: {}
+[46.070646] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/environment/ament_prefix_path.sh\n'}
+[46.077045] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/environment/ament_prefix_path.dsv\n'}
+[46.084070] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/environment/path.sh\n'}
+[46.090779] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/environment/path.dsv\n'}
+[46.097683] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/local_setup.bash\n'}
+[46.104170] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/local_setup.sh\n'}
+[46.111343] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/local_setup.zsh\n'}
+[46.118797] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/local_setup.dsv\n'}
+[46.126290] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.dsv\n'}
+[46.134216] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/ament_index/resource_index/packages/pointcloud_filters\n'}
+[46.142171] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/cmake/pointcloud_filtersConfig.cmake\n'}
+[46.150331] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/cmake/pointcloud_filtersConfig-version.cmake\n'}
+[46.157001] (pointcloud_filters) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.xml\n'}
+[46.167127] (-) TimerEvent: {}
+[46.195045] (pointcloud_filters) CommandEnded: {'returncode': 0}
+[46.267258] (-) TimerEvent: {}
+[46.367773] (-) TimerEvent: {}
+[46.468327] (-) TimerEvent: {}
+[46.498400] (pointcloud_filters) JobEnded: {'identifier': 'pointcloud_filters', 'rc': 0}
+[46.501370] (-) EventReactorShutdown: {}

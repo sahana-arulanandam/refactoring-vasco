@@ -23,7 +23,7 @@ function(ament_cmake_symlink_install_directory cmake_current_source_dir)
 
   # make destination absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/root/refactor_vasco/lidar/install/pointcloud_filters/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/root/refactoring-vasco/lidar/install/pointcloud_filters/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -128,7 +128,7 @@ function(ament_cmake_symlink_install_files cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/root/refactor_vasco/lidar/install/pointcloud_filters/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/root/refactoring-vasco/lidar/install/pointcloud_filters/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -186,7 +186,7 @@ function(ament_cmake_symlink_install_programs cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/root/refactor_vasco/lidar/install/pointcloud_filters/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/root/refactoring-vasco/lidar/install/pointcloud_filters/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -256,7 +256,7 @@ function(ament_cmake_symlink_install_targets)
 
     # make destination an absolute path and ensure that it exists
     if(NOT IS_ABSOLUTE "${destination}")
-      set(destination "/root/refactor_vasco/lidar/install/pointcloud_filters/${destination}")
+      set(destination "/root/refactoring-vasco/lidar/install/pointcloud_filters/${destination}")
     endif()
     if(NOT EXISTS "${destination}")
       file(MAKE_DIRECTORY "${destination}")
@@ -297,7 +297,7 @@ function(_ament_cmake_symlink_install_create_symlink absolute_file symlink)
   endif()
 
   execute_process(
-    COMMAND "/usr/bin/cmake" "-E" "create_symlink"
+    COMMAND "/usr/local/lib/python3.10/dist-packages/cmake/data/bin/cmake" "-E" "create_symlink"
       "${absolute_file}"
       "${symlink}"
   )
@@ -316,49 +316,49 @@ message(STATUS "Execute custom install script")
 # begin of custom install code
 
 # install(DIRECTORY "launch" "config" "DESTINATION" "share/pointcloud_filters/")
-ament_cmake_symlink_install_directory("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" DIRECTORY "launch" "config" "DESTINATION" "share/pointcloud_filters/")
+ament_cmake_symlink_install_directory("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" DIRECTORY "launch" "config" "DESTINATION" "share/pointcloud_filters/")
 
 # install("TARGETS" "pcl_cropbox_filter" "pcl_passthrough_filter" "pcl_angle_filter" "pointcloud_to_laserscan_node" "pcd_ground_remove" "pointcloud_nan_filter" "DESTINATION" "lib/pointcloud_filters")
-include("/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
+include("/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
 
 # install(FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/pointcloud_filters/environment")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/pointcloud_filters/environment")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/pointcloud_filters/environment")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/pointcloud_filters/environment")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/pointcloud_filters/environment")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/pointcloud_filters/environment")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/pointcloud_filters/environment")
 
 # install(FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/pointcloud_filters/environment")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/pointcloud_filters/environment")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/pointcloud_filters/environment")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/pointcloud_filters/environment")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/pointcloud_filters/environment")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/pointcloud_filters/environment")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/pointcloud_filters/environment")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/pointcloud_filters")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/pointcloud_filters")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/pointcloud_filters")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/pointcloud_filters")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/pointcloud_filters")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/pointcloud_filters")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/pointcloud_filters")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/pointcloud_filters")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/pointcloud_filters")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/pointcloud_filters")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/pointcloud_filters")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/pointcloud_filters")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/pointcloud_filters")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/pointcloud_filters")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/pointcloud_filters")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/pointcloud_filters")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/pointcloud_filters")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/pointcloud_filters")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/pointcloud_filters")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/pointcloud_filters")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/packages/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/packages")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/packages/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/packages")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/packages/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/packages")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_index/share/ament_index/resource_index/packages/pointcloud_filters" "DESTINATION" "share/ament_index/resource_index/packages")
 
-# install(FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_core/pointcloud_filtersConfig.cmake" "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_core/pointcloud_filtersConfig-version.cmake" "DESTINATION" "share/pointcloud_filters/cmake")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_core/pointcloud_filtersConfig.cmake" "/root/refactor_vasco/lidar/build/pointcloud_filters/ament_cmake_core/pointcloud_filtersConfig-version.cmake" "DESTINATION" "share/pointcloud_filters/cmake")
+# install(FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_core/pointcloud_filtersConfig.cmake" "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_core/pointcloud_filtersConfig-version.cmake" "DESTINATION" "share/pointcloud_filters/cmake")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_core/pointcloud_filtersConfig.cmake" "/root/refactoring-vasco/lidar/build/pointcloud_filters/ament_cmake_core/pointcloud_filtersConfig-version.cmake" "DESTINATION" "share/pointcloud_filters/cmake")
 
-# install(FILES "/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters/package.xml" "DESTINATION" "share/pointcloud_filters")
-ament_cmake_symlink_install_files("/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters/package.xml" "DESTINATION" "share/pointcloud_filters")
+# install(FILES "/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters/package.xml" "DESTINATION" "share/pointcloud_filters")
+ament_cmake_symlink_install_files("/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters" FILES "/root/refactoring-vasco/lidar/src/LidarSegmentation/pointcloud_filters/package.xml" "DESTINATION" "share/pointcloud_filters")

@@ -1,0 +1,879 @@
+[0.000000] (-) TimerEvent: {}
+[0.001298] (-) JobUnselected: {'identifier': 'image_geometry'}
+[0.001392] (-) JobUnselected: {'identifier': 'pointcloud_filters'}
+[0.001980] (lidar_terrain_segmentation) JobQueued: {'identifier': 'lidar_terrain_segmentation', 'dependencies': OrderedDict()}
+[0.002093] (lidar_terrain_segmentation) JobStarted: {'identifier': 'lidar_terrain_segmentation'}
+[0.022674] (lidar_terrain_segmentation) JobProgress: {'identifier': 'lidar_terrain_segmentation', 'progress': 'cmake'}
+[0.023273] (lidar_terrain_segmentation) Command: {'cmd': ['/usr/local/bin/cmake', '/root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation', '-DOpenCV_DIR:PATH=/usr/lib/aarch64-linux-gnu/cmake/opencv4', '-DAMENT_CMAKE_SYMLINK_INSTALL=1', '-DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation'], 'cwd': '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation', 'env': OrderedDict([('TWINE_PASSWORD', 'NvidiaJetson24'), ('OPENBLAS_CORETYPE', 'ARMV8'), ('PYTHONFAULTHANDLER', '1'), ('CUDACXX', '/usr/local/cuda/bin/nvcc'), ('PYTHONIOENCODING', 'utf-8'), ('PIP_ROOT_USER_ACTION', 'ignore'), ('LANGUAGE', 'en_US:en'), ('PIP_TRUSTED_HOST', 'jetson.webredirect.org'), ('PIP_DEFAULT_TIMEOUT', '100'), ('PYTHONHASHSEED', 'random'), ('HOSTNAME', 'vasco_humble_docker'), ('TWINE_REPOSITORY_URL', 'http://jao-51/jp6/cu126'), ('TAR_INDEX_URL', 'http://jetson.webredirect.org:8000/jp6/cu126'), ('SHLVL', '2'), ('LD_LIBRARY_PATH', '/root/refactoring-vasco/lidar/install/image_geometry/lib:/opt/ros/humble/opt/zenoh_cpp_vendor/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/root/refactoring-vasco/lidar/src'), ('CMAKE_CUDA_COMPILER', '/usr/local/cuda/bin/nvcc'), ('TORCH_NVCC_FLAGS', '-Xfatbin -compress-all'), ('PYTHONUNBUFFERED', '1'), ('ROS_PYTHON_VERSION', '3'), ('CUDA_TOOLKIT_ROOT_DIR', '/usr/local/cuda'), ('CUDA_NVCC_EXECUTABLE', '/usr/local/cuda/bin/nvcc'), ('CUDNN_LIB_PATH', '/usr/lib/aarch64-linux-gnu'), ('CUDAARCHS', '87'), ('PIP_CACHE_PURGE', 'true'), ('COLCON_PREFIX_PATH', '/root/refactoring-vasco/lidar/install'), ('ROS_DISTRO', 'humble'), ('SCP_UPLOAD_PASS', 'nvidia'), ('PIP_DISABLE_PIP_VERSION_CHECK', 'on'), ('CUDA_ARCHITECTURES', '87'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('PKG_CONFIG_PATH', '/opt/ros/humble/install/lib/aarch64-linux-gnu/pkgconfig:/opt/ros/humble/install/lib/pkgconfig'), ('NVIDIA_DRIVER_CAPABILITIES', 'all'), ('TERM', 'xterm'), ('ROS_LOCALHOST_ONLY', '0'), ('TWINE_USERNAME', 'jp6'), ('QT_X11_NO_MITSHM', '1'), ('PATH', '/opt/ros/humble/bin:/opt/ros/humble/install/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('PIP_INDEX_URL', 'http://jetson.webredirect.org/jp6/cu126'), ('PIP_NO_CACHE_DIR', 'off'), ('SCP_UPLOAD_USER', 'nvidia'), ('LANG', 'en_US.UTF-8'), ('RMW_IMPLEMENTATION', 'rmw_fastrtps_cpp'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('ROS_ROOT', '/opt/ros/humble'), ('ROS_DOMAIN_ID', '6'), ('AMENT_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble'), ('SCP_UPLOAD_URL', 'jao-51:/dist/jp6/cu126'), ('TWINE_NON_INTERACTIVE', '1'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('PYTHON_VERSION', '3.10'), ('OPENCV_VERSION', '4.10.0'), ('NVCC_PATH', '/usr/local/cuda/bin/nvcc'), ('OPENCV_URL', ''), ('PWD', '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation'), ('LC_ALL', 'en_US.UTF-8'), ('CUDA_HOME', '/usr/local/cuda'), ('CUDNN_LIB_INCLUDE_PATH', '/usr/include'), ('PYTHONPATH', '/root/refactoring-vasco/lidar/install/image_geometry/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('NVIDIA_VISIBLE_DEVICES', 'all'), ('COLCON', '1'), ('CUDA_BIN_PATH', '/usr/local/cuda/bin'), ('CMAKE_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble')]), 'shell': False}
+[0.099324] (-) TimerEvent: {}
+[0.199898] (-) TimerEvent: {}
+[0.275637] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- The C compiler identification is GNU 11.4.0\n'}
+[0.300038] (-) TimerEvent: {}
+[0.400634] (-) TimerEvent: {}
+[0.403168] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- The CXX compiler identification is GNU 11.4.0\n'}
+[0.429709] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Detecting C compiler ABI info\n'}
+[0.500767] (-) TimerEvent: {}
+[0.552423] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Detecting C compiler ABI info - done\n'}
+[0.584001] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Check for working C compiler: /usr/bin/cc - skipped\n'}
+[0.584580] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Detecting C compile features\n'}
+[0.585571] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Detecting C compile features - done\n'}
+[0.594999] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info\n'}
+[0.600911] (-) TimerEvent: {}
+[0.701441] (-) TimerEvent: {}
+[0.745167] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info - done\n'}
+[0.775757] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Check for working CXX compiler: /usr/bin/c++ - skipped\n'}
+[0.776465] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Detecting CXX compile features\n'}
+[0.777591] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Detecting CXX compile features - done\n'}
+[0.783260] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)\n'}
+[0.801589] (-) TimerEvent: {}
+[0.902207] (-) TimerEvent: {}
+[1.002748] (-) TimerEvent: {}
+[1.094633] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found Python3: /usr/local/bin/python3 (found version "3.10.12") found components: Interpreter\n'}
+[1.102912] (-) TimerEvent: {}
+[1.203452] (-) TimerEvent: {}
+[1.238975] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Override CMake install command with custom implementation using symlinks instead of copying resources\n'}
+[1.303617] (-) TimerEvent: {}
+[1.312262] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found rclcpp: 16.0.21 (/opt/ros/humble/share/rclcpp/cmake)\n'}
+[1.403768] (-) TimerEvent: {}
+[1.420571] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found rosidl_generator_c: 3.1.9 (/opt/ros/humble/share/rosidl_generator_c/cmake)\n'}
+[1.432273] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found rosidl_adapter: 3.1.9 (/opt/ros/humble/share/rosidl_adapter/cmake)\n'}
+[1.454083] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found rosidl_generator_cpp: 3.1.9 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)\n'}
+[1.486252] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[1.503955] (-) TimerEvent: {}
+[1.528332] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[1.604113] (-) TimerEvent: {}
+[1.643308] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found rmw_implementation_cmake: 6.1.4 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)\n'}
+[1.657925] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)\n'}
+[1.704318] (-) TimerEvent: {}
+[1.804962] (-) TimerEvent: {}
+[1.880411] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found OpenSSL: /usr/lib/aarch64-linux-gnu/libcrypto.so (found version "3.0.2")\n'}
+[1.905117] (-) TimerEvent: {}
+[1.964198] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found FastRTPS: /opt/ros/humble/include\n'}
+[2.005252] (-) TimerEvent: {}
+[2.083702] (lidar_terrain_segmentation) StdoutLine: {'line': b"-- Using RMW implementation 'rmw_fastrtps_cpp' as default\n"}
+[2.105397] (-) TimerEvent: {}
+[2.106671] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\n'}
+[2.205550] (-) TimerEvent: {}
+[2.236493] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\n'}
+[2.239254] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found Threads: TRUE\n'}
+[2.305702] (-) TimerEvent: {}
+[2.394909] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found sensor_msgs: 4.9.2 (/opt/ros/humble/share/sensor_msgs/cmake)\n'}
+[2.405858] (-) TimerEvent: {}
+[2.478093] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found nav_msgs: 4.9.2 (/opt/ros/humble/share/nav_msgs/cmake)\n'}
+[2.506011] (-) TimerEvent: {}
+[2.532258] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found tf2_ros: 0.25.24 (/opt/ros/humble/share/tf2_ros/cmake)\n'}
+[2.606136] (-) TimerEvent: {}
+[2.706698] (-) TimerEvent: {}
+[2.807246] (-) TimerEvent: {}
+[2.809730] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found tf2_sensor_msgs: 0.25.24 (/opt/ros/humble/share/tf2_sensor_msgs/cmake)\n'}
+[2.859647] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found cv_bridge: 3.2.1 (/opt/ros/humble/share/cv_bridge/cmake)\n'}
+[2.885898] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found image_geometry: 3.2.1 (/root/refactoring-vasco/lidar/install/image_geometry/share/image_geometry/cmake)\n'}
+[2.895030] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found pcl_ros: 2.4.5 (/opt/ros/humble/share/pcl_ros/cmake)\n'}
+[2.907408] (-) TimerEvent: {}
+[2.986348] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:146 (find_package):\n'}
+[2.987569] (lidar_terrain_segmentation) StderrLine: {'line': b'  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT\n'}
+[2.987778] (lidar_terrain_segmentation) StderrLine: {'line': b'  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the\n'}
+[2.987921] (lidar_terrain_segmentation) StderrLine: {'line': b'  cmake_policy command to set the policy and suppress this warning.\n'}
+[2.988054] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[2.988176] (lidar_terrain_segmentation) StderrLine: {'line': b'  CMake variable EIGEN_ROOT is set to:\n'}
+[2.988295] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[2.988412] (lidar_terrain_segmentation) StderrLine: {'line': b'    /usr/include/eigen3\n'}
+[2.988536] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[2.988652] (lidar_terrain_segmentation) StderrLine: {'line': b'  For compatibility, find_package is ignoring the variable, but code in a\n'}
+[2.988823] (lidar_terrain_segmentation) StderrLine: {'line': b'  .cmake module might still use it.\n'}
+[2.988949] (lidar_terrain_segmentation) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[2.989065] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:299 (find_eigen)\n'}
+[2.989180] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:543 (find_external_library)\n'}
+[2.989294] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[2.989409] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[2.989521] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[2.989678] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/pcl_rosConfig.cmake:41 (include)\n'}
+[2.989800] (lidar_terrain_segmentation) StderrLine: {'line': b'  CMakeLists.txt:17 (find_package)\n'}
+[2.989913] (lidar_terrain_segmentation) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[2.990027] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[0m\n'}
+[2.997064] (lidar_terrain_segmentation) StdoutLine: {'line': b"-- Checking for module 'eigen3'\n"}
+[3.007587] (-) TimerEvent: {}
+[3.022406] (lidar_terrain_segmentation) StdoutLine: {'line': b'--   Found eigen3, version 3.4.0\n'}
+[3.088885] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found Eigen: /usr/include/eigen3 (Required is at least version "3.1")\n'}
+[3.089295] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Eigen found (include: /usr/include/eigen3, version: 3.4.0)\n'}
+[3.089830] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:128 (find_package):\n'}
+[3.090012] (lidar_terrain_segmentation) StderrLine: {'line': b'  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake\n'}
+[3.090152] (lidar_terrain_segmentation) StderrLine: {'line': b'  --help-policy CMP0167" for policy details.  Use the cmake_policy command to\n'}
+[3.090283] (lidar_terrain_segmentation) StderrLine: {'line': b'  set the policy and suppress this warning.\n'}
+[3.090410] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[3.090531] (lidar_terrain_segmentation) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[3.090649] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:297 (find_boost)\n'}
+[3.090763] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:543 (find_external_library)\n'}
+[3.090921] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.091040] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[3.091156] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.091270] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/pcl_rosConfig.cmake:41 (include)\n'}
+[3.091383] (lidar_terrain_segmentation) StderrLine: {'line': b'  CMakeLists.txt:17 (find_package)\n'}
+[3.091495] (lidar_terrain_segmentation) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[3.091642] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[0m\n'}
+[3.107729] (-) TimerEvent: {}
+[3.141413] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/aarch64-linux-gnu/cmake/pcl/Modules/FindFLANN.cmake:44 (find_package):\n'}
+[3.141863] (lidar_terrain_segmentation) StderrLine: {'line': b'  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT\n'}
+[3.142024] (lidar_terrain_segmentation) StderrLine: {'line': b'  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the\n'}
+[3.142161] (lidar_terrain_segmentation) StderrLine: {'line': b'  cmake_policy command to set the policy and suppress this warning.\n'}
+[3.142291] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[3.142416] (lidar_terrain_segmentation) StderrLine: {'line': b'  CMake variable FLANN_ROOT is set to:\n'}
+[3.142538] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[3.142653] (lidar_terrain_segmentation) StderrLine: {'line': b'    /usr\n'}
+[3.142768] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[3.142880] (lidar_terrain_segmentation) StderrLine: {'line': b'  For compatibility, find_package is ignoring the variable, but code in a\n'}
+[3.142994] (lidar_terrain_segmentation) StderrLine: {'line': b'  .cmake module might still use it.\n'}
+[3.143108] (lidar_terrain_segmentation) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[3.143220] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:256 (find_package)\n'}
+[3.143333] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:301 (find_flann)\n'}
+[3.143446] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:543 (find_external_library)\n'}
+[3.143603] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.143725] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[3.143839] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[3.143952] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/pcl_rosConfig.cmake:41 (include)\n'}
+[3.144068] (lidar_terrain_segmentation) StderrLine: {'line': b'  CMakeLists.txt:17 (find_package)\n'}
+[3.144183] (lidar_terrain_segmentation) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[3.144295] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[0m\n'}
+[3.184608] (lidar_terrain_segmentation) StdoutLine: {'line': b"-- Checking for module 'flann'\n"}
+[3.207882] (-) TimerEvent: {}
+[3.212358] (lidar_terrain_segmentation) StdoutLine: {'line': b'--   Found flann, version 1.9.1\n'}
+[3.291573] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found FLANN: /usr/lib/aarch64-linux-gnu/libflann_cpp.so\n'}
+[3.292066] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- FLANN found (include: /usr/include, lib: /usr/lib/aarch64-linux-gnu/libflann_cpp.so)\n'}
+[3.308029] (-) TimerEvent: {}
+[3.408609] (-) TimerEvent: {}
+[3.509166] (-) TimerEvent: {}
+[3.610028] (-) TimerEvent: {}
+[3.710590] (-) TimerEvent: {}
+[3.811203] (-) TimerEvent: {}
+[3.912072] (-) TimerEvent: {}
+[4.012596] (-) TimerEvent: {}
+[4.113114] (-) TimerEvent: {}
+[4.213806] (-) TimerEvent: {}
+[4.314365] (-) TimerEvent: {}
+[4.414983] (-) TimerEvent: {}
+[4.515596] (-) TimerEvent: {}
+[4.616256] (-) TimerEvent: {}
+[4.716791] (-) TimerEvent: {}
+[4.817341] (-) TimerEvent: {}
+[4.917875] (-) TimerEvent: {}
+[5.018442] (-) TimerEvent: {}
+[5.119021] (-) TimerEvent: {}
+[5.219588] (-) TimerEvent: {}
+[5.320217] (-) TimerEvent: {}
+[5.420846] (-) TimerEvent: {}
+[5.429196] (lidar_terrain_segmentation) StdoutLine: {'line': b"-- Checking for module 'libusb-1.0'\n"}
+[5.465494] (lidar_terrain_segmentation) StdoutLine: {'line': b'--   Found libusb-1.0, version 1.0.25\n'}
+[5.520997] (-) TimerEvent: {}
+[5.542046] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found libusb: /usr/lib/aarch64-linux-gnu/libusb-1.0.so\n'}
+[5.545377] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[5.621153] (-) TimerEvent: {}
+[5.672323] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/aarch64-linux-gnu/libOpenNI2.so;libusb::libusb)\n'}
+[5.721309] (-) TimerEvent: {}
+[5.822108] (-) TimerEvent: {}
+[5.922648] (-) TimerEvent: {}
+[6.023181] (-) TimerEvent: {}
+[6.123724] (-) TimerEvent: {}
+[6.189252] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:128 (find_package):\n'}
+[6.189651] (lidar_terrain_segmentation) StderrLine: {'line': b'  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake\n'}
+[6.189814] (lidar_terrain_segmentation) StderrLine: {'line': b'  --help-policy CMP0167" for policy details.  Use the cmake_policy command to\n'}
+[6.189956] (lidar_terrain_segmentation) StderrLine: {'line': b'  set the policy and suppress this warning.\n'}
+[6.190085] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[6.190241] (lidar_terrain_segmentation) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[6.190365] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:297 (find_boost)\n'}
+[6.190487] (lidar_terrain_segmentation) StderrLine: {'line': b'  /usr/lib/aarch64-linux-gnu/cmake/pcl/PCLConfig.cmake:543 (find_external_library)\n'}
+[6.190604] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[6.190717] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[6.190830] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[6.190966] (lidar_terrain_segmentation) StderrLine: {'line': b'  /opt/ros/humble/share/pcl_ros/cmake/pcl_rosConfig.cmake:41 (include)\n'}
+[6.191081] (lidar_terrain_segmentation) StderrLine: {'line': b'  CMakeLists.txt:17 (find_package)\n'}
+[6.191194] (lidar_terrain_segmentation) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[6.191306] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[0m\n'}
+[6.219343] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Eigen found (include: /usr/include/eigen3, version: 3.4.0)\n'}
+[6.223856] (-) TimerEvent: {}
+[6.236358] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[6.254674] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/aarch64-linux-gnu/libOpenNI2.so;libusb::libusb)\n'}
+[6.323997] (-) TimerEvent: {}
+[6.424501] (-) TimerEvent: {}
+[6.524997] (-) TimerEvent: {}
+[6.625597] (-) TimerEvent: {}
+[6.726138] (-) TimerEvent: {}
+[6.797380] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found Qhull version 8.0.2\n'}
+[6.826353] (-) TimerEvent: {}
+[6.926928] (-) TimerEvent: {}
+[7.031621] (-) TimerEvent: {}
+[7.132162] (-) TimerEvent: {}
+[7.232766] (-) TimerEvent: {}
+[7.333312] (-) TimerEvent: {}
+[7.355139] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[7.433461] (-) TimerEvent: {}
+[7.534131] (-) TimerEvent: {}
+[7.635030] (-) TimerEvent: {}
+[7.735590] (-) TimerEvent: {}
+[7.836135] (-) TimerEvent: {}
+[7.897614] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_COMMON: /usr/lib/aarch64-linux-gnu/libpcl_common.so\n'}
+[7.900235] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_KDTREE: /usr/lib/aarch64-linux-gnu/libpcl_kdtree.so\n'}
+[7.902083] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_OCTREE: /usr/lib/aarch64-linux-gnu/libpcl_octree.so\n'}
+[7.904213] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_SEARCH: /usr/lib/aarch64-linux-gnu/libpcl_search.so\n'}
+[7.906073] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_SAMPLE_CONSENSUS: /usr/lib/aarch64-linux-gnu/libpcl_sample_consensus.so\n'}
+[7.908021] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_FILTERS: /usr/lib/aarch64-linux-gnu/libpcl_filters.so\n'}
+[7.908970] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_2D: /usr/include/pcl-1.12\n'}
+[7.909999] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_GEOMETRY: /usr/include/pcl-1.12\n'}
+[7.911896] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_IO: /usr/lib/aarch64-linux-gnu/libpcl_io.so\n'}
+[7.914069] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_FEATURES: /usr/lib/aarch64-linux-gnu/libpcl_features.so\n'}
+[7.916340] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_ML: /usr/lib/aarch64-linux-gnu/libpcl_ml.so\n'}
+[7.918322] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_SEGMENTATION: /usr/lib/aarch64-linux-gnu/libpcl_segmentation.so\n'}
+[7.920886] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_VISUALIZATION: /usr/lib/aarch64-linux-gnu/libpcl_visualization.so\n'}
+[7.923149] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_SURFACE: /usr/lib/aarch64-linux-gnu/libpcl_surface.so\n'}
+[7.925128] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_REGISTRATION: /usr/lib/aarch64-linux-gnu/libpcl_registration.so\n'}
+[7.927255] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_KEYPOINTS: /usr/lib/aarch64-linux-gnu/libpcl_keypoints.so\n'}
+[7.929452] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_TRACKING: /usr/lib/aarch64-linux-gnu/libpcl_tracking.so\n'}
+[7.931715] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_RECOGNITION: /usr/lib/aarch64-linux-gnu/libpcl_recognition.so\n'}
+[7.934297] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_STEREO: /usr/lib/aarch64-linux-gnu/libpcl_stereo.so\n'}
+[7.936196] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_APPS: /usr/lib/aarch64-linux-gnu/libpcl_apps.so\n'}
+[7.936404] (-) TimerEvent: {}
+[7.938416] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.12\n'}
+[7.939427] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_MODELER: /usr/include/pcl-1.12\n'}
+[7.940814] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.12\n'}
+[7.942473] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_OUTOFCORE: /usr/lib/aarch64-linux-gnu/libpcl_outofcore.so\n'}
+[7.944618] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found PCL_PEOPLE: /usr/lib/aarch64-linux-gnu/libpcl_people.so\n'}
+[7.991851] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Found Eigen3: TRUE (found version "3.4.0")\n'}
+[7.992369] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target\n'}
+[8.000107] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at CMakeLists.txt:19 (find_package):\n'}
+[8.000486] (lidar_terrain_segmentation) StderrLine: {'line': b'  Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.\n'}
+[8.000640] (lidar_terrain_segmentation) StderrLine: {'line': b'  Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy\n'}
+[8.000773] (lidar_terrain_segmentation) StderrLine: {'line': b'  command to set the policy and suppress this warning.\n'}
+[8.000901] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[8.001019] (lidar_terrain_segmentation) StderrLine: {'line': b'  CMake variable PCL_ROOT is set to:\n'}
+[8.001180] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[8.001300] (lidar_terrain_segmentation) StderrLine: {'line': b'    /usr\n'}
+[8.001455] (lidar_terrain_segmentation) StderrLine: {'line': b'\n'}
+[8.001590] (lidar_terrain_segmentation) StderrLine: {'line': b'  For compatibility, CMake is ignoring the variable.\n'}
+[8.001788] (lidar_terrain_segmentation) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[8.001982] (lidar_terrain_segmentation) StderrLine: {'line': b'\x1b[0m\n'}
+[8.037259] (-) TimerEvent: {}
+[8.137784] (-) TimerEvent: {}
+[8.232967] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Configuring done (8.1s)\n'}
+[8.237982] (-) TimerEvent: {}
+[8.338687] (-) TimerEvent: {}
+[8.439416] (-) TimerEvent: {}
+[8.444991] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Generating done (0.2s)\n'}
+[8.448537] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Build files have been written to: /root/refactoring-vasco/lidar/build/lidar_terrain_segmentation\n'}
+[8.539465] (lidar_terrain_segmentation) CommandEnded: {'returncode': 0}
+[8.540618] (-) TimerEvent: {}
+[8.542347] (lidar_terrain_segmentation) JobProgress: {'identifier': 'lidar_terrain_segmentation', 'progress': 'build'}
+[8.544231] (lidar_terrain_segmentation) Command: {'cmd': ['/usr/local/bin/cmake', '--build', '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation', '--', '-j12', '-l12'], 'cwd': '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation', 'env': OrderedDict([('TWINE_PASSWORD', 'NvidiaJetson24'), ('OPENBLAS_CORETYPE', 'ARMV8'), ('PYTHONFAULTHANDLER', '1'), ('CUDACXX', '/usr/local/cuda/bin/nvcc'), ('PYTHONIOENCODING', 'utf-8'), ('PIP_ROOT_USER_ACTION', 'ignore'), ('LANGUAGE', 'en_US:en'), ('PIP_TRUSTED_HOST', 'jetson.webredirect.org'), ('PIP_DEFAULT_TIMEOUT', '100'), ('PYTHONHASHSEED', 'random'), ('HOSTNAME', 'vasco_humble_docker'), ('TWINE_REPOSITORY_URL', 'http://jao-51/jp6/cu126'), ('TAR_INDEX_URL', 'http://jetson.webredirect.org:8000/jp6/cu126'), ('SHLVL', '2'), ('LD_LIBRARY_PATH', '/root/refactoring-vasco/lidar/install/image_geometry/lib:/opt/ros/humble/opt/zenoh_cpp_vendor/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/root/refactoring-vasco/lidar/src'), ('CMAKE_CUDA_COMPILER', '/usr/local/cuda/bin/nvcc'), ('TORCH_NVCC_FLAGS', '-Xfatbin -compress-all'), ('PYTHONUNBUFFERED', '1'), ('ROS_PYTHON_VERSION', '3'), ('CUDA_TOOLKIT_ROOT_DIR', '/usr/local/cuda'), ('CUDA_NVCC_EXECUTABLE', '/usr/local/cuda/bin/nvcc'), ('CUDNN_LIB_PATH', '/usr/lib/aarch64-linux-gnu'), ('CUDAARCHS', '87'), ('PIP_CACHE_PURGE', 'true'), ('COLCON_PREFIX_PATH', '/root/refactoring-vasco/lidar/install'), ('ROS_DISTRO', 'humble'), ('SCP_UPLOAD_PASS', 'nvidia'), ('PIP_DISABLE_PIP_VERSION_CHECK', 'on'), ('CUDA_ARCHITECTURES', '87'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('PKG_CONFIG_PATH', '/opt/ros/humble/install/lib/aarch64-linux-gnu/pkgconfig:/opt/ros/humble/install/lib/pkgconfig'), ('NVIDIA_DRIVER_CAPABILITIES', 'all'), ('TERM', 'xterm'), ('ROS_LOCALHOST_ONLY', '0'), ('TWINE_USERNAME', 'jp6'), ('QT_X11_NO_MITSHM', '1'), ('PATH', '/opt/ros/humble/bin:/opt/ros/humble/install/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('PIP_INDEX_URL', 'http://jetson.webredirect.org/jp6/cu126'), ('PIP_NO_CACHE_DIR', 'off'), ('SCP_UPLOAD_USER', 'nvidia'), ('LANG', 'en_US.UTF-8'), ('RMW_IMPLEMENTATION', 'rmw_fastrtps_cpp'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('ROS_ROOT', '/opt/ros/humble'), ('ROS_DOMAIN_ID', '6'), ('AMENT_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble'), ('SCP_UPLOAD_URL', 'jao-51:/dist/jp6/cu126'), ('TWINE_NON_INTERACTIVE', '1'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('PYTHON_VERSION', '3.10'), ('OPENCV_VERSION', '4.10.0'), ('NVCC_PATH', '/usr/local/cuda/bin/nvcc'), ('OPENCV_URL', ''), ('PWD', '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation'), ('LC_ALL', 'en_US.UTF-8'), ('CUDA_HOME', '/usr/local/cuda'), ('CUDNN_LIB_INCLUDE_PATH', '/usr/include'), ('PYTHONPATH', '/root/refactoring-vasco/lidar/install/image_geometry/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('NVIDIA_VISIBLE_DEVICES', 'all'), ('COLCON', '1'), ('CUDA_BIN_PATH', '/usr/local/cuda/bin'), ('CMAKE_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble')]), 'shell': False}
+[8.640797] (-) TimerEvent: {}
+[8.741605] (-) TimerEvent: {}
+[8.796187] (lidar_terrain_segmentation) StdoutLine: {'line': b'[  7%] \x1b[32mBuilding CXX object CMakeFiles/terrain_grid_builder.dir/src/terrain_grid_builder.cpp.o\x1b[0m\n'}
+[8.796600] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 14%] \x1b[32mBuilding CXX object CMakeFiles/pcd_to_occ.dir/src/pcd_to_occ.cpp.o\x1b[0m\n'}
+[8.799317] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 28%] \x1b[32mBuilding CXX object CMakeFiles/lidar_ground_segmentation_opt.dir/src/lidar_ground_segmentation_opt.cpp.o\x1b[0m\n'}
+[8.799828] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 28%] \x1b[32mBuilding CXX object CMakeFiles/traversability_grid_builder.dir/src/traversability_grid_builder.cpp.o\x1b[0m\n'}
+[8.801476] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 35%] \x1b[32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan.dir/src/pointcloud_to_laserscan.cpp.o\x1b[0m\n'}
+[8.818110] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 42%] \x1b[32mBuilding CXX object CMakeFiles/lidar_ground_segmentation.dir/src/lidar_ground_segmentation.cpp.o\x1b[0m\n'}
+[8.825384] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 50%] \x1b[32mBuilding CXX object CMakeFiles/color_pointcloud.dir/src/color_pointcloud.cpp.o\x1b[0m\n'}
+[8.841769] (-) TimerEvent: {}
+[8.942895] (-) TimerEvent: {}
+[9.045385] (-) TimerEvent: {}
+[9.147233] (-) TimerEvent: {}
+[9.249740] (-) TimerEvent: {}
+[9.350298] (-) TimerEvent: {}
+[9.457238] (-) TimerEvent: {}
+[9.558215] (-) TimerEvent: {}
+[9.658997] (-) TimerEvent: {}
+[9.759543] (-) TimerEvent: {}
+[9.860339] (-) TimerEvent: {}
+[9.960897] (-) TimerEvent: {}
+[10.061436] (-) TimerEvent: {}
+[10.161973] (-) TimerEvent: {}
+[10.262514] (-) TimerEvent: {}
+[10.363070] (-) TimerEvent: {}
+[10.463632] (-) TimerEvent: {}
+[10.564235] (-) TimerEvent: {}
+[10.664776] (-) TimerEvent: {}
+[10.765435] (-) TimerEvent: {}
+[10.866194] (-) TimerEvent: {}
+[10.966919] (-) TimerEvent: {}
+[11.067615] (-) TimerEvent: {}
+[11.168188] (-) TimerEvent: {}
+[11.269421] (-) TimerEvent: {}
+[11.371108] (-) TimerEvent: {}
+[11.472107] (-) TimerEvent: {}
+[11.572668] (-) TimerEvent: {}
+[11.674084] (-) TimerEvent: {}
+[11.774989] (-) TimerEvent: {}
+[11.875571] (-) TimerEvent: {}
+[11.976135] (-) TimerEvent: {}
+[12.076825] (-) TimerEvent: {}
+[12.177394] (-) TimerEvent: {}
+[12.277970] (-) TimerEvent: {}
+[12.378697] (-) TimerEvent: {}
+[12.479472] (-) TimerEvent: {}
+[12.580042] (-) TimerEvent: {}
+[12.680778] (-) TimerEvent: {}
+[12.781496] (-) TimerEvent: {}
+[12.882311] (-) TimerEvent: {}
+[12.982901] (-) TimerEvent: {}
+[13.084725] (-) TimerEvent: {}
+[13.185544] (-) TimerEvent: {}
+[13.286100] (-) TimerEvent: {}
+[13.386676] (-) TimerEvent: {}
+[13.489637] (-) TimerEvent: {}
+[13.590690] (-) TimerEvent: {}
+[13.691732] (-) TimerEvent: {}
+[13.792659] (-) TimerEvent: {}
+[13.894155] (-) TimerEvent: {}
+[13.997462] (-) TimerEvent: {}
+[14.097985] (-) TimerEvent: {}
+[14.199123] (-) TimerEvent: {}
+[14.302454] (-) TimerEvent: {}
+[14.411647] (-) TimerEvent: {}
+[14.512198] (-) TimerEvent: {}
+[14.612909] (-) TimerEvent: {}
+[14.713833] (-) TimerEvent: {}
+[14.814409] (-) TimerEvent: {}
+[14.915921] (-) TimerEvent: {}
+[15.016964] (-) TimerEvent: {}
+[15.117849] (-) TimerEvent: {}
+[15.218764] (-) TimerEvent: {}
+[15.319568] (-) TimerEvent: {}
+[15.420306] (-) TimerEvent: {}
+[15.520913] (-) TimerEvent: {}
+[15.622486] (-) TimerEvent: {}
+[15.723859] (-) TimerEvent: {}
+[15.824713] (-) TimerEvent: {}
+[15.925235] (-) TimerEvent: {}
+[16.025782] (-) TimerEvent: {}
+[16.127918] (-) TimerEvent: {}
+[16.229471] (-) TimerEvent: {}
+[16.329997] (-) TimerEvent: {}
+[16.430534] (-) TimerEvent: {}
+[16.531078] (-) TimerEvent: {}
+[16.632317] (-) TimerEvent: {}
+[16.732870] (-) TimerEvent: {}
+[16.833413] (-) TimerEvent: {}
+[16.933986] (-) TimerEvent: {}
+[17.034596] (-) TimerEvent: {}
+[17.135483] (-) TimerEvent: {}
+[17.236041] (-) TimerEvent: {}
+[17.336567] (-) TimerEvent: {}
+[17.437299] (-) TimerEvent: {}
+[17.538191] (-) TimerEvent: {}
+[17.639151] (-) TimerEvent: {}
+[17.740405] (-) TimerEvent: {}
+[17.841398] (-) TimerEvent: {}
+[17.942338] (-) TimerEvent: {}
+[18.043260] (-) TimerEvent: {}
+[18.143919] (-) TimerEvent: {}
+[18.244485] (-) TimerEvent: {}
+[18.345350] (-) TimerEvent: {}
+[18.445945] (-) TimerEvent: {}
+[18.546480] (-) TimerEvent: {}
+[18.647144] (-) TimerEvent: {}
+[18.747809] (-) TimerEvent: {}
+[18.848404] (-) TimerEvent: {}
+[18.948960] (-) TimerEvent: {}
+[19.050440] (-) TimerEvent: {}
+[19.153476] (-) TimerEvent: {}
+[19.261109] (-) TimerEvent: {}
+[19.371677] (-) TimerEvent: {}
+[19.472245] (-) TimerEvent: {}
+[19.572800] (-) TimerEvent: {}
+[19.673925] (-) TimerEvent: {}
+[19.783652] (-) TimerEvent: {}
+[19.884416] (-) TimerEvent: {}
+[19.985171] (-) TimerEvent: {}
+[20.087394] (-) TimerEvent: {}
+[20.188253] (-) TimerEvent: {}
+[20.289448] (-) TimerEvent: {}
+[20.395534] (-) TimerEvent: {}
+[20.498678] (-) TimerEvent: {}
+[20.599567] (-) TimerEvent: {}
+[20.702303] (-) TimerEvent: {}
+[20.803049] (-) TimerEvent: {}
+[20.903629] (-) TimerEvent: {}
+[21.004192] (-) TimerEvent: {}
+[21.105047] (-) TimerEvent: {}
+[21.207117] (-) TimerEvent: {}
+[21.307693] (-) TimerEvent: {}
+[21.408284] (-) TimerEvent: {}
+[21.510056] (-) TimerEvent: {}
+[21.610597] (-) TimerEvent: {}
+[21.711777] (-) TimerEvent: {}
+[21.812338] (-) TimerEvent: {}
+[21.912891] (-) TimerEvent: {}
+[22.020287] (-) TimerEvent: {}
+[22.127840] (-) TimerEvent: {}
+[22.229072] (-) TimerEvent: {}
+[22.335724] (-) TimerEvent: {}
+[22.436390] (-) TimerEvent: {}
+[22.536943] (-) TimerEvent: {}
+[22.643866] (-) TimerEvent: {}
+[22.744819] (-) TimerEvent: {}
+[22.847676] (-) TimerEvent: {}
+[22.948490] (-) TimerEvent: {}
+[23.049573] (-) TimerEvent: {}
+[23.153268] (-) TimerEvent: {}
+[23.257351] (-) TimerEvent: {}
+[23.358012] (-) TimerEvent: {}
+[23.465859] (-) TimerEvent: {}
+[23.567552] (-) TimerEvent: {}
+[23.668175] (-) TimerEvent: {}
+[23.769240] (-) TimerEvent: {}
+[23.870276] (-) TimerEvent: {}
+[23.971287] (-) TimerEvent: {}
+[24.075651] (-) TimerEvent: {}
+[24.179292] (-) TimerEvent: {}
+[24.281167] (-) TimerEvent: {}
+[24.382670] (-) TimerEvent: {}
+[24.483275] (-) TimerEvent: {}
+[24.584200] (-) TimerEvent: {}
+[24.687640] (-) TimerEvent: {}
+[24.788292] (-) TimerEvent: {}
+[24.889157] (-) TimerEvent: {}
+[24.991630] (-) TimerEvent: {}
+[25.092676] (-) TimerEvent: {}
+[25.193324] (-) TimerEvent: {}
+[25.294936] (-) TimerEvent: {}
+[25.395544] (-) TimerEvent: {}
+[25.496085] (-) TimerEvent: {}
+[25.596629] (-) TimerEvent: {}
+[25.697182] (-) TimerEvent: {}
+[25.797749] (-) TimerEvent: {}
+[25.898285] (-) TimerEvent: {}
+[25.999821] (-) TimerEvent: {}
+[26.100367] (-) TimerEvent: {}
+[26.204237] (-) TimerEvent: {}
+[26.304767] (-) TimerEvent: {}
+[26.405786] (-) TimerEvent: {}
+[26.506504] (-) TimerEvent: {}
+[26.607070] (-) TimerEvent: {}
+[26.707644] (-) TimerEvent: {}
+[26.815521] (-) TimerEvent: {}
+[26.916183] (-) TimerEvent: {}
+[27.016867] (-) TimerEvent: {}
+[27.117432] (-) TimerEvent: {}
+[27.218154] (-) TimerEvent: {}
+[27.318843] (-) TimerEvent: {}
+[27.419406] (-) TimerEvent: {}
+[27.534258] (-) TimerEvent: {}
+[27.634810] (-) TimerEvent: {}
+[27.735540] (-) TimerEvent: {}
+[27.836494] (-) TimerEvent: {}
+[27.937241] (-) TimerEvent: {}
+[28.039658] (-) TimerEvent: {}
+[28.140207] (-) TimerEvent: {}
+[28.240788] (-) TimerEvent: {}
+[28.341722] (-) TimerEvent: {}
+[28.442462] (-) TimerEvent: {}
+[28.543016] (-) TimerEvent: {}
+[28.643578] (-) TimerEvent: {}
+[28.744103] (-) TimerEvent: {}
+[28.844663] (-) TimerEvent: {}
+[28.945197] (-) TimerEvent: {}
+[29.045719] (-) TimerEvent: {}
+[29.146249] (-) TimerEvent: {}
+[29.246852] (-) TimerEvent: {}
+[29.347399] (-) TimerEvent: {}
+[29.447938] (-) TimerEvent: {}
+[29.548488] (-) TimerEvent: {}
+[29.649147] (-) TimerEvent: {}
+[29.749713] (-) TimerEvent: {}
+[29.850381] (-) TimerEvent: {}
+[29.951113] (-) TimerEvent: {}
+[30.051664] (-) TimerEvent: {}
+[30.152210] (-) TimerEvent: {}
+[30.252796] (-) TimerEvent: {}
+[30.353663] (-) TimerEvent: {}
+[30.454220] (-) TimerEvent: {}
+[30.554795] (-) TimerEvent: {}
+[30.655400] (-) TimerEvent: {}
+[30.755999] (-) TimerEvent: {}
+[30.856620] (-) TimerEvent: {}
+[30.957169] (-) TimerEvent: {}
+[31.057718] (-) TimerEvent: {}
+[31.158258] (-) TimerEvent: {}
+[31.258822] (-) TimerEvent: {}
+[31.306482] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 57%] \x1b[32m\x1b[1mLinking CXX executable pcd_to_occ\x1b[0m\n'}
+[31.359054] (-) TimerEvent: {}
+[31.459629] (-) TimerEvent: {}
+[31.477181] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 64%] \x1b[32m\x1b[1mLinking CXX executable traversability_grid_builder\x1b[0m\n'}
+[31.559779] (-) TimerEvent: {}
+[31.660340] (-) TimerEvent: {}
+[31.760855] (-) TimerEvent: {}
+[31.777696] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 71%] \x1b[32m\x1b[1mLinking CXX executable terrain_grid_builder\x1b[0m\n'}
+[31.855241] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 78%] \x1b[32m\x1b[1mLinking CXX executable pointcloud_to_laserscan\x1b[0m\n'}
+[31.860963] (-) TimerEvent: {}
+[31.961400] (-) TimerEvent: {}
+[32.062035] (-) TimerEvent: {}
+[32.162597] (-) TimerEvent: {}
+[32.263150] (-) TimerEvent: {}
+[32.309016] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 78%] Built target pcd_to_occ\n'}
+[32.363298] (-) TimerEvent: {}
+[32.463835] (-) TimerEvent: {}
+[32.472825] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 78%] Built target traversability_grid_builder\n'}
+[32.563996] (-) TimerEvent: {}
+[32.664595] (-) TimerEvent: {}
+[32.766150] (-) TimerEvent: {}
+[32.859672] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 78%] Built target pointcloud_to_laserscan\n'}
+[32.866285] (-) TimerEvent: {}
+[32.882254] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 78%] Built target terrain_grid_builder\n'}
+[32.966437] (-) TimerEvent: {}
+[33.066990] (-) TimerEvent: {}
+[33.167937] (-) TimerEvent: {}
+[33.268500] (-) TimerEvent: {}
+[33.369044] (-) TimerEvent: {}
+[33.469590] (-) TimerEvent: {}
+[33.570110] (-) TimerEvent: {}
+[33.670726] (-) TimerEvent: {}
+[33.771608] (-) TimerEvent: {}
+[33.872164] (-) TimerEvent: {}
+[33.972740] (-) TimerEvent: {}
+[34.073279] (-) TimerEvent: {}
+[34.173823] (-) TimerEvent: {}
+[34.274378] (-) TimerEvent: {}
+[34.374929] (-) TimerEvent: {}
+[34.475488] (-) TimerEvent: {}
+[34.576338] (-) TimerEvent: {}
+[34.677108] (-) TimerEvent: {}
+[34.777802] (-) TimerEvent: {}
+[34.878335] (-) TimerEvent: {}
+[34.978878] (-) TimerEvent: {}
+[35.079671] (-) TimerEvent: {}
+[35.180213] (-) TimerEvent: {}
+[35.281804] (-) TimerEvent: {}
+[35.382364] (-) TimerEvent: {}
+[35.483111] (-) TimerEvent: {}
+[35.587837] (-) TimerEvent: {}
+[35.688873] (-) TimerEvent: {}
+[35.790843] (-) TimerEvent: {}
+[35.892958] (-) TimerEvent: {}
+[35.995592] (-) TimerEvent: {}
+[36.097281] (-) TimerEvent: {}
+[36.197798] (-) TimerEvent: {}
+[36.298382] (-) TimerEvent: {}
+[36.398902] (-) TimerEvent: {}
+[36.499804] (-) TimerEvent: {}
+[36.601217] (-) TimerEvent: {}
+[36.702407] (-) TimerEvent: {}
+[36.803354] (-) TimerEvent: {}
+[36.904370] (-) TimerEvent: {}
+[37.004977] (-) TimerEvent: {}
+[37.106167] (-) TimerEvent: {}
+[37.196412] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 85%] \x1b[32m\x1b[1mLinking CXX executable lidar_ground_segmentation_opt\x1b[0m\n'}
+[37.206326] (-) TimerEvent: {}
+[37.312559] (-) TimerEvent: {}
+[37.413099] (-) TimerEvent: {}
+[37.513640] (-) TimerEvent: {}
+[37.539362] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 92%] \x1b[32m\x1b[1mLinking CXX executable lidar_ground_segmentation\x1b[0m\n'}
+[37.613809] (-) TimerEvent: {}
+[37.714392] (-) TimerEvent: {}
+[37.815232] (-) TimerEvent: {}
+[37.915827] (-) TimerEvent: {}
+[38.016405] (-) TimerEvent: {}
+[38.116964] (-) TimerEvent: {}
+[38.217772] (-) TimerEvent: {}
+[38.279211] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 92%] Built target lidar_ground_segmentation_opt\n'}
+[38.318005] (-) TimerEvent: {}
+[38.418721] (-) TimerEvent: {}
+[38.519303] (-) TimerEvent: {}
+[38.562277] (lidar_terrain_segmentation) StdoutLine: {'line': b'[ 92%] Built target lidar_ground_segmentation\n'}
+[38.619486] (-) TimerEvent: {}
+[38.720060] (-) TimerEvent: {}
+[38.821003] (-) TimerEvent: {}
+[38.921551] (-) TimerEvent: {}
+[39.023805] (-) TimerEvent: {}
+[39.126657] (-) TimerEvent: {}
+[39.227187] (-) TimerEvent: {}
+[39.327745] (-) TimerEvent: {}
+[39.428268] (-) TimerEvent: {}
+[39.528809] (-) TimerEvent: {}
+[39.629550] (-) TimerEvent: {}
+[39.730089] (-) TimerEvent: {}
+[39.830674] (-) TimerEvent: {}
+[39.931212] (-) TimerEvent: {}
+[40.031776] (-) TimerEvent: {}
+[40.132318] (-) TimerEvent: {}
+[40.232893] (-) TimerEvent: {}
+[40.333434] (-) TimerEvent: {}
+[40.433940] (-) TimerEvent: {}
+[40.534730] (-) TimerEvent: {}
+[40.635285] (-) TimerEvent: {}
+[40.735819] (-) TimerEvent: {}
+[40.836348] (-) TimerEvent: {}
+[40.936898] (-) TimerEvent: {}
+[41.037543] (-) TimerEvent: {}
+[41.138078] (-) TimerEvent: {}
+[41.238611] (-) TimerEvent: {}
+[41.339181] (-) TimerEvent: {}
+[41.439768] (-) TimerEvent: {}
+[41.540450] (-) TimerEvent: {}
+[41.640997] (-) TimerEvent: {}
+[41.741535] (-) TimerEvent: {}
+[41.842056] (-) TimerEvent: {}
+[41.942577] (-) TimerEvent: {}
+[42.043126] (-) TimerEvent: {}
+[42.143701] (-) TimerEvent: {}
+[42.244271] (-) TimerEvent: {}
+[42.344887] (-) TimerEvent: {}
+[42.445456] (-) TimerEvent: {}
+[42.545984] (-) TimerEvent: {}
+[42.646539] (-) TimerEvent: {}
+[42.747071] (-) TimerEvent: {}
+[42.847640] (-) TimerEvent: {}
+[42.948192] (-) TimerEvent: {}
+[43.049124] (-) TimerEvent: {}
+[43.149662] (-) TimerEvent: {}
+[43.250192] (-) TimerEvent: {}
+[43.351809] (-) TimerEvent: {}
+[43.452382] (-) TimerEvent: {}
+[43.552997] (-) TimerEvent: {}
+[43.653609] (-) TimerEvent: {}
+[43.754254] (-) TimerEvent: {}
+[43.854907] (-) TimerEvent: {}
+[43.955620] (-) TimerEvent: {}
+[44.056232] (-) TimerEvent: {}
+[44.156798] (-) TimerEvent: {}
+[44.257300] (-) TimerEvent: {}
+[44.357876] (-) TimerEvent: {}
+[44.458425] (-) TimerEvent: {}
+[44.559083] (-) TimerEvent: {}
+[44.663622] (-) TimerEvent: {}
+[44.764137] (-) TimerEvent: {}
+[44.864654] (-) TimerEvent: {}
+[44.965160] (-) TimerEvent: {}
+[45.065672] (-) TimerEvent: {}
+[45.166198] (-) TimerEvent: {}
+[45.266730] (-) TimerEvent: {}
+[45.367388] (-) TimerEvent: {}
+[45.467925] (-) TimerEvent: {}
+[45.568440] (-) TimerEvent: {}
+[45.669206] (-) TimerEvent: {}
+[45.769694] (-) TimerEvent: {}
+[45.870198] (-) TimerEvent: {}
+[45.970755] (-) TimerEvent: {}
+[46.071416] (-) TimerEvent: {}
+[46.172073] (-) TimerEvent: {}
+[46.272722] (-) TimerEvent: {}
+[46.373824] (-) TimerEvent: {}
+[46.474417] (-) TimerEvent: {}
+[46.575076] (-) TimerEvent: {}
+[46.675831] (-) TimerEvent: {}
+[46.776563] (-) TimerEvent: {}
+[46.877195] (-) TimerEvent: {}
+[46.977964] (-) TimerEvent: {}
+[47.078549] (-) TimerEvent: {}
+[47.179148] (-) TimerEvent: {}
+[47.280237] (-) TimerEvent: {}
+[47.380792] (-) TimerEvent: {}
+[47.481391] (-) TimerEvent: {}
+[47.581919] (-) TimerEvent: {}
+[47.682440] (-) TimerEvent: {}
+[47.782978] (-) TimerEvent: {}
+[47.883567] (-) TimerEvent: {}
+[47.984531] (-) TimerEvent: {}
+[48.085227] (-) TimerEvent: {}
+[48.185780] (-) TimerEvent: {}
+[48.286333] (-) TimerEvent: {}
+[48.386907] (-) TimerEvent: {}
+[48.487445] (-) TimerEvent: {}
+[48.588122] (-) TimerEvent: {}
+[48.688639] (-) TimerEvent: {}
+[48.789388] (-) TimerEvent: {}
+[48.889972] (-) TimerEvent: {}
+[48.990505] (-) TimerEvent: {}
+[49.091013] (-) TimerEvent: {}
+[49.191570] (-) TimerEvent: {}
+[49.292095] (-) TimerEvent: {}
+[49.392628] (-) TimerEvent: {}
+[49.493199] (-) TimerEvent: {}
+[49.593784] (-) TimerEvent: {}
+[49.694441] (-) TimerEvent: {}
+[49.795296] (-) TimerEvent: {}
+[49.896093] (-) TimerEvent: {}
+[49.996672] (-) TimerEvent: {}
+[50.097239] (-) TimerEvent: {}
+[50.197791] (-) TimerEvent: {}
+[50.298321] (-) TimerEvent: {}
+[50.398886] (-) TimerEvent: {}
+[50.499550] (-) TimerEvent: {}
+[50.600155] (-) TimerEvent: {}
+[50.700747] (-) TimerEvent: {}
+[50.801457] (-) TimerEvent: {}
+[50.902038] (-) TimerEvent: {}
+[51.002653] (-) TimerEvent: {}
+[51.103380] (-) TimerEvent: {}
+[51.204107] (-) TimerEvent: {}
+[51.304773] (-) TimerEvent: {}
+[51.406670] (-) TimerEvent: {}
+[51.507398] (-) TimerEvent: {}
+[51.608131] (-) TimerEvent: {}
+[51.708735] (-) TimerEvent: {}
+[51.809622] (-) TimerEvent: {}
+[51.910144] (-) TimerEvent: {}
+[52.010775] (-) TimerEvent: {}
+[52.112129] (-) TimerEvent: {}
+[52.212664] (-) TimerEvent: {}
+[52.313240] (-) TimerEvent: {}
+[52.413836] (-) TimerEvent: {}
+[52.514357] (-) TimerEvent: {}
+[52.614859] (-) TimerEvent: {}
+[52.715345] (-) TimerEvent: {}
+[52.815878] (-) TimerEvent: {}
+[52.916375] (-) TimerEvent: {}
+[53.016870] (-) TimerEvent: {}
+[53.117375] (-) TimerEvent: {}
+[53.217912] (-) TimerEvent: {}
+[53.318436] (-) TimerEvent: {}
+[53.418996] (-) TimerEvent: {}
+[53.519560] (-) TimerEvent: {}
+[53.620115] (-) TimerEvent: {}
+[53.720637] (-) TimerEvent: {}
+[53.821152] (-) TimerEvent: {}
+[53.921685] (-) TimerEvent: {}
+[54.022716] (-) TimerEvent: {}
+[54.123216] (-) TimerEvent: {}
+[54.223894] (-) TimerEvent: {}
+[54.324472] (-) TimerEvent: {}
+[54.425001] (-) TimerEvent: {}
+[54.525545] (-) TimerEvent: {}
+[54.626139] (-) TimerEvent: {}
+[54.726674] (-) TimerEvent: {}
+[54.827198] (-) TimerEvent: {}
+[54.927746] (-) TimerEvent: {}
+[55.028265] (-) TimerEvent: {}
+[55.128785] (-) TimerEvent: {}
+[55.229287] (-) TimerEvent: {}
+[55.329784] (-) TimerEvent: {}
+[55.430278] (-) TimerEvent: {}
+[55.530863] (-) TimerEvent: {}
+[55.631358] (-) TimerEvent: {}
+[55.731913] (-) TimerEvent: {}
+[55.832531] (-) TimerEvent: {}
+[55.933164] (-) TimerEvent: {}
+[56.033817] (-) TimerEvent: {}
+[56.135361] (-) TimerEvent: {}
+[56.235932] (-) TimerEvent: {}
+[56.336493] (-) TimerEvent: {}
+[56.437059] (-) TimerEvent: {}
+[56.537576] (-) TimerEvent: {}
+[56.638417] (-) TimerEvent: {}
+[56.739006] (-) TimerEvent: {}
+[56.839768] (-) TimerEvent: {}
+[56.940333] (-) TimerEvent: {}
+[57.040944] (-) TimerEvent: {}
+[57.141836] (-) TimerEvent: {}
+[57.242385] (-) TimerEvent: {}
+[57.343331] (-) TimerEvent: {}
+[57.444320] (-) TimerEvent: {}
+[57.544949] (-) TimerEvent: {}
+[57.645973] (-) TimerEvent: {}
+[57.746577] (-) TimerEvent: {}
+[57.847164] (-) TimerEvent: {}
+[57.948167] (-) TimerEvent: {}
+[58.048770] (-) TimerEvent: {}
+[58.149407] (-) TimerEvent: {}
+[58.249938] (-) TimerEvent: {}
+[58.350500] (-) TimerEvent: {}
+[58.451110] (-) TimerEvent: {}
+[58.551783] (-) TimerEvent: {}
+[58.652443] (-) TimerEvent: {}
+[58.752967] (-) TimerEvent: {}
+[58.853534] (-) TimerEvent: {}
+[58.954117] (-) TimerEvent: {}
+[59.054700] (-) TimerEvent: {}
+[59.156570] (-) TimerEvent: {}
+[59.257096] (-) TimerEvent: {}
+[59.357658] (-) TimerEvent: {}
+[59.461007] (-) TimerEvent: {}
+[59.561555] (-) TimerEvent: {}
+[59.662101] (-) TimerEvent: {}
+[59.762630] (-) TimerEvent: {}
+[59.863165] (-) TimerEvent: {}
+[59.963735] (-) TimerEvent: {}
+[59.986683] (lidar_terrain_segmentation) StdoutLine: {'line': b'[100%] \x1b[32m\x1b[1mLinking CXX executable color_pointcloud\x1b[0m\n'}
+[60.063889] (-) TimerEvent: {}
+[60.164434] (-) TimerEvent: {}
+[60.265049] (-) TimerEvent: {}
+[60.366122] (-) TimerEvent: {}
+[60.466815] (-) TimerEvent: {}
+[60.567660] (-) TimerEvent: {}
+[60.669035] (-) TimerEvent: {}
+[60.769588] (-) TimerEvent: {}
+[60.870370] (-) TimerEvent: {}
+[60.970950] (-) TimerEvent: {}
+[61.071568] (-) TimerEvent: {}
+[61.172147] (-) TimerEvent: {}
+[61.272777] (-) TimerEvent: {}
+[61.373351] (-) TimerEvent: {}
+[61.473923] (-) TimerEvent: {}
+[61.574497] (-) TimerEvent: {}
+[61.675060] (-) TimerEvent: {}
+[61.776038] (-) TimerEvent: {}
+[61.876599] (-) TimerEvent: {}
+[61.977439] (-) TimerEvent: {}
+[62.078027] (-) TimerEvent: {}
+[62.178604] (-) TimerEvent: {}
+[62.279170] (-) TimerEvent: {}
+[62.379782] (-) TimerEvent: {}
+[62.480335] (-) TimerEvent: {}
+[62.580987] (-) TimerEvent: {}
+[62.681547] (-) TimerEvent: {}
+[62.782081] (-) TimerEvent: {}
+[62.882610] (-) TimerEvent: {}
+[62.983119] (-) TimerEvent: {}
+[63.083651] (-) TimerEvent: {}
+[63.184859] (-) TimerEvent: {}
+[63.285579] (-) TimerEvent: {}
+[63.386716] (-) TimerEvent: {}
+[63.487404] (-) TimerEvent: {}
+[63.588406] (-) TimerEvent: {}
+[63.689871] (-) TimerEvent: {}
+[63.790574] (-) TimerEvent: {}
+[63.879626] (lidar_terrain_segmentation) StdoutLine: {'line': b'[100%] Built target color_pointcloud\n'}
+[63.890703] (-) TimerEvent: {}
+[63.918279] (lidar_terrain_segmentation) CommandEnded: {'returncode': 0}
+[63.990853] (-) TimerEvent: {}
+[64.091537] (-) TimerEvent: {}
+[64.182487] (lidar_terrain_segmentation) JobProgress: {'identifier': 'lidar_terrain_segmentation', 'progress': 'install'}
+[64.191623] (-) TimerEvent: {}
+[64.292134] (-) TimerEvent: {}
+[64.376621] (lidar_terrain_segmentation) Command: {'cmd': ['/usr/local/bin/cmake', '--install', '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation'], 'cwd': '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation', 'env': OrderedDict([('TWINE_PASSWORD', 'NvidiaJetson24'), ('OPENBLAS_CORETYPE', 'ARMV8'), ('PYTHONFAULTHANDLER', '1'), ('CUDACXX', '/usr/local/cuda/bin/nvcc'), ('PYTHONIOENCODING', 'utf-8'), ('PIP_ROOT_USER_ACTION', 'ignore'), ('LANGUAGE', 'en_US:en'), ('PIP_TRUSTED_HOST', 'jetson.webredirect.org'), ('PIP_DEFAULT_TIMEOUT', '100'), ('PYTHONHASHSEED', 'random'), ('HOSTNAME', 'vasco_humble_docker'), ('TWINE_REPOSITORY_URL', 'http://jao-51/jp6/cu126'), ('TAR_INDEX_URL', 'http://jetson.webredirect.org:8000/jp6/cu126'), ('SHLVL', '2'), ('LD_LIBRARY_PATH', '/root/refactoring-vasco/lidar/install/image_geometry/lib:/opt/ros/humble/opt/zenoh_cpp_vendor/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/root/refactoring-vasco/lidar/src'), ('CMAKE_CUDA_COMPILER', '/usr/local/cuda/bin/nvcc'), ('TORCH_NVCC_FLAGS', '-Xfatbin -compress-all'), ('PYTHONUNBUFFERED', '1'), ('ROS_PYTHON_VERSION', '3'), ('CUDA_TOOLKIT_ROOT_DIR', '/usr/local/cuda'), ('CUDA_NVCC_EXECUTABLE', '/usr/local/cuda/bin/nvcc'), ('CUDNN_LIB_PATH', '/usr/lib/aarch64-linux-gnu'), ('CUDAARCHS', '87'), ('PIP_CACHE_PURGE', 'true'), ('COLCON_PREFIX_PATH', '/root/refactoring-vasco/lidar/install'), ('ROS_DISTRO', 'humble'), ('SCP_UPLOAD_PASS', 'nvidia'), ('PIP_DISABLE_PIP_VERSION_CHECK', 'on'), ('CUDA_ARCHITECTURES', '87'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('PKG_CONFIG_PATH', '/opt/ros/humble/install/lib/aarch64-linux-gnu/pkgconfig:/opt/ros/humble/install/lib/pkgconfig'), ('NVIDIA_DRIVER_CAPABILITIES', 'all'), ('TERM', 'xterm'), ('ROS_LOCALHOST_ONLY', '0'), ('TWINE_USERNAME', 'jp6'), ('QT_X11_NO_MITSHM', '1'), ('PATH', '/opt/ros/humble/bin:/opt/ros/humble/install/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('PIP_INDEX_URL', 'http://jetson.webredirect.org/jp6/cu126'), ('PIP_NO_CACHE_DIR', 'off'), ('SCP_UPLOAD_USER', 'nvidia'), ('LANG', 'en_US.UTF-8'), ('RMW_IMPLEMENTATION', 'rmw_fastrtps_cpp'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('ROS_ROOT', '/opt/ros/humble'), ('ROS_DOMAIN_ID', '6'), ('AMENT_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble'), ('SCP_UPLOAD_URL', 'jao-51:/dist/jp6/cu126'), ('TWINE_NON_INTERACTIVE', '1'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('PYTHON_VERSION', '3.10'), ('OPENCV_VERSION', '4.10.0'), ('NVCC_PATH', '/usr/local/cuda/bin/nvcc'), ('OPENCV_URL', ''), ('PWD', '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation'), ('LC_ALL', 'en_US.UTF-8'), ('CUDA_HOME', '/usr/local/cuda'), ('CUDNN_LIB_INCLUDE_PATH', '/usr/include'), ('PYTHONPATH', '/root/refactoring-vasco/lidar/install/image_geometry/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('NVIDIA_VISIBLE_DEVICES', 'all'), ('COLCON', '1'), ('CUDA_BIN_PATH', '/usr/local/cuda/bin'), ('CMAKE_PREFIX_PATH', '/root/refactoring-vasco/lidar/install/pointcloud_filters:/root/refactoring-vasco/lidar/install/image_geometry:/opt/ros/humble')]), 'shell': False}
+[64.392390] (-) TimerEvent: {}
+[64.492891] (-) TimerEvent: {}
+[64.534325] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Install configuration: ""\n'}
+[64.535314] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Execute custom install script\n'}
+[64.536209] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/lidar_ground_segmentation\n'}
+[64.543469] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/lidar_ground_segmentation_opt\n'}
+[64.550525] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/terrain_grid_builder\n'}
+[64.557321] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/traversability_grid_builder\n'}
+[64.563788] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/pcd_to_occ\n'}
+[64.570259] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/color_pointcloud\n'}
+[64.577275] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/pointcloud_to_laserscan\n'}
+[64.584127] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//launch/lidar_terrain_segmentation.launch copy.py\n'}
+[64.590859] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//launch/lidar_terrain_segmentation_husky.launch.py\n'}
+[64.592977] (-) TimerEvent: {}
+[64.597988] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/backup.txt\n'}
+[64.605749] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/lidar_segmentation.rviz\n'}
+[64.611851] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/lidar_segmentation.yaml\n'}
+[64.618571] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/package_run_dependencies/lidar_terrain_segmentation\n'}
+[64.625335] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/parent_prefix_path/lidar_terrain_segmentation\n'}
+[64.631973] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/ament_prefix_path.sh\n'}
+[64.638442] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/ament_prefix_path.dsv\n'}
+[64.645135] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/path.sh\n'}
+[64.652248] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/path.dsv\n'}
+[64.658760] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.bash\n'}
+[64.664612] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.sh\n'}
+[64.670623] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.zsh\n'}
+[64.677090] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.dsv\n'}
+[64.684913] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.dsv\n'}
+[64.693096] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/packages/lidar_terrain_segmentation\n'}
+[64.693536] (-) TimerEvent: {}
+[64.700987] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/cmake/lidar_terrain_segmentationConfig.cmake\n'}
+[64.707418] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/cmake/lidar_terrain_segmentationConfig-version.cmake\n'}
+[64.714712] (lidar_terrain_segmentation) StdoutLine: {'line': b'-- Symlinking: /root/refactoring-vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.xml\n'}
+[64.752614] (lidar_terrain_segmentation) CommandEnded: {'returncode': 0}
+[64.793691] (-) TimerEvent: {}
+[64.894260] (-) TimerEvent: {}
+[64.994767] (-) TimerEvent: {}
+[65.061283] (lidar_terrain_segmentation) JobEnded: {'identifier': 'lidar_terrain_segmentation', 'rc': 0}
+[65.063707] (-) EventReactorShutdown: {}
