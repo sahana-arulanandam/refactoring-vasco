@@ -25,6 +25,7 @@
 
   <exec_depend>osm_planner</exec_depend>
   <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>vasco_bt_plugins</exec_depend>
   <exec_depend>rosidl_default_runtime</exec_depend>
   <member_of_group>rosidl_interface_packages</member_of_group>
 

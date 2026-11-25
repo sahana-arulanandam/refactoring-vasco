@@ -94,23 +94,23 @@ This warning is for project developers.  Use -Wno-dev to suppress it.
 -- Configuring done
 -- Generating done
 -- Build files have been written to: /root/refactor_vasco/lidar/build/lidar_terrain_segmentation
-[  7%] [32mBuilding CXX object CMakeFiles/lidar_ground_segmentation.dir/src/lidar_ground_segmentation.cpp.o[0m
+[  7%] [32mBuilding CXX object CMakeFiles/terrain_grid_builder.dir/src/terrain_grid_builder.cpp.o[0m
 [ 14%] [32mBuilding CXX object CMakeFiles/pcd_to_occ.dir/src/pcd_to_occ.cpp.o[0m
-[ 28%] [32mBuilding CXX object CMakeFiles/traversability_grid_builder.dir/src/traversability_grid_builder.cpp.o[0m
-[ 28%] [32mBuilding CXX object CMakeFiles/lidar_ground_segmentation_opt.dir/src/lidar_ground_segmentation_opt.cpp.o[0m
-[ 35%] [32mBuilding CXX object CMakeFiles/terrain_grid_builder.dir/src/terrain_grid_builder.cpp.o[0m
-[ 42%] [32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan.dir/src/pointcloud_to_laserscan.cpp.o[0m
-[ 50%] [32mBuilding CXX object CMakeFiles/color_pointcloud.dir/src/color_pointcloud.cpp.o[0m
-[ 57%] [32m[1mLinking CXX executable pcd_to_occ[0m
-[ 64%] [32m[1mLinking CXX executable traversability_grid_builder[0m
+[ 21%] [32mBuilding CXX object CMakeFiles/lidar_ground_segmentation_opt.dir/src/lidar_ground_segmentation_opt.cpp.o[0m
+[ 28%] [32mBuilding CXX object CMakeFiles/lidar_ground_segmentation.dir/src/lidar_ground_segmentation.cpp.o[0m
+[ 35%] [32mBuilding CXX object CMakeFiles/color_pointcloud.dir/src/color_pointcloud.cpp.o[0m
+[ 42%] [32mBuilding CXX object CMakeFiles/traversability_grid_builder.dir/src/traversability_grid_builder.cpp.o[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan.dir/src/pointcloud_to_laserscan.cpp.o[0m
+[ 57%] [32m[1mLinking CXX executable terrain_grid_builder[0m
+[ 64%] [32m[1mLinking CXX executable pcd_to_occ[0m
+[ 64%] Built target terrain_grid_builder
 [ 64%] Built target pcd_to_occ
-[ 64%] Built target traversability_grid_builder
 [ 71%] [32m[1mLinking CXX executable pointcloud_to_laserscan[0m
-[ 78%] [32m[1mLinking CXX executable lidar_ground_segmentation[0m
-[ 85%] [32m[1mLinking CXX executable terrain_grid_builder[0m
-[ 85%] Built target pointcloud_to_laserscan
+[ 71%] Built target pointcloud_to_laserscan
+[ 78%] [32m[1mLinking CXX executable traversability_grid_builder[0m
+[ 85%] [32m[1mLinking CXX executable lidar_ground_segmentation[0m
+[ 85%] Built target traversability_grid_builder
 [ 85%] Built target lidar_ground_segmentation
-[ 85%] Built target terrain_grid_builder
 [ 92%] [32m[1mLinking CXX executable lidar_ground_segmentation_opt[0m
 [ 92%] Built target lidar_ground_segmentation_opt
 [100%] [32m[1mLinking CXX executable color_pointcloud[0m

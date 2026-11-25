@@ -1,0 +1,143 @@
+[0.005s] Invoking command in '/root/refactor_vasco/lidar/build/pointcloud_filters': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake /root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/root/refactor_vasco/lidar/install/pointcloud_filters
+[0.041s] -- The C compiler identification is GNU 11.4.0
+[0.071s] -- The CXX compiler identification is GNU 11.4.0
+[0.076s] -- Detecting C compiler ABI info
+[0.121s] -- Detecting C compiler ABI info - done
+[0.127s] -- Check for working C compiler: /usr/bin/cc - skipped
+[0.127s] -- Detecting C compile features
+[0.127s] -- Detecting C compile features - done
+[0.130s] -- Detecting CXX compiler ABI info
+[0.177s] -- Detecting CXX compiler ABI info - done
+[0.184s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[0.184s] -- Detecting CXX compile features
+[0.184s] -- Detecting CXX compile features - done
+[0.187s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[0.460s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[0.524s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[0.569s] -- Found sensor_msgs: 4.9.1 (/opt/ros/humble/share/sensor_msgs/cmake)
+[0.608s] -- Found rosidl_generator_c: 3.1.9 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[0.616s] -- Found rosidl_adapter: 3.1.9 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[0.624s] -- Found rosidl_generator_cpp: 3.1.9 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[0.637s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.657s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.713s] -- Found tf2_ros: 0.25.22 (/opt/ros/humble/share/tf2_ros/cmake)
+[0.794s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[0.796s] -- Found rmw_zenoh_cpp: 0.1.9 (/opt/ros/humble/share/rmw_zenoh_cpp/cmake)
+[0.798s] -- Using RMW implementation 'rmw_zenoh_cpp' as default
+[0.813s] -- Looking for pthread.h
+[0.858s] -- Looking for pthread.h - found
+[0.858s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[0.918s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[0.922s] -- Found Threads: TRUE  
+[1.094s] -- Found tf2_sensor_msgs: 0.25.23 (/opt/ros/humble/share/tf2_sensor_msgs/cmake)
+[1.117s] -- Found pcl_ros: 2.4.5 (/opt/ros/humble/share/pcl_ros/cmake)
+[1.170s] -- Checking for module 'eigen3'
+[1.179s] --   Found eigen3, version 3.4.0
+[1.209s] -- Found Eigen: /usr/include/eigen3 (Required is at least version "3.1") 
+[1.209s] -- Eigen found (include: /usr/include/eigen3, version: 3.4.0)
+[1.277s] -- Checking for module 'flann'
+[1.290s] --   Found flann, version 1.9.1
+[1.341s] -- Found FLANN: /usr/lib/x86_64-linux-gnu/libflann_cpp.so  
+[1.341s] -- FLANN found (include: /usr/include, lib: /usr/lib/x86_64-linux-gnu/libflann_cpp.so)
+[1.993s] -- Checking for module 'libusb-1.0'
+[2.003s] --   Found libusb-1.0, version 1.0.25
+[2.028s] -- Found libusb: /usr/lib/x86_64-linux-gnu/libusb-1.0.so  
+[2.028s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[2.072s] -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+[2.204s] -- Eigen found (include: /usr/include/eigen3, version: 3.4.0)
+[2.210s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[2.214s] -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+[2.310s] -- Found Qhull version 8.0.2
+[2.433s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[2.572s] -- Found PCL_COMMON: /usr/lib/x86_64-linux-gnu/libpcl_common.so  
+[2.573s] -- Found PCL_KDTREE: /usr/lib/x86_64-linux-gnu/libpcl_kdtree.so  
+[2.574s] -- Found PCL_OCTREE: /usr/lib/x86_64-linux-gnu/libpcl_octree.so  
+[2.575s] -- Found PCL_SEARCH: /usr/lib/x86_64-linux-gnu/libpcl_search.so  
+[2.575s] -- Found PCL_SAMPLE_CONSENSUS: /usr/lib/x86_64-linux-gnu/libpcl_sample_consensus.so  
+[2.576s] -- Found PCL_FILTERS: /usr/lib/x86_64-linux-gnu/libpcl_filters.so  
+[2.576s] -- Found PCL_2D: /usr/include/pcl-1.12  
+[2.576s] -- Found PCL_GEOMETRY: /usr/include/pcl-1.12  
+[2.577s] -- Found PCL_IO: /usr/lib/x86_64-linux-gnu/libpcl_io.so  
+[2.578s] -- Found PCL_FEATURES: /usr/lib/x86_64-linux-gnu/libpcl_features.so  
+[2.579s] -- Found PCL_ML: /usr/lib/x86_64-linux-gnu/libpcl_ml.so  
+[2.579s] -- Found PCL_SEGMENTATION: /usr/lib/x86_64-linux-gnu/libpcl_segmentation.so  
+[2.580s] -- Found PCL_VISUALIZATION: /usr/lib/x86_64-linux-gnu/libpcl_visualization.so  
+[2.581s] -- Found PCL_SURFACE: /usr/lib/x86_64-linux-gnu/libpcl_surface.so  
+[2.582s] -- Found PCL_REGISTRATION: /usr/lib/x86_64-linux-gnu/libpcl_registration.so  
+[2.582s] -- Found PCL_KEYPOINTS: /usr/lib/x86_64-linux-gnu/libpcl_keypoints.so  
+[2.583s] -- Found PCL_TRACKING: /usr/lib/x86_64-linux-gnu/libpcl_tracking.so  
+[2.584s] -- Found PCL_RECOGNITION: /usr/lib/x86_64-linux-gnu/libpcl_recognition.so  
+[2.585s] -- Found PCL_STEREO: /usr/lib/x86_64-linux-gnu/libpcl_stereo.so  
+[2.585s] -- Found PCL_APPS: /usr/lib/x86_64-linux-gnu/libpcl_apps.so  
+[2.586s] -- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.12  
+[2.586s] -- Found PCL_MODELER: /usr/include/pcl-1.12  
+[2.586s] -- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.12  
+[2.587s] -- Found PCL_OUTOFCORE: /usr/lib/x86_64-linux-gnu/libpcl_outofcore.so  
+[2.588s] -- Found PCL_PEOPLE: /usr/lib/x86_64-linux-gnu/libpcl_people.so  
+[2.610s] -- Found Eigen3: TRUE (found version "3.4.0") 
+[2.610s] -- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+[2.612s] [33mCMake Warning (dev) at CMakeLists.txt:15 (find_package):
+[2.612s]   Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.
+[2.612s]   Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy
+[2.612s]   command to set the policy and suppress this warning.
+[2.613s] 
+[2.613s]   CMake variable PCL_ROOT is set to:
+[2.613s] 
+[2.613s]     /usr
+[2.613s] 
+[2.613s]   For compatibility, CMake is ignoring the variable.
+[2.613s] This warning is for project developers.  Use -Wno-dev to suppress it.
+[2.613s] [0m
+[2.792s] -- Configuring done
+[2.957s] -- Generating done
+[2.998s] -- Build files have been written to: /root/refactor_vasco/lidar/build/pointcloud_filters
+[3.025s] Invoked command in '/root/refactor_vasco/lidar/build/pointcloud_filters' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake /root/refactor_vasco/lidar/src/LidarSegmentation/pointcloud_filters -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/root/refactor_vasco/lidar/install/pointcloud_filters
+[3.026s] Invoking command in '/root/refactor_vasco/lidar/build/pointcloud_filters': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --build /root/refactor_vasco/lidar/build/pointcloud_filters -- -j32 -l32
+[3.121s] [  8%] [32mBuilding CXX object CMakeFiles/pcl_cropbox_filter.dir/src/pcl_cropbox_filter.cpp.o[0m
+[3.124s] [ 16%] [32mBuilding CXX object CMakeFiles/pcl_passthrough_filter.dir/src/pcl_passthrough_filter.cpp.o[0m
+[3.135s] [ 25%] [32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan_node.dir/src/pointcloud_to_laserscan_node.cpp.o[0m
+[3.137s] [ 33%] [32mBuilding CXX object CMakeFiles/pcl_angle_filter.dir/src/pcl_angle_filter.cpp.o[0m
+[3.147s] [ 41%] [32mBuilding CXX object CMakeFiles/pcd_ground_remove.dir/src/pcd_ground_remove.cpp.o[0m
+[3.147s] [ 50%] [32mBuilding CXX object CMakeFiles/pointcloud_nan_filter.dir/src/pointcloud_nan_filter.cpp.o[0m
+[7.084s] [ 58%] [32m[1mLinking CXX executable pcd_ground_remove[0m
+[7.622s] [ 58%] Built target pcd_ground_remove
+[8.480s] [ 66%] [32m[1mLinking CXX executable pointcloud_nan_filter[0m
+[8.759s] [ 66%] Built target pointcloud_nan_filter
+[10.053s] [ 75%] [32m[1mLinking CXX executable pcl_angle_filter[0m
+[10.670s] [ 75%] Built target pcl_angle_filter
+[10.928s] [ 83%] [32m[1mLinking CXX executable pointcloud_to_laserscan_node[0m
+[11.153s] [ 83%] Built target pointcloud_to_laserscan_node
+[11.277s] [ 91%] [32m[1mLinking CXX executable pcl_passthrough_filter[0m
+[11.887s] [ 91%] Built target pcl_passthrough_filter
+[12.577s] [100%] [32m[1mLinking CXX executable pcl_cropbox_filter[0m
+[13.160s] [100%] Built target pcl_cropbox_filter
+[13.170s] Invoked command in '/root/refactor_vasco/lidar/build/pointcloud_filters' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --build /root/refactor_vasco/lidar/build/pointcloud_filters -- -j32 -l32
+[13.178s] Invoking command in '/root/refactor_vasco/lidar/build/pointcloud_filters': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --install /root/refactor_vasco/lidar/build/pointcloud_filters
+[13.184s] -- Install configuration: ""
+[13.184s] -- Execute custom install script
+[13.185s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//launch/angle_filter.launch.py
+[13.190s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//launch/cropbox_filter.launch.py
+[13.197s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//launch/passthrough_filter.launch.py
+[13.204s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//config/filter.yaml
+[13.210s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pcl_cropbox_filter
+[13.216s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pcl_passthrough_filter
+[13.222s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pcl_angle_filter
+[13.228s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pointcloud_to_laserscan_node
+[13.234s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pcd_ground_remove
+[13.238s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/lib/pointcloud_filters/pointcloud_nan_filter
+[13.243s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/ament_index/resource_index/package_run_dependencies/pointcloud_filters
+[13.250s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/ament_index/resource_index/parent_prefix_path/pointcloud_filters
+[13.257s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/environment/ament_prefix_path.sh
+[13.263s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/environment/ament_prefix_path.dsv
+[13.270s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/environment/path.sh
+[13.276s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/environment/path.dsv
+[13.281s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/local_setup.bash
+[13.287s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/local_setup.sh
+[13.294s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/local_setup.zsh
+[13.300s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/local_setup.dsv
+[13.306s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.dsv
+[13.312s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/ament_index/resource_index/packages/pointcloud_filters
+[13.318s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/cmake/pointcloud_filtersConfig.cmake
+[13.324s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/cmake/pointcloud_filtersConfig-version.cmake
+[13.332s] -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters/package.xml
+[13.340s] Invoked command in '/root/refactor_vasco/lidar/build/pointcloud_filters' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --install /root/refactor_vasco/lidar/build/pointcloud_filters

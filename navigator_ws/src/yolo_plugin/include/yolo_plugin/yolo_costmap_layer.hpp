@@ -1,10 +1,14 @@
 #ifndef YOLO_PLUGIN__YOLO_COSTMAP_LAYER_HPP_
 #define YOLO_PLUGIN__YOLO_COSTMAP_LAYER_HPP_
 
+#include <condition_variable>
+#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 
+#include "geometry_msgs/msg/transform_stamped.hpp"
 #include "nav2_costmap_2d/layer.hpp"
 #include "nav_msgs/msg/occupancy_grid.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -16,6 +20,7 @@ class YoloCostmapLayer : public nav2_costmap_2d::Layer
 {
 public:
   YoloCostmapLayer();
+  ~YoloCostmapLayer() override;
 
   void onInitialize() override;
 
@@ -48,6 +53,8 @@ private:
 
   void costmapCallback(
     const nav_msgs::msg::OccupancyGrid::SharedPtr msg);
+
+  void transformWorker();
 
   bool sourceDataValid(
     const nav_msgs::msg::OccupancyGrid & occupancy,
@@ -95,6 +102,19 @@ private:
 
   rclcpp::Subscription<nav_msgs::msg::OccupancyGrid>::SharedPtr
     costmap_sub_;
+
+  std::condition_variable transform_condition_;
+  std::thread transform_worker_;
+  bool stop_transform_worker_{false};
+  std::uint64_t latest_pair_generation_{0};
+  std::uint64_t transform_request_generation_{0};
+  std::uint64_t transform_cache_generation_{0};
+  bool have_cached_transform_{false};
+  geometry_msgs::msg::TransformStamped cached_source_to_global_;
+  nav_msgs::msg::OccupancyGrid::SharedPtr applied_occupancy_;
+  nav_msgs::msg::OccupancyGrid::SharedPtr applied_costmap_;
+  geometry_msgs::msg::TransformStamped applied_source_to_global_;
+  rclcpp::Time applied_pair_time_;
 
   // Latest atomically matched source-grid pair.
   nav_msgs::msg::OccupancyGrid::SharedPtr latest_occupancy_;

@@ -2,9 +2,13 @@
 
 #include <algorithm>
 #include <builtin_interfaces/msg/time.hpp>
+#include <chrono>
 #include <cmath>
 #include <limits>
+#include <map>
+#include <sstream>
 #include <utility>
+#include <vector>
 
 #include "nav2_costmap_2d/cost_values.hpp"
 #include "pluginlib/class_list_macros.hpp"
@@ -21,6 +25,53 @@ namespace
 // Small timeout for TF lookups. The source grid is a live rolling grid,
 // so we do not want the costmap update thread waiting for long.
 constexpr double kTfLookupTimeoutSec = 0.20;
+
+void recordLayerTiming(
+  const std::string & metric,
+  const std::chrono::steady_clock::duration & duration,
+  const rclcpp::Logger & logger)
+{
+  using Clock = std::chrono::steady_clock;
+  static std::mutex stats_mutex;
+  static std::map<std::string, std::vector<double>> samples;
+  static auto last_report = Clock::now();
+
+  std::ostringstream report;
+  {
+    std::lock_guard<std::mutex> lock(stats_mutex);
+    samples[metric].push_back(
+      std::chrono::duration<double, std::milli>(duration).count());
+
+    const auto now = Clock::now();
+    if (now - last_report < std::chrono::seconds(5)) {
+      return;
+    }
+
+    for (auto & entry : samples) {
+      auto values = std::move(entry.second);
+      std::sort(values.begin(), values.end());
+      if (values.empty()) {
+        continue;
+      }
+      const auto percentile = [&values](const double p) {
+          const auto index = static_cast<std::size_t>(
+            std::ceil(p * static_cast<double>(values.size()))) - 1U;
+          return values[std::min(index, values.size() - 1U)];
+        };
+      const double median = values.size() % 2U == 0U ?
+        (values[values.size() / 2U - 1U] + values[values.size() / 2U]) / 2.0 :
+        values[values.size() / 2U];
+      report << " " << entry.first << "{n=" << values.size()
+             << ",median=" << median << "ms,p95=" << percentile(0.95)
+             << "ms,p99=" << percentile(0.99) << "ms,max="
+             << values.back() << "ms}";
+      entry.second.clear();
+    }
+    last_report = now;
+  }
+
+  RCLCPP_INFO(logger, "YOLO_LAYER_TIMING%s", report.str().c_str());
+}
 
 // Returns -1, 0, or 1. Occupancy and generated cost grids inherit the same
 // camera-frame stamp, so exact stamp equality is the pairing contract.
@@ -76,6 +127,18 @@ namespace yolo_plugin
 
 YoloCostmapLayer::YoloCostmapLayer()
 {
+}
+
+YoloCostmapLayer::~YoloCostmapLayer()
+{
+  {
+    std::lock_guard<std::mutex> lock(data_mutex_);
+    stop_transform_worker_ = true;
+  }
+  transform_condition_.notify_all();
+  if (transform_worker_.joinable()) {
+    transform_worker_.join();
+  }
 }
 
 void YoloCostmapLayer::onInitialize()
@@ -147,6 +210,10 @@ void YoloCostmapLayer::onInitialize()
       &YoloCostmapLayer::costmapCallback,
       this,
       std::placeholders::_1));
+
+  if (!transform_worker_.joinable()) {
+    transform_worker_ = std::thread(&YoloCostmapLayer::transformWorker, this);
+  }
 
   RCLCPP_INFO(
     node->get_logger(),
@@ -254,6 +321,11 @@ void YoloCostmapLayer::trySynchronizePendingLocked()
 
   latest_occupancy_ = pending_occupancy_;
   latest_costmap_ = pending_costmap_;
+  ++latest_pair_generation_;
+  transform_request_generation_ = latest_pair_generation_;
+  transform_cache_generation_ = 0;
+  have_cached_transform_ = false;
+  transform_condition_.notify_one();
   // Keep the acquisition time, not the receipt time.  Treating a delayed
   // inference result as new when it arrives makes the road band visibly trail
   // the vehicle while it is moving.
@@ -261,6 +333,87 @@ void YoloCostmapLayer::trySynchronizePendingLocked()
     pending_occupancy_->header.stamp, clock_->get_clock_type());
   pending_occupancy_.reset();
   pending_costmap_.reset();
+}
+
+void YoloCostmapLayer::transformWorker()
+{
+  while (true) {
+    nav_msgs::msg::OccupancyGrid::SharedPtr occupancy;
+    nav_msgs::msg::OccupancyGrid::SharedPtr costmap;
+    rclcpp::Time pair_time;
+    std::uint64_t generation = 0;
+    {
+      std::unique_lock<std::mutex> lock(data_mutex_);
+      transform_condition_.wait(lock, [this]() {
+        return stop_transform_worker_ || transform_request_generation_ != 0;
+      });
+      if (stop_transform_worker_) {
+        return;
+      }
+      generation = transform_request_generation_;
+      transform_request_generation_ = 0;
+      occupancy = latest_occupancy_;
+      costmap = latest_costmap_;
+      pair_time = last_pair_time_;
+    }
+
+    if (!occupancy || !costmap || occupancy->header.frame_id == global_frame_) {
+      continue;
+    }
+
+    geometry_msgs::msg::TransformStamped source_to_global;
+    try {
+      source_to_global = tf_->lookupTransform(
+        global_frame_,
+        occupancy->header.frame_id,
+        rclcpp::Time(occupancy->header.stamp),
+        tf2::durationFromSec(kTfLookupTimeoutSec));
+    } catch (const tf2::TransformException & ex) {
+      auto node = node_.lock();
+      if (node) {
+        RCLCPP_WARN_THROTTLE(
+          node->get_logger(),
+          *clock_,
+          2000,
+          "YoloCostmapLayer: TF lookup failed for bounds %s <- %s: %s",
+          global_frame_.c_str(), occupancy->header.frame_id.c_str(), ex.what());
+      }
+
+      std::unique_lock<std::mutex> lock(data_mutex_);
+      if (stop_transform_worker_) {
+        return;
+      }
+      if (latest_pair_generation_ == generation &&
+        transform_request_generation_ == 0)
+      {
+        transform_condition_.wait_for(
+          lock, std::chrono::milliseconds(50), [this, generation]() {
+            return stop_transform_worker_ || transform_request_generation_ != 0 ||
+                   latest_pair_generation_ != generation;
+          });
+        if (stop_transform_worker_) {
+          return;
+        }
+        if (latest_pair_generation_ == generation &&
+          transform_request_generation_ == 0)
+        {
+          transform_request_generation_ = generation;
+        }
+      }
+      continue;
+    }
+
+    std::lock_guard<std::mutex> lock(data_mutex_);
+    if (!stop_transform_worker_ && latest_pair_generation_ == generation) {
+      cached_source_to_global_ = std::move(source_to_global);
+      transform_cache_generation_ = generation;
+      have_cached_transform_ = true;
+      applied_occupancy_ = std::move(occupancy);
+      applied_costmap_ = std::move(costmap);
+      applied_source_to_global_ = cached_source_to_global_;
+      applied_pair_time_ = pair_time;
+    }
+  }
 }
 
 bool YoloCostmapLayer::sourceDataValid(
@@ -557,6 +710,7 @@ void YoloCostmapLayer::updateBounds(
 
   nav_msgs::msg::OccupancyGrid::SharedPtr occupancy;
   nav_msgs::msg::OccupancyGrid::SharedPtr costmap;
+  geometry_msgs::msg::TransformStamped source_to_global;
   bool have_previous_bounds = false;
   double previous_min_x = 0.0;
   double previous_min_y = 0.0;
@@ -585,25 +739,46 @@ void YoloCostmapLayer::updateBounds(
     }
 
     if (latest_occupancy_ && latest_costmap_) {
-      const double pair_age = (clock_->now() - last_pair_time_).seconds();
+      const auto now = clock_->now();
+      const double pair_age = (now - last_pair_time_).seconds();
       // Keep the newest matched road result latched unless a positive timeout
       // was explicitly requested. QoS depth one prevents a backlog, so this
       // never walks through stale queued frames; it merely avoids a blinking
       // costmap during gaps in perception output.
       if (observation_timeout_ <= 0.0 ||
         (pair_age >= 0.0 && pair_age <= observation_timeout_)) {
-        occupancy = latest_occupancy_;
-        costmap = latest_costmap_;
-        cycle_occupancy_ = occupancy;
-        cycle_costmap_ = costmap;
-        cycle_pair_time_ = last_pair_time_;
-      } else {
-        // This cycle includes the previous bounds above, so they will be reset.
-        // Forget them after that one clearing cycle to avoid repeatedly dirtying it.
-        have_previous_bounds_ = false;
+        if (latest_occupancy_->header.frame_id == global_frame_) {
+          occupancy = latest_occupancy_;
+          costmap = latest_costmap_;
+          cycle_pair_time_ = last_pair_time_;
+        } else if (have_cached_transform_ &&
+          transform_cache_generation_ == latest_pair_generation_)
+        {
+          occupancy = latest_occupancy_;
+          costmap = latest_costmap_;
+          source_to_global = cached_source_to_global_;
+          cycle_pair_time_ = last_pair_time_;
+        } else if (applied_occupancy_ && applied_costmap_) {
+          // Keep the last TF-resolved pair active while a newer pair is pending.
+          const double applied_age = (now - applied_pair_time_).seconds();
+          if (observation_timeout_ <= 0.0 ||
+            (applied_age >= 0.0 && applied_age <= observation_timeout_))
+          {
+            occupancy = applied_occupancy_;
+            costmap = applied_costmap_;
+            source_to_global = applied_source_to_global_;
+            cycle_pair_time_ = applied_pair_time_;
+          }
+        }
+        if (occupancy && costmap) {
+          cycle_occupancy_ = occupancy;
+          cycle_costmap_ = costmap;
+        }
       }
-    } else {
-      // If there is no usable pair, this cycle still clears the old footprint once.
+    }
+
+    if (!occupancy || !costmap) {
+      // This cycle still clears the old footprint once.
       have_previous_bounds_ = false;
     }
   }
@@ -634,31 +809,6 @@ void YoloCostmapLayer::updateBounds(
     expandBoundsWithGrid(
       *occupancy, &grid_min_x, &grid_min_y, &grid_max_x, &grid_max_y);
   } else {
-    geometry_msgs::msg::TransformStamped source_to_global;
-    try {
-      source_to_global = tf_->lookupTransform(
-        global_frame_,
-        occupancy->header.frame_id,
-        rclcpp::Time(occupancy->header.stamp),
-        tf2::durationFromSec(kTfLookupTimeoutSec));
-    } catch (const tf2::TransformException & ex) {
-      auto node = node_.lock();
-      if (node) {
-        RCLCPP_WARN_THROTTLE(
-          node->get_logger(),
-          *clock_,
-          2000,
-          "YoloCostmapLayer: TF lookup failed for bounds %s <- %s: %s",
-          global_frame_.c_str(), occupancy->header.frame_id.c_str(), ex.what());
-      }
-      std::lock_guard<std::mutex> lock(data_mutex_);
-      cycle_occupancy_.reset();
-      cycle_costmap_.reset();
-      have_previous_bounds_ = false;
-      current_ = false;
-      return;
-    }
-
     const int width = static_cast<int>(occupancy->info.width);
     const int height = static_cast<int>(occupancy->info.height);
     const double resolution = occupancy->info.resolution;
@@ -751,21 +901,29 @@ void YoloCostmapLayer::updateCosts(
   }
 
   /*
-   * We have already established that the occupancy grid and the
-   * generated YOLO costmap use the same geometry and frame.
+   * The occupancy and generated YOLO costmap have already been validated
+   * to share geometry and frame. Build the map-to-source and source-to-grid
+   * transforms once per update, not once per master cell.
    *
-   * The grid frame is normally base_link.
-   *
-   * We therefore perform ONE TF lookup and transform each Nav2
-   * master-cell center:
-   *
-   *        map -> base_link
-   *
-   * before looking up the corresponding YOLO source cell.
+   * The previous implementation rebuilt a TF rotation matrix and evaluated
+   * sin/cos for the source-grid origin inside the inner cell loop. Those
+   * quantities are constant for this complete update cycle.
    */
-  geometry_msgs::msg::TransformStamped global_to_source;
+  const bool source_is_global =
+    occupancy->header.frame_id == global_frame_;
 
-  if (occupancy->header.frame_id != global_frame_) {
+  // Map-frame point -> YOLO source-frame point. Identity when frames match.
+  double r00 = 1.0;
+  double r01 = 0.0;
+  double r10 = 0.0;
+  double r11 = 1.0;
+  double tx = 0.0;
+  double ty = 0.0;
+
+  if (!source_is_global) {
+    geometry_msgs::msg::TransformStamped global_to_source;
+
+    const auto tf_start = std::chrono::steady_clock::now();
     try {
       global_to_source =
         tf_->lookupTransform(
@@ -777,6 +935,10 @@ void YoloCostmapLayer::updateCosts(
       auto node = node_.lock();
 
       if (node) {
+        recordLayerTiming(
+          "tf_lookup",
+          std::chrono::steady_clock::now() - tf_start,
+          node->get_logger());
         RCLCPP_WARN_THROTTLE(
           node->get_logger(),
           *clock_,
@@ -791,10 +953,49 @@ void YoloCostmapLayer::updateCosts(
       current_ = false;
       return;
     }
+    if (auto node = node_.lock()) {
+      recordLayerTiming(
+        "tf_lookup",
+        std::chrono::steady_clock::now() - tf_start,
+        node->get_logger());
+    }
+
+    const auto & q_msg = global_to_source.transform.rotation;
+    const tf2::Quaternion q(
+      q_msg.x, q_msg.y, q_msg.z, q_msg.w);
+    const tf2::Matrix3x3 rotation(q);
+
+    // Only x/y are needed because the original code transforms z=0.
+    r00 = rotation[0][0];
+    r01 = rotation[0][1];
+    r10 = rotation[1][0];
+    r11 = rotation[1][1];
+
+    tx = global_to_source.transform.translation.x;
+    ty = global_to_source.transform.translation.y;
   }
 
-  std::lock_guard<nav2_costmap_2d::Costmap2D::mutex_t> guard(
+  // Source-frame point -> source occupancy-grid local coordinates.
+  const double grid_yaw =
+    yawFromQuaternion(occupancy->info.origin.orientation);
+  const double grid_c = std::cos(grid_yaw);
+  const double grid_s = std::sin(grid_yaw);
+  const double grid_origin_x = occupancy->info.origin.position.x;
+  const double grid_origin_y = occupancy->info.origin.position.y;
+  const double inverse_resolution = 1.0 / occupancy->info.resolution;
+  const int source_width = static_cast<int>(occupancy->info.width);
+  const int source_height = static_cast<int>(occupancy->info.height);
+
+  const auto mutex_wait_start = std::chrono::steady_clock::now();
+  std::unique_lock<nav2_costmap_2d::Costmap2D::mutex_t> guard(
     *master_grid.getMutex());
+  const auto mutex_hold_start = std::chrono::steady_clock::now();
+  if (auto node = node_.lock()) {
+    recordLayerTiming(
+      "master_costmap_mutex_wait",
+      mutex_hold_start - mutex_wait_start,
+      node->get_logger());
+  }
 
   const int start_i = std::max(0, min_i);
   const int start_j = std::max(0, min_j);
@@ -809,10 +1010,6 @@ void YoloCostmapLayer::updateCosts(
 
   for (int my = start_j; my < end_j; ++my) {
     for (int mx = start_i; mx < end_i; ++mx) {
-
-      /*
-       * Get the center of this Nav2 master cell in map.
-       */
       double global_x;
       double global_y;
 
@@ -822,41 +1019,29 @@ void YoloCostmapLayer::updateCosts(
         global_x,
         global_y);
 
-      /*
-       * Convert map -> YOLO source frame.
-       *
-       * If the source is already map, avoid the TF operation.
-       */
-      double source_x = global_x;
-      double source_y = global_y;
-      double source_z = 0.0;
+      // Apply the precomputed map -> source-frame planar transform.
+      const double source_x =
+        r00 * global_x + r01 * global_y + tx;
+      const double source_y =
+        r10 * global_x + r11 * global_y + ty;
 
-      if (occupancy->header.frame_id != global_frame_) {
-        if (!transformPoint(
-            global_to_source,
-            global_x,
-            global_y,
-            0.0,
-            source_x,
-            source_y,
-            source_z))
-        {
-          continue;
-        }
+      // Apply the precomputed inverse occupancy-grid-origin rotation.
+      const double dx = source_x - grid_origin_x;
+      const double dy = source_y - grid_origin_y;
+      const double local_x = grid_c * dx + grid_s * dy;
+      const double local_y = -grid_s * dx + grid_c * dy;
+
+      if (local_x < 0.0 || local_y < 0.0) {
+        continue;
       }
 
-      /*
-       * Find the corresponding YOLO grid cell.
-       */
-      int sx;
-      int sy;
+      const int sx = static_cast<int>(
+        std::floor(local_x * inverse_resolution));
+      const int sy = static_cast<int>(
+        std::floor(local_y * inverse_resolution));
 
-      if (!worldToGridCell(
-          *occupancy,
-          source_x,
-          source_y,
-          sx,
-          sy))
+      if (sx < 0 || sy < 0 ||
+        sx >= source_width || sy >= source_height)
       {
         continue;
       }
@@ -904,20 +1089,11 @@ void YoloCostmapLayer::updateCosts(
       if (master_cost ==
           nav2_costmap_2d::NO_INFORMATION)
       {
-        /*
-         * Important for a rolling global costmap:
-         *
-         * if the master is unknown but YOLO explicitly says
-         * "road", let YOLO establish that cell as traversable.
-         */
+        // Let explicit YOLO road data establish traversable cells in unknown space.
         final_cost = yolo_cost;
       } else {
-        /*
-         * Never reduce a safety cost already supplied by
-         * semantic segmentation, inflation, obstacle layers, etc.
-         */
-        final_cost =
-          std::max(master_cost, yolo_cost);
+        // Never reduce a safety cost supplied by another layer.
+        final_cost = std::max(master_cost, yolo_cost);
       }
 
       master_grid.setCost(
@@ -928,6 +1104,15 @@ void YoloCostmapLayer::updateCosts(
   }
 
   current_ = true;
+  const auto mutex_hold_duration =
+    std::chrono::steady_clock::now() - mutex_hold_start;
+  guard.unlock();
+  if (auto node = node_.lock()) {
+    recordLayerTiming(
+      "master_costmap_mutex_hold",
+      mutex_hold_duration,
+      node->get_logger());
+  }
 }
 
 void YoloCostmapLayer::reset()
@@ -940,6 +1125,13 @@ void YoloCostmapLayer::reset()
   pending_costmap_.reset();
   cycle_occupancy_.reset();
   cycle_costmap_.reset();
+  applied_occupancy_.reset();
+  applied_costmap_.reset();
+  applied_source_to_global_ = geometry_msgs::msg::TransformStamped{};
+  ++latest_pair_generation_;
+  transform_request_generation_ = 0;
+  transform_cache_generation_ = 0;
+  have_cached_transform_ = false;
   have_previous_bounds_ = false;
 
   current_ = false;

@@ -2,6 +2,7 @@
 
 import heapq
 import math
+import time
 
 import numpy as np
 import rclpy
@@ -79,8 +80,18 @@ class OSMPlanner(Node):
         self.projected_goal_edge = None
         self.goal_edge_data = None
 
-        # Monotonically increasing route counter.
+        # Monotonically increasing route counter and active route membership.
         self.route_id = 0
+        self.planned_segment_ids = set()
+
+        # Debounced off-route recovery. The clicked destination is retained;
+        # only the current start anchor is changed when recovery is triggered.
+        self.declare_parameter("off_route_projection_max_m", 8.0)
+        self.declare_parameter("off_route_confirmations", 3)
+        self.declare_parameter("off_route_replan_cooldown_s", 3.0)
+        self.off_route_count = 0
+        self.last_replan_monotonic = 0.0
+        self.replan_in_progress = False
 
         edge_count = sum(
             len(self.road_graph.neighbors(i)) for i in range(self.road_graph.n)
@@ -463,10 +474,68 @@ class OSMPlanner(Node):
     def matched_pose_callback(self, msg):
         self.current_pose = msg
 
-        x = msg.pose.position.x
-        y = msg.pose.position.y
-
+        x = float(msg.pose.position.x)
+        y = float(msg.pose.position.y)
         self.get_logger().debug(f"Matched pose: ({x:.2f}, {y:.2f})")
+
+        if (not self.planned_segment_ids or self.projected_goal_edge is None
+                or self.raw_goal is None or self.replan_in_progress):
+            return
+
+        try:
+            px, py, edge, distance = self.project_to_edge(x, y)
+        except Exception as exc:
+            self.get_logger().warning(f"Off-route projection failed: {exc}")
+            return
+
+        max_projection = float(self.get_parameter(
+            "off_route_projection_max_m").value)
+        confirmations = max(1, int(self.get_parameter(
+            "off_route_confirmations").value))
+        cooldown = max(0.0, float(self.get_parameter(
+            "off_route_replan_cooldown_s").value))
+        segment_id = int(edge["id"])
+
+        # Segment transitions that are part of the planned A* sequence are
+        # normal, including transitions at intersections. A new nearest graph
+        # segment outside that sequence is treated as a missed turn/deviation.
+        on_planned_segment = segment_id in self.planned_segment_ids
+        if on_planned_segment and distance <= max_projection:
+            self.off_route_count = 0
+            return
+
+        self.off_route_count += 1
+        now = time.monotonic()
+        if (self.off_route_count < confirmations or
+                now - self.last_replan_monotonic < cooldown):
+            return
+
+        # Re-run A* from the currently matched road segment to the original
+        # projected goal segment. Do not replace raw_goal/projected_goal.
+        self.replan_in_progress = True
+        try:
+            self.raw_start = (x, y)
+            self.projected_start = (float(px), float(py))
+            self.projected_start_edge = edge
+            self.start_edge_data = {
+                "raw_x": x,
+                "raw_y": y,
+                "projected_x": float(px),
+                "projected_y": float(py),
+                "edge_id": segment_id,
+                "road_name": edge.get("road_name", "unknown"),
+                "road_type": edge.get("road_type", "unknown"),
+                "projection_distance": float(distance),
+            }
+            self.last_replan_monotonic = now
+            self.off_route_count = 0
+            self.get_logger().warning(
+                f"Off planned OSM route: current segment={segment_id}, "
+                f"projection distance={distance:.2f} m. Replanning to the "
+                f"original destination segment={int(self.projected_goal_edge['id'])}.")
+            self.plan_path()
+        finally:
+            self.replan_in_progress = False
 
     # ----------------------------------------------------------------------
     # /goal_pose callback.
@@ -620,6 +689,7 @@ class OSMPlanner(Node):
             0.0,
         )
 
+        self.off_route_count = 0
         self.plan_path()
 
     # ----------------------------------------------------------------------
@@ -980,6 +1050,8 @@ class OSMPlanner(Node):
         # --------------------------------------------------------------
 
         self.route_id += 1
+        self.planned_segment_ids = {int(segment_id) for segment_id in path_segments}
+        self.off_route_count = 0
 
         route_msg = Route()
 

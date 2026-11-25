@@ -75,27 +75,15 @@
 -- Found PCL_PEOPLE: /usr/lib/x86_64-linux-gnu/libpcl_people.so  
 -- Found Eigen3: TRUE (found version "3.4.0") 
 -- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
-[33mCMake Warning (dev) at CMakeLists.txt:15 (find_package):
-  Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.
-  Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy
-  command to set the policy and suppress this warning.
-
-  CMake variable PCL_ROOT is set to:
-
-    /usr
-
-  For compatibility, CMake is ignoring the variable.
-This warning is for project developers.  Use -Wno-dev to suppress it.
-[0m
 -- Configuring done
 -- Generating done
 -- Build files have been written to: /root/refactor_vasco/lidar/build/pointcloud_filters
-[ 41%] [32mBuilding CXX object CMakeFiles/pointcloud_nan_filter.dir/src/pointcloud_nan_filter.cpp.o[0m
+[  8%] [32mBuilding CXX object CMakeFiles/pcl_cropbox_filter.dir/src/pcl_cropbox_filter.cpp.o[0m
+[ 16%] [32mBuilding CXX object CMakeFiles/pcl_passthrough_filter.dir/src/pcl_passthrough_filter.cpp.o[0m
+[ 25%] [32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan_node.dir/src/pointcloud_to_laserscan_node.cpp.o[0m
+[ 33%] [32mBuilding CXX object CMakeFiles/pcl_angle_filter.dir/src/pcl_angle_filter.cpp.o[0m
 [ 41%] [32mBuilding CXX object CMakeFiles/pcd_ground_remove.dir/src/pcd_ground_remove.cpp.o[0m
-[ 41%] [32mBuilding CXX object CMakeFiles/pcl_passthrough_filter.dir/src/pcl_passthrough_filter.cpp.o[0m
-[ 41%] [32mBuilding CXX object CMakeFiles/pcl_angle_filter.dir/src/pcl_angle_filter.cpp.o[0m
-[ 41%] [32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan_node.dir/src/pointcloud_to_laserscan_node.cpp.o[0m
-[ 50%] [32mBuilding CXX object CMakeFiles/pcl_cropbox_filter.dir/src/pcl_cropbox_filter.cpp.o[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/pointcloud_nan_filter.dir/src/pointcloud_nan_filter.cpp.o[0m
 [ 58%] [32m[1mLinking CXX executable pcd_ground_remove[0m
 [ 58%] Built target pcd_ground_remove
 [ 66%] [32m[1mLinking CXX executable pointcloud_nan_filter[0m
@@ -103,11 +91,11 @@ This warning is for project developers.  Use -Wno-dev to suppress it.
 [ 75%] [32m[1mLinking CXX executable pcl_angle_filter[0m
 [ 75%] Built target pcl_angle_filter
 [ 83%] [32m[1mLinking CXX executable pointcloud_to_laserscan_node[0m
-[ 91%] [32m[1mLinking CXX executable pcl_cropbox_filter[0m
-[ 91%] Built target pointcloud_to_laserscan_node
-[100%] [32m[1mLinking CXX executable pcl_passthrough_filter[0m
+[ 83%] Built target pointcloud_to_laserscan_node
+[ 91%] [32m[1mLinking CXX executable pcl_passthrough_filter[0m
+[ 91%] Built target pcl_passthrough_filter
+[100%] [32m[1mLinking CXX executable pcl_cropbox_filter[0m
 [100%] Built target pcl_cropbox_filter
-[100%] Built target pcl_passthrough_filter
 -- Install configuration: ""
 -- Execute custom install script
 -- Symlinking: /root/refactor_vasco/lidar/install/pointcloud_filters/share/pointcloud_filters//launch/angle_filter.launch.py

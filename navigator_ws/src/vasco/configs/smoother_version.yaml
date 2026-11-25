@@ -98,6 +98,7 @@ bt_navigator:
       - nav2_assisted_teleop_cancel_bt_node
       - nav2_drive_on_heading_cancel_bt_node
       - nav2_is_battery_charging_condition_bt_node
+      - vasco_bt_plugins
 
 bt_navigator_navigate_through_poses_rclcpp_node:
   ros__parameters:
@@ -111,6 +112,7 @@ controller_server:
   ros__parameters:
     use_sim_time: True
     controller_frequency: 20.0
+    odom_topic: "/odometry/local"
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
@@ -271,10 +273,12 @@ planner_server:
     VascoV3:
       plugin: "vasco_v3_navfn/VascoV3Navfn"
       allow_unknown: false
-      osm_preference_enabled: false
-      osm_route_weight: 20.0
-      osm_route_sigma: 1.5
-      osm_corridor_width: 4.0
+      osm_preference_enabled: true
+      # OSM is used only for a smoothed forward direction; no line-distance
+      # cost or segment-endpoint targeting is applied by the updated planner.
+      osm_route_weight: 0.0
+      osm_route_sigma: 3.0
+      osm_corridor_width: 0.0
       route_lookahead_m: 8.0
       matched_pose_tolerance_m: 2.0
       route_off_corridor_penalty: 180.0
