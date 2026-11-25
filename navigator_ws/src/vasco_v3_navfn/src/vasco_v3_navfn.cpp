@@ -1,6 +1,6 @@
 #include "vasco_v3_navfn/vasco_v3_navfn.hpp"
 
-// Fixed VASCO v3 revision: endpoint-target semantics + safest live-costmap target resolution.
+// VASCO v3: coarse OSM direction guidance; no OSM endpoint or line matching.
 
 #include <algorithm>
 #include <atomic>
@@ -21,15 +21,7 @@ namespace
 {
 
 // ------------------------------------------------------------
-// Small geometry helpers.
-//
-// These are all generic: they operate on whatever (points, cumdist)
-// polyline pair they are given. They are used both for the per-segment
-// real geometry (route progression / completion) and for the combined
-// ordered-route polyline (soft guidance window only). None of it
-// reverses or reinterprets order -- it only ever measures "how far
-// along this given sequence" a point falls, or "what world point lies
-// at this arc-length".
+// Small geometry helpers for the combined ordered route polyline.
 // ------------------------------------------------------------
 
 double pointSegmentDistanceSquared(
@@ -1631,6 +1623,8 @@ void VascoV3Navfn::deactivate()
 void VascoV3Navfn::resetRouteProgressLocked()
 {
   // NOTE: caller must already hold route_mutex_.
+  combined_route_progress_s_ = 0.0;
+  route_completion_published_ = false;
   current_segment_index_ = 0;
   current_segment_progress_s_ = 0.0;
   current_segment_search_index_ = 0;
@@ -2297,17 +2291,6 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   if (!std::isfinite(route_lookahead_m) || route_lookahead_m <= 0.0) {
     route_lookahead_m = 8.0;
   }
-  double configured_recovery_horizon_m = route_recovery_horizon_m_;
-  node->get_parameter(
-    name_ + ".route_recovery_horizon_m", configured_recovery_horizon_m);
-  if (!std::isfinite(configured_recovery_horizon_m)) {
-    configured_recovery_horizon_m = 12.0;
-  }
-  configured_recovery_horizon_m = std::clamp(
-    configured_recovery_horizon_m,
-    route_lookahead_m,
-    std::max(20.0, route_lookahead_m));
-
   /*
    * ------------------------------------------------------------
    * 1. Take one internally consistent costmap snapshot.
@@ -2397,211 +2380,190 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
   /*
    * ------------------------------------------------------------
-   * 5. Advance ordered-route progress against the latest matched
-   * pose, then snapshot route/segment state.
+   * 5. Coarse OSM direction only.
    *
-   * use_route_progression is only ever true once a fully valid
-   * /route_segments message has been received (route_geometry_ready_).
-   * Otherwise VASCO behaves as a plain NavFn planner toward the
-   * supplied goal: no route, an empty route, or a route whose
-   * geometry failed validation never fabricates segment boundaries.
+   * Project the robot's matched pose onto the COMBINED ordered route to
+   * estimate its monotonic station. Segment boundaries are not consulted.
+   * The tangent is smoothed over a short arc-length window, then the target
+   * is placed from the robot's physical pose along that direction. Thus no
+   * OSM coordinate is ever selected as a NavFn target and no lateral
+   * correction toward the OSM line is introduced.
    * ------------------------------------------------------------
    */
 
-  bool use_route_progression = false;
+  bool route_guidance_used = false;
+  bool route_just_consumed = false;
   uint32_t route_id_snapshot = 0;
-  size_t num_segments_snapshot = 0;
-
-  std::vector<SegmentGeometry> segment_geometry_snapshot;
-  std::vector<double> segment_start_s_snapshot;
-
-  size_t active_segment_index = 0;
-  double active_segment_progress_s = 0.0;
-  bool route_recovery_active_snapshot = false;
-
-  // True only on the single createPlan() cycle whose call to
-  // updateRouteProgressLocked() is the one that advances
-  // current_segment_index_ to num_route_segments_ -- i.e. the exact
-  // cycle the ordered route becomes consumed. This is what lets us
-  // publish/log the active=true,consumed=true transition exactly
-  // once, without introducing any separate "consumed" bit that could
-  // diverge from current_segment_index_ >= num_route_segments_.
-  bool just_consumed = false;
-  uint32_t consumed_route_id = 0;
+  double route_progress_s_snapshot = 0.0;
+  double route_total_length_snapshot = 0.0;
+  std::vector<std::pair<double, double>> route_points_snapshot;
+  std::vector<double> route_cumdist_snapshot;
 
   {
     std::lock_guard<std::mutex> lock(route_mutex_);
-
-    just_consumed = updateRouteProgressLocked();
-    consumed_route_id = latest_route_id_;
-
-    if (have_route_ &&
-      route_geometry_ready_ &&
-      num_route_segments_ > 0 &&
-      route_segment_geometry_.size() == num_route_segments_ &&
-      route_segment_start_s_.size() == num_route_segments_)
+    if (have_route_ && route_geometry_ready_ &&
+      route_points_cache_.size() >= 2 &&
+      route_cumdist_cache_.size() == route_points_cache_.size())
     {
-      use_route_progression = true;
       route_id_snapshot = latest_route_id_;
-      num_segments_snapshot = num_route_segments_;
-      segment_geometry_snapshot = route_segment_geometry_;
-      segment_start_s_snapshot = route_segment_start_s_;
-
-      active_segment_index = current_segment_index_;
-      active_segment_progress_s = current_segment_progress_s_;
-      route_recovery_active_snapshot = route_recovery_active_;
+      route_points_snapshot = route_points_cache_;
+      route_cumdist_snapshot = route_cumdist_cache_;
+      route_total_length_snapshot = route_total_length_cache_;
+      route_progress_s_snapshot = combined_route_progress_s_;
     }
   }
 
-  if (just_consumed) {
-    // The existing matched-pose progression logic (unchanged above)
-    // has just confirmed that every ordered RouteSegment has genuinely
-    // been traversed. Publish this exactly once, here, so the goal
-    // checker's cached state can never diverge from
-    // current_segment_index_ >= num_route_segments_.
-    publishRouteStatus(consumed_route_id, true, true);
-
-    RCLCPP_INFO(
-      node->get_logger(),
-      "VASCO route #%u consumed",
-      consumed_route_id);
-  }
-
-  // A missed turn/off-route pose gets a longer, but still bounded, horizon so
-  // NavFn can target the active OSM segment even when its endpoint is now
-  // behind the robot. Normal route tracking retains the configured lookahead.
-  const double planning_horizon_m = route_recovery_active_snapshot ?
-    std::max(route_lookahead_m, configured_recovery_horizon_m) : route_lookahead_m;
-
-  /*
-   * ------------------------------------------------------------
-   * 6. TARGET SELECTION.
-   *
-   * THIS IS THE CENTRAL MECHANISM OF VASCO v3.
-   *
-   * NavFn's target is NEVER simply the final goal (that would make
-   * this an ordinary free-space planner). It is the END OF THE
-   * CURRENTLY ACTIVE ORDERED OSM SEGMENT, where the segment's own
-   * directed geometry comes straight from /route_segments -- and
-   * "currently active" is derived from the robot's actual
-   * matched-pose progress ALONG THAT SEGMENT'S OWN GEOMETRY,
-   * advancing by AT MOST ONE segment per planning cycle (step 5,
-   * above).
-   *
-   * This guarantees:
-   *   - a geometrically closer final goal on a later/wrong branch
-   *     cannot pull NavFn off the required segment sequence (it isn't
-   *     even NavFn's target until the whole route is consumed).
-   *   - a 90-degree turn cannot be cut across, because NavFn is never
-   *     asked to reach anything beyond the end of the segment leading
-   *     up to that turn.
-   *   - the robot cannot be interpreted as having skipped a required
-   *     segment, because current_segment_index_ only ever advances by
-   *     one ordered step at a time.
-   *   - being spatially close to a segment's endpoint from the wrong
-   *     side/branch cannot falsely complete it, because completion
-   *     requires genuine forward PROGRESS along that segment's own
-   *     directed geometry, not just proximity to its endpoint.
-   *
-   * The final clicked goal is NEVER selected merely because the robot
-   * is close to the end of the last segment -- only once
-   * current_segment_index_ has actually reached num_segments_snapshot.
-   * ------------------------------------------------------------
-   */
-
-  bool targeting_final_goal = true;
   geometry_msgs::msg::Pose target_pose = goal.pose;
-
-  // Arc-length of the temporary active-segment target. Kept for diagnostics.
   double active_target_s = 0.0;
+  const double planning_horizon_m = route_lookahead_m;
 
-  if (use_route_progression && active_segment_index < num_segments_snapshot) {
-    targeting_final_goal = false;
-
-    const SegmentGeometry & target_geom = segment_geometry_snapshot[active_segment_index];
-
-    if (!target_geom.valid || target_geom.points.size() < 2 ||
-      target_geom.cumdist.size() != target_geom.points.size())
+  if (osm_preference_enabled_ && route_points_snapshot.size() >= 2) {
+    double match_x = start.pose.position.x;
+    double match_y = start.pose.position.y;
     {
-      RCLCPP_WARN(
-        node->get_logger(),
-        "VASCO v3: no valid geometry for active OSM segment %zu/%zu; "
-        "reporting planning failure",
-        active_segment_index + 1,
-        num_segments_snapshot);
-
-      return plan;
-    }
-
-    const double matched_s = std::isfinite(active_segment_progress_s) ?
-      std::clamp(active_segment_progress_s, 0.0, target_geom.length) : 0.0;
-
-    double target_x = 0.0;
-    double target_y = 0.0;
-
-    // Use an actual point on the active segment geometry. It is subsequently
-    // projected onto known, connected road cells, allowing small OSM/camera
-    // offsets without discarding the shape of the route at an intersection.
-    // During recovery this point may be behind the robot; that is intentional
-    // so NavFn returns to the required turn instead of continuing straight.
-    if (!findForwardSegmentRouteTarget(
-        target_geom,
-        matched_s,
-        planning_horizon_m,
-        start.pose.position.x,
-        start.pose.position.y,
-        costmap_snapshot,
-        active_target_s,
-        target_x,
-        target_y))
-    {
-      RCLCPP_WARN(
-        node->get_logger(),
-        "VASCO v3: could not build a route-geometry target along active "
-        "segment %zu/%zu (remaining length %.2f m); reporting planning failure",
-        active_segment_index + 1,
-        num_segments_snapshot,
-        target_geom.length - matched_s);
-      return plan;
-    }
-
-    target_pose.position.x = target_x;
-    target_pose.position.y = target_y;
-    target_pose.position.z = 0.0;
-
-    constexpr double kTangentHalfWindowM = 1.0;
-    double yaw = 0.0;
-
-    if (!tangentYawAtArcLength(
-        target_geom.points,
-        target_geom.cumdist,
-        active_target_s,
-        kTangentHalfWindowM,
-        yaw))
-    {
-      const auto & first = target_geom.points.front();
-      const auto & last = target_geom.points.back();
-
-      if (std::hypot(last.first - first.first, last.second - first.second) > 1e-6) {
-        yaw = std::atan2(last.second - first.second, last.first - first.first);
+      std::lock_guard<std::mutex> lock(route_mutex_);
+      if (have_matched_pose_ &&
+        std::isfinite(latest_matched_pose_.pose.position.x) &&
+        std::isfinite(latest_matched_pose_.pose.position.y))
+      {
+        match_x = latest_matched_pose_.pose.position.x;
+        match_y = latest_matched_pose_.pose.position.y;
       }
     }
 
-    target_pose.orientation.x = 0.0;
-    target_pose.orientation.y = 0.0;
-    target_pose.orientation.z = std::sin(yaw * 0.5);
-    target_pose.orientation.w = std::cos(yaw * 0.5);
-  } else {
-    // The ordered route is fully consumed (or absent). The final goal is
-    // still treated as a rolling-horizon objective: its exact world point
-    // does NOT have to be inside the current rolling costmap.
-    if (!findRollingGoalTarget(start, goal, route_lookahead_m, costmap_snapshot, target_pose)) {
+    // First try the monotonic forward search. If that no longer matches the
+    // matched pose, reacquire against the WHOLE route. This handles a robot
+    // that has been displaced or has taken a wrong branch without keeping a
+    // stale progress station. Reacquisition is accepted only when the pose is
+    // genuinely close to this planned route; otherwise OSM guidance is dropped
+    // and NavFn replans from the current start toward the real destination.
+    const size_t search_index = lowerBoundIndexForArcLength(
+      route_cumdist_snapshot, route_progress_s_snapshot);
+    Projection route_projection = projectOntoPolyline(
+      match_x, match_y, route_points_snapshot, route_cumdist_snapshot,
+      search_index);
+
+    const double route_match_limit_m = std::clamp(
+      std::max(4.0, 2.0 * matched_pose_tolerance_m_), 4.0, 6.0);
+    bool reacquired_route = false;
+    if (!route_projection.valid ||
+      route_projection.lateral_distance > route_match_limit_m ||
+      route_projection.s + 0.5 < route_progress_s_snapshot)
+    {
+      const Projection global_projection = projectOntoPolyline(
+        match_x, match_y, route_points_snapshot, route_cumdist_snapshot, 0);
+      if (global_projection.valid &&
+        global_projection.lateral_distance <= route_match_limit_m)
+      {
+        route_projection = global_projection;
+        reacquired_route = true;
+      }
+    }
+
+    if (route_projection.valid &&
+      route_projection.lateral_distance <= route_match_limit_m)
+    {
+      active_target_s = reacquired_route ?
+        std::clamp(route_projection.s, 0.0, route_total_length_snapshot) :
+        std::max(route_progress_s_snapshot,
+          std::clamp(route_projection.s, 0.0, route_total_length_snapshot));
+      {
+        std::lock_guard<std::mutex> lock(route_mutex_);
+        if (latest_route_id_ == route_id_snapshot) {
+          // Reacquisition may legitimately move progress backwards when the
+          // robot is on an earlier route leg after a missed turn. Normal
+          // tracking remains monotonic between reacquisition events.
+          if (reacquired_route) {
+            combined_route_progress_s_ = active_target_s;
+            route_completion_published_ = false;
+          } else {
+            combined_route_progress_s_ = std::max(
+              combined_route_progress_s_, active_target_s);
+          }
+          const bool at_route_end =
+            (route_total_length_snapshot - active_target_s) <=
+              route_endpoint_capture_radius_m_ &&
+            route_projection.lateral_distance <= route_endpoint_capture_radius_m_;
+          if (at_route_end && !route_completion_published_) {
+            route_completion_published_ = true;
+            route_just_consumed = true;
+          }
+        }
+      }
+
+      // Do not average incoming and outgoing headings at a sharp corner:
+      // that creates a bisector which can point straight through an
+      // intersection. Instead, aim the direction cue toward a point several
+      // metres AHEAD ALONG THE ORDERED ROUTE. The cue is then projected from
+      // the robot's actual pose, so it selects the outgoing branch without
+      // making the OSM centreline itself a physical path constraint.
+      constexpr double kRouteEndBlendDistanceM = 1.0;
+      if (active_target_s < route_total_length_snapshot - kRouteEndBlendDistanceM) {
+        const double turn_lookahead_m = std::clamp(
+          0.60 * route_lookahead_m, 3.0, 5.0);
+        const double cue_s = std::min(
+          route_total_length_snapshot, active_target_s + turn_lookahead_m);
+        double cue_x = 0.0;
+        double cue_y = 0.0;
+        if (pointAtArcLength(
+            route_points_snapshot, route_cumdist_snapshot, cue_s, cue_x, cue_y))
+        {
+          const double dx = cue_x - start.pose.position.x;
+          const double dy = cue_y - start.pose.position.y;
+          const double norm = std::hypot(dx, dy);
+          if (norm > 0.25) {
+            const double dir_x = dx / norm;
+            const double dir_y = dy / norm;
+            const double cue_yaw = std::atan2(dir_y, dir_x);
+            // Keep the virtual target anchored at the physical robot pose.
+            // It is a direction cue, not the OSM point itself.
+            target_pose.position.x = start.pose.position.x + route_lookahead_m * dir_x;
+            target_pose.position.y = start.pose.position.y + route_lookahead_m * dir_y;
+            target_pose.position.z = 0.0;
+            target_pose.orientation.x = 0.0;
+            target_pose.orientation.y = 0.0;
+            target_pose.orientation.z = std::sin(cue_yaw * 0.5);
+            target_pose.orientation.w = std::cos(cue_yaw * 0.5);
+            route_guidance_used = true;
+          }
+        }
+      }
+
+      if (reacquired_route) {
+        RCLCPP_WARN_THROTTLE(
+          node->get_logger(), *node->get_clock(), 2000,
+          "VASCO route #%u: reacquired matched pose at route station %.1f m; "
+          "replanning from current robot pose",
+          route_id_snapshot, active_target_s);
+      }
+    } else {
+      RCLCPP_WARN_THROTTLE(
+        node->get_logger(), *node->get_clock(), 2000,
+        "VASCO route #%u: matched pose is off the planned route (limit %.1f m); "
+        "ignoring stale OSM guidance and replanning from current pose to Nav2 goal",
+        route_id_snapshot, route_match_limit_m);
+    }
+  }
+
+  if (route_just_consumed) {
+    publishRouteStatus(route_id_snapshot, true, true);
+    RCLCPP_INFO(
+      node->get_logger(),
+      "VASCO route #%u coarse guidance consumed; final Nav2 goal remains active",
+      route_id_snapshot);
+  }
+
+  if (!route_guidance_used) {
+    // No valid coarse route direction (or route has ended): retain the
+    // existing rolling objective toward the actual Nav2 goal.
+    if (!findRollingGoalTarget(start, goal, route_lookahead_m,
+        costmap_snapshot, target_pose))
+    {
       RCLCPP_WARN(
         node->get_logger(),
         "VASCO v3: could not construct a %.1f m rolling target toward the "
-        "final goal inside the current global costmap",
+        "actual Nav2 goal inside the current global costmap",
         route_lookahead_m);
-
       return plan;
     }
   }
@@ -2610,9 +2572,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    * 7. Resolve the rolling target against the per-call costmap snapshot.
    *
-   * Preserve the OSM route as the forward target. If its cell is already
-   * known traversable and connected to the robot, keep it exactly as chosen;
-   * do not replace a valid target with a cheaper cell closer to the robot.
+   * Resolve the robot-anchored directional target onto nearby known,
+   * connected traversable cells. The target is not an OSM geometry point.
    *
    * UNKNOWN targets are not accepted as targets and never enable unknown-space
    * traversal. They are projected onto known, connected, traversable cells.
@@ -2636,8 +2597,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   if (!std::isfinite(projection_distance_weight) || projection_distance_weight < 0.0) {
     projection_distance_weight = 4.0;
   }
-  // Do not let an old YAML value make target resolution hug OSM at the
-  // expense of a lower-cost, safer part of the drivable road.
+  // Keep target-cell projection modest; it is a costmap safety operation,
+  // not a mechanism for matching the OSM geometry.
   projection_distance_weight = std::clamp(projection_distance_weight, 0.0, 8.0);
 
   const double desired_x = target_pose.position.x;
@@ -2656,13 +2617,13 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   const size_t requested_index =
     static_cast<size_t>(requested_my) * size_x + requested_mx;
   const bool target_is_true_goal =
-    targeting_final_goal &&
+    !route_guidance_used &&
     std::hypot(
       target_pose.position.x - goal.pose.position.x,
       target_pose.position.y - goal.pose.position.y) <= std::max(0.05, resolution);
 
-  // Direction for fallback/projection follows the active OSM tangent (or the
-  // rolling target's forward orientation), not an arbitrary nearest-cell
+  // Direction for fallback/projection follows the coarse route tangent (or
+  // the rolling target's forward orientation), not an arbitrary nearest-cell
   // direction. For the actual final goal, use the robot-to-goal vector because
   // the requested goal orientation need not point along the approach path.
   double projection_dir_x = desired_x - start.pose.position.x;
@@ -2687,8 +2648,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
   }
 
   // Separate direction for the very short synthetic near-field bridge. The
-  // robot pose orientation is the immediate physical heading; the OSM tangent
-  // is only a longer-range directional guide.
+  // robot pose orientation is the immediate physical heading; the route
+  // tangent is only a longer-range directional guide.
   const auto & start_q = start.pose.orientation;
   const double start_yaw = std::atan2(
     2.0 * (start_q.w * start_q.z + start_q.x * start_q.y),
@@ -2974,7 +2935,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     }
   }
 
-  // Project requested points, including UNKNOWN OSM targets, onto reachable,
+  // Project requested points onto reachable,
   // known-traversable cells. Unknown is never itself a valid target.
   auto try_project = [&](
     double wx, double wy, bool only_if_needed,
@@ -3090,7 +3051,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     target_my = requested_my;
     projected = true;
   } else {
-    // Includes UNKNOWN OSM targets: resolve them to the best known road cell
+    // Resolve the requested rolling target to a nearby known road cell
     // within the configured deviation/horizon, never by enabling unknown.
     projected = try_project(
       target_pose.position.x, target_pose.position.y,
@@ -3099,38 +3060,7 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
 
   if (!projected) {
     constexpr double kBackoffStepM = 0.5;
-    const double range_tol = std::max(0.05, resolution);
-
-    if (!targeting_final_goal) {
-      // Walk back along the active OSM segment toward matched progress.
-      const SegmentGeometry & geom = segment_geometry_snapshot[active_segment_index];
-      const double lower_s = std::isfinite(active_segment_progress_s) ?
-        std::clamp(active_segment_progress_s, 0.0, geom.length) : 0.0;
-
-      for (double s = active_target_s - kBackoffStepM; s >= lower_s - 1e-9;
-        s -= kBackoffStepM)
-      {
-        double bx = 0.0;
-        double by = 0.0;
-        if (!pointAtArcLength(geom.points, geom.cumdist, std::max(s, lower_s), bx, by)) {
-          continue;
-        }
-        if (std::hypot(bx - start.pose.position.x, by - start.pose.position.y) >
-          planning_horizon_m + range_tol)
-        {
-          continue;
-        }
-        if (try_project(bx, by, false, target_mx, target_my)) {
-          target_pose.position.x = bx;
-          target_pose.position.y = by;
-          active_target_s = std::max(s, lower_s);
-          target_backed_off = true;
-          projected = true;
-          break;
-        }
-      }
-    } else {
-      // Walk back along the line toward the final rolling goal, retaining the
+    // Walk back along the robot-anchored directional target, retaining the
       // same reachable known-cell projection mask.
       const double sx = start.pose.position.x;
       const double sy = start.pose.position.y;
@@ -3151,10 +3081,9 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
           }
         }
       }
-    }
   }
 
-  if (!projected && targeting_final_goal) {
+  if (!projected) {
     // A broad frontier fallback remains available only after the ordered OSM
     // route has been consumed. While an OSM segment is active, choosing an
     // arbitrary forward reachable cell can silently select the straight road
@@ -3246,16 +3175,6 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     }
   }
 
-  if (!projected && !targeting_final_goal) {
-    RCLCPP_WARN_THROTTLE(
-      node->get_logger(), *node->get_clock(), 1000,
-      "VASCO route recovery: no connected, known target could be resolved "
-      "on active OSM segment %zu/%zu within %.1f m; holding segment and "
-      "refusing an off-route forward frontier",
-      active_segment_index + 1, num_segments_snapshot, planning_horizon_m);
-    return plan;
-  }
-
   if (!projected) {
     RCLCPP_WARN(
       node->get_logger(),
@@ -3311,63 +3230,8 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     }
   }
 
-  // Paired medial-centre preference supplies an additional route-aligned
-  // centre bias only when both sides can be matched consistently. This avoids
-  // inventing a centreline from a single visible edge.
-  // ------------------------------------------------------------
-  size_t paired_boundary_sections = 0;
-  std::vector<MedialCenterlineSample> medial_centerline;
-  if (!turn_in_place && use_route_progression &&
-    active_segment_index < num_segments_snapshot)
-  {
-    const SegmentGeometry & active_geometry =
-      segment_geometry_snapshot[active_segment_index];
-    const double centerline_start_s = std::max(
-      0.0, active_segment_progress_s - 0.5);
-    const double centerline_end_s = std::min(
-      active_geometry.length,
-      active_segment_progress_s + planning_horizon_m + 0.75);
-    const double configured_pair_search_m =
-      std::isfinite(max_route_deviation_m_) ? max_route_deviation_m_ + 4.0 : 10.0;
-    const double max_side_search_m = std::clamp(
-      configured_pair_search_m, 3.0, 12.0);
-    const double max_center_offset_m = std::clamp(
-      std::isfinite(max_route_deviation_m_) ? max_route_deviation_m_ + 0.5 : 6.5,
-      1.0, 8.0);
-
-    medial_centerline = buildPairedBoundaryCenterline(
-      active_geometry,
-      centerline_start_s,
-      centerline_end_s,
-      costmap_snapshot,
-      max_side_search_m,
-      max_center_offset_m,
-      1.2,   // reject implausibly narrow boundary pairs
-      12.0,  // reject implausibly wide pairs / adjacent-road matches
-      paired_boundary_sections);
-  }
-
-  const size_t centerline_penalized_cells = applyPairedCenterlinePenalty(
-    medial_centerline,
-    costmap_snapshot,
-    planner_costmap,
-    centerline_exempt_mask,
-    boundary_centerline_weight_,
-    boundary_centerline_max_penalty_);
-
-  RCLCPP_INFO_THROTTLE(
-    node->get_logger(), *node->get_clock(), 3000,
-    "VASCO v3 paired-boundary centreline: %zu paired cross-sections, "
-    "%zu smoothed samples, penalized %zu traversable cells "
-    "(weight=%.2f cost/m^2, max=%.1f)",
-    paired_boundary_sections, medial_centerline.size(),
-    centerline_penalized_cells,
-    boundary_centerline_weight_, boundary_centerline_max_penalty_);
-
-  // OSM spatial cost bias intentionally removed. The live costmap is the
-  // sole authority for traversability and path costs. OSM contributes only
-  // the active segment's directed tangent and along-segment progress used
-  // to place the local rolling target from the robot's actual pose.
+  // No OSM line-distance or paired-centreline penalty is applied. The OSM
+  // route contributes direction only; live costmap costs remain authoritative.
 
   /*
    * ------------------------------------------------------------
@@ -3384,15 +3248,12 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
    * ------------------------------------------------------------
    * 10. Configure NavFn start/goal.
    *
-   * The "goal" handed to NavFn is always a rolling target: while an
-   * ordered OSM segment is active it is the furthest usable point up to
-   * route_lookahead_m ahead on that segment; once the route is consumed it
-   * is a point up to the same horizon toward the final goal. The exact
-   * final goal never needs to be inside the current rolling map. NavFn
-   * searches over the per-call costmap snapshot plus the bounded near-field
-   * bridge. Unknown traversal is disabled; targets are projected onto known,
-   * connected traversable cells. OSM supplies ordered-segment direction,
-   * while the captured costmap snapshot determines where the robot may drive.
+   * NavFn receives a rolling target anchored at the robot's physical pose.
+   * When available, its direction comes from a smoothed tangent on the
+   * combined OSM route; otherwise it points toward the actual Nav2 goal.
+   * OSM coordinates are never targets and do not add a line-following cost.
+   * Unknown traversal remains disabled and target resolution uses only known,
+   * connected traversable cells from the live costmap snapshot.
    * ------------------------------------------------------------
    */
 
@@ -3421,9 +3282,9 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
       planning_allow_unknown ? "true" : "false",
       target_is_unknown ? "true" : "false",
       target_is_known_bad ? "true" : "false",
-      targeting_final_goal ?
-      "targeting final goal" :
-      "targeting end of active OSM segment -- NOT falling back to the final goal");
+      route_guidance_used ?
+      "using coarse OSM tangent direction" :
+      "using direction toward actual Nav2 goal");
 
     return plan;
   }
@@ -3759,36 +3620,20 @@ nav_msgs::msg::Path VascoV3Navfn::createPlan(
     plan.poses.push_back(pose);
   }
 
-  if (targeting_final_goal) {
-    RCLCPP_INFO(
-      node->get_logger(),
-      "VASCO v3 generated NavFn path with %zu poses (rolling target toward "
-      "final goal, route consumed, horizon=%.1f m, diag_plan=%llu, "
-      "start=(%.2f,%.2f), goal=(%.2f,%.2f))",
-      plan.poses.size(),
-      route_lookahead_m,
-      static_cast<unsigned long long>(diagnostic_plan_id),
-      start.pose.position.x, start.pose.position.y,
-      goal.pose.position.x, goal.pose.position.y);
-  } else {
-    RCLCPP_INFO(
-      node->get_logger(),
-      "VASCO v3 generated NavFn path with %zu poses (rolling target on ordered "
-      "OSM segment %zu/%zu: matched progress=%.1f m, target=%.1f m, "
-      "horizon=%.1f m, recovery=%s, segment length=%.1f m, diag_plan=%llu, "
-      "start=(%.2f,%.2f), goal=(%.2f,%.2f))",
-      plan.poses.size(),
-      active_segment_index + 1,
-      num_segments_snapshot,
-      active_segment_progress_s,
-      active_target_s,
-      planning_horizon_m,
-      route_recovery_active_snapshot ? "active" : "inactive",
-      segment_geometry_snapshot[active_segment_index].length,
-      static_cast<unsigned long long>(diagnostic_plan_id),
-      start.pose.position.x, start.pose.position.y,
-      goal.pose.position.x, goal.pose.position.y);
-  }
+  RCLCPP_INFO(
+    node->get_logger(),
+    "VASCO v3 generated NavFn path with %zu poses (%s, horizon=%.1f m, "
+    "route_id=%u, combined_route_s=%.1f/%.1f m, diag_plan=%llu, "
+    "start=(%.2f,%.2f), goal=(%.2f,%.2f))",
+    plan.poses.size(),
+    route_guidance_used ? "coarse OSM direction only" : "actual-goal direction",
+    route_lookahead_m,
+    route_id_snapshot,
+    active_target_s,
+    route_total_length_snapshot,
+    static_cast<unsigned long long>(diagnostic_plan_id),
+    start.pose.position.x, start.pose.position.y,
+    goal.pose.position.x, goal.pose.position.y);
 
   return plan;
 }

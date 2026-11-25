@@ -22,49 +22,25 @@ namespace vasco_v3_navfn
 {
 
 // ------------------------------------------------------------
-// VASCO v3: ORDERED OSM SEGMENT NAVIGATION
+// VASCO v3: COARSE OSM DIRECTIONAL GUIDANCE
 // ------------------------------------------------------------
+// The ordered OSM route is coarse directional context only. Its coordinates
+// are never navigation targets, road centreline constraints, or obstacles.
+// Segment boundaries are ordinary polyline vertices; they do not cause a
+// stop, target transition, route-recovery manoeuvre, or path replacement.
 //
-// The OSM route (/route_segments) is a GUIDE, not ground truth. The
-// live Nav2 costmap is the sole authority on physical traversability.
-// NavFn is the sole search algorithm.
-//
-// What this planner adds on top of plain NavFn is ORDER: the ordered
-// list of OSM route segments published on /route_segments must be
-// traversed in order, one at a time, based on the robot's actual
-// matched-pose progress ALONG THE REAL GEOMETRY OF THE CURRENTLY
-// ACTIVE SEGMENT. NavFn is never simply pointed at the final goal and
-// left to find whatever is cheapest -- it is pointed at a rolling target
-// sampled ON the current active segment. The active segment is not advanced
-// until the matched pose captures its endpoint, so passing a junction on the
-// wrong branch triggers recovery back to the required endpoint. Only once the
-// ordered route has genuinely been consumed does the real final goal become
-// NavFn's target.
-//
-// Responsibilities:
-//   - VASCO (this class): WHICH OSM segment comes next, and whether it
-//                          has actually been completed.
-//   - /route_segments:     the actual, already-directed per-segment
-//                          geometry that segment identity/completion
-//                          is checked against. Published upstream;
-//                          VASCO does not resolve or re-derive it.
-//   - Live costmap:        WHERE it is physically safe to drive.
-//   - NavFn:                HOW to get through that segment's
-//                           traversable space (search + obstacle
-//                           avoidance), completely unchanged.
-//
-// The combined, directed geometry of all ordered segments is cached
-// ONLY to shape a soft OSM guidance cost bias -- it is never used to
-// manufacture or re-derive segment boundaries. Segment boundaries come
-// exclusively from the individual RouteSegment geometry as published.
+// The planner estimates a smoothed forward tangent on the combined ordered
+// route and anchors a rolling guidance target at the robot's ACTUAL pose.
+// This target is a direction cue, not a point on the OSM geometry. NavFn
+// searches the live costmap snapshot to find the traversable path toward it.
+// When route guidance is unavailable or the route has ended, the requested
+// Nav2 goal supplies the direction. Final success remains Nav2 goal-checker
+// responsibility and is never inferred from OSM route consumption.
 // ------------------------------------------------------------
 
-// The actual, already-directed point geometry of a single ordered OSM
-// route segment, exactly as published on /route_segments.
-//
-// points.front() is the directed traversal START of this segment,
-// points.back() is the directed traversal END. NavFn uses rolling targets
-// sampled along this geometry while the segment is active.
+// Directed geometry for one segment in the combined coarse OSM route.
+// Segment boundaries are preserved as vertices in the combined polyline;
+// they are not individual NavFn targets or stop points.
 struct SegmentGeometry
 {
   std::vector<std::pair<double, double>> points;
@@ -100,14 +76,8 @@ private:
   void matchedPoseCallback(
     const geometry_msgs::msg::PoseStamped::SharedPtr msg);
 
-  // Rebuilds the cached, bounded OSM guidance cost bias for the window
-  // [window_start_s, window_end_s] measured along the combined,
-  // directed ordered-route polyline (route_points_cache_ /
-  // route_cumdist_cache_, built from /route_segments). This is the
-  // only expensive (per-cell) calculation, and it is only re-run when
-  // route identity, the active segment, or progress within that
-  // segment has materially changed -- never unconditionally on every
-  // createPlan() call.
+  // Legacy spatial guidance-field builder. Retained in this revision for
+  // compatibility with the existing source layout, but not called by createPlan.
   void buildOsmCostField(
     double window_start_s,
     double window_end_s,
@@ -116,26 +86,16 @@ private:
     unsigned int size_x,
     unsigned int size_y);
 
-  // Advances ordered-route progress against the latest matched pose:
-  // projects latest_matched_pose_ onto the CURRENTLY ACTIVE segment's
-  // own directed geometry only (forward-restricted search from
-  // current_segment_search_index_), updates current_segment_progress_s_
-  // monotonically, and advances by AT MOST ONE segment only when the pose
-  // is inside the segment corridor AND has captured the physical endpoint.
-  // Otherwise route_recovery_active_ remains set and createPlan() continues
-  // targeting the active segment, including behind the robot if necessary.
-  //
-  // Caller must already hold route_mutex_.
-
+  // Legacy per-segment progression helper. Not called by the updated planner;
+  // route guidance now tracks one monotonic station on the combined polyline.
 void publishRouteStatus(
   uint32_t route_id,
   bool active,
   bool consumed);
 
-  bool updateRouteProgressLocked();
+  bool updateRouteProgressLocked();  // Legacy helper; not used for navigation target selection.
 
-  // Resets everything that describes "where the robot currently is"
-  // along the ordered OSM route, including which segment is active.
+  // Resets route progress and legacy segment state when route identity changes.
   // Must be called whenever the route identity changes (new route_id)
   // so that stale progress from a previous, unrelated route can never
   // leak into the new one.
@@ -174,64 +134,33 @@ void publishRouteStatus(
 
   std::mutex route_mutex_;
 
-  // ------------------------------------------------------------
-  // Real, per-ordered-segment geometry, exactly as published on
-  // /route_segments (already directed -- points.front()/points.back()
-  // are the segment's directed start/end).
-  //
-  // route_segment_geometry_[k] corresponds to the k-th RouteSegment in
-  // the most recently received RouteSegments message, in order. This
-  // is the sole source of truth for "where does ordered segment k
-  // begin and end".
-  //
-  // route_segment_start_s_[k] is that segment's starting arc-length
-  // along the combined ordered-route polyline (route_points_cache_),
-  // used only to compute the soft OSM guidance window.
-  // ------------------------------------------------------------
+  // Original per-segment geometry is retained as received, but createPlan
+  // uses only the concatenated route polyline for coarse tangent estimation.
 
   std::vector<SegmentGeometry> route_segment_geometry_;
   std::vector<double> route_segment_start_s_;
   size_t num_route_segments_{0};
 
-  // True only once a fully valid /route_segments message has been
-  // received (every segment has >=2 finite points and non-zero
-  // length). Ordered segment progression is only ever attempted when
-  // this is true; otherwise VASCO behaves as a plain NavFn planner
-  // toward the supplied goal (see createPlan()).
+  // True once a fully validated ordered route is available for tangent guidance.
   bool route_geometry_ready_{false};
 
-  // ------------------------------------------------------------
-  // Cached, combined directed polyline formed by concatenating every
-  // ordered segment's own geometry, in order, exactly as received.
-  //
-  // Used ONLY for the soft OSM guidance cost window (see
-  // buildOsmCostField()); NEVER for segment identity or completion.
-  // ------------------------------------------------------------
+  // Combined directed polyline used only to estimate coarse forward direction
+  // and monotonic progress. It is never used as a physical path or target.
 
   std::vector<std::pair<double, double>> route_points_cache_;
   std::vector<double> route_cumdist_cache_;
   double route_total_length_cache_{0.0};
 
   // ------------------------------------------------------------
-  // Route progress.
-  //
-  // This is the single most important piece of state in this planner.
-  // current_segment_index_ is the ordered segment NavFn is currently
-  // being guided to complete. current_segment_progress_s_ is the
-  // robot's progress, in metres, along THAT SEGMENT'S OWN directed
-  // geometry (route_segment_geometry_[current_segment_index_]) -- NOT
-  // an arc-length along the whole combined route.
-  //
-  // Both are intentionally persistent and forward-biased: they are NOT
-  // recomputed each cycle as "whichever segment/point is globally
-  // nearest right now", because that would let a spatially close point
-  // behind the robot, on a parallel branch, or more than one segment
-  // ahead, hijack route progress. See updateRouteProgressLocked() for
-  // exactly how they are advanced (at most one segment per planning
-  // cycle, and only when the matched pose's progress along the
-  // CURRENT segment's own geometry reaches that segment's directed
-  // end).
-  // ------------------------------------------------------------
+  // Legacy segment progression state is no longer used for target selection.
+
+  // Monotonic station along the complete ordered OSM polyline. Segment boundaries
+  // are ordinary vertices and never trigger a planner target transition.
+  double combined_route_progress_s_{0.0};
+
+  // Prevent repeated "route consumed" status publication while the robot
+  // continues toward the real Nav2 goal. Reset whenever route identity changes.
+  bool route_completion_published_{false};
 
   size_t current_segment_index_{0};
   double current_segment_progress_s_{0.0};
@@ -240,10 +169,7 @@ void publishRouteStatus(
   // time the active segment changes.
   size_t current_segment_search_index_{0};
   bool have_progress_{false};
-  // True while the latest matched pose is outside the active segment capture
-  // corridor or has passed its endpoint without actually capturing the turn.
-  // In this state the planner targets the active segment itself (including a
-  // point behind the robot) and uses the longer recovery horizon.
+  // Legacy recovery flag; not used by createPlan.
   bool route_recovery_active_{false};
 
   // Route identity/segment/progress window the cached OSM guidance
@@ -254,16 +180,10 @@ void publishRouteStatus(
   uint32_t osm_field_route_id_{0};
   size_t osm_field_segment_index_{0};
 
-  // Cached OSM guidance field.
+  // Legacy OSM spatial field (not applied by the coarse-direction planner).
   //
-  // One byte per costmap cell. Contains ONLY the additional, bounded
-  // OSM guidance cost bias -- never a hard obstacle, never applied to
-  // lethal cells. The live Nav2 costmap is still copied fresh on every
-  // planning cycle; this field is added on top of that fresh copy.
-  // This is a SECONDARY preference (stay near the actual OSM line when
-  // there is freedom to do so) -- it does NOT determine which OSM
-  // segment is active; that is current_segment_index_'s job, driven
-  // entirely by real segment geometry + /matched_pose.
+  // Legacy spatial cost field storage; deliberately unused so OSM cannot
+  // attract the robot toward the mapped line.
   std::vector<unsigned char> osm_cost_penalty_;
 
   unsigned int osm_field_size_x_{0};
@@ -299,15 +219,8 @@ void publishRouteStatus(
 
   double route_off_corridor_penalty_{180.0};
 
-  // Radius (metres) searched around an OSM-derived segment-boundary
-  // or final goal point for the safest traversable target cell, used when
-  // the OSM geometry itself sits on non-traversable space (offset
-  // route, obstacle exactly on the route). This is what allows
-  // "guided", not "exact-line", OSM following. If no traversable cell
-  // exists within this radius, this is treated as a genuine planning
-  // failure for this cycle -- it is NOT a trigger to abandon the
-  // ordered route and aim at the final goal instead. Target selection itself
-  // never changes the active ordered segment.
+  // Maximum radius for resolving the robot-anchored virtual direction cue
+  // onto a known, reachable traversable costmap cell.
   double max_route_deviation_m_{6.0};
 
   // Mirrors the NavFn/ROS planner parameter. When false, unknown cells are
@@ -332,9 +245,8 @@ void publishRouteStatus(
   double boundary_clearance_decay_m_{0.80};
   double boundary_clearance_max_penalty_{38.0};
 
-  // The robot must physically recapture the active segment endpoint before
-  // the ordered route advances to the next segment. This prevents a robot that
-  // drives past a junction from silently consuming the incoming segment.
+  // Retained for route-completion compatibility; no segment endpoint capture
+  // is used for navigation progress.
   double route_endpoint_capture_radius_m_{1.25};
   double route_recovery_horizon_m_{12.0};
 };
