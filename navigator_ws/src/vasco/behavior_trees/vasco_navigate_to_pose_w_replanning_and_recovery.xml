@@ -2,52 +2,51 @@
   This Behavior Tree replans the VASCO local path periodically at 1 Hz.
   VascoPlanner generates an 8 m RoadState-based path, which is then
   smoothed by Nav2 before being passed to the controller.
-  Recovery actions handle planning, control, and general navigation failures.
+  Segmentation recovery is enabled only after road-mask messages go stale.
 -->
 <root main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
     <RecoveryNode number_of_retries="6" name="NavigateRecovery">
 
-      <PipelineSequence name="NavigateWithReplanning">
+      <ReactiveSequence name="RoadMaskGuardedNavigation">
 
-        <RateController hz="1.0">
-          <Sequence name="PlanAndSmooth">
+        <RoadMaskFresh
+          topic="/road_mask/occupancy_grid"
+          stale_timeout="0.5"
+          goal="{goal}"/>
 
-            <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+        <PipelineSequence name="NavigateWithReplanning">
+
+          <RateController hz="1.0">
+            <Sequence name="PlanAndSmooth">
 
               <ComputePathToPose
                 goal="{goal}"
                 path="{path}"
                 planner_id="VascoV3"/>
 
-              <ClearEntireCostmap
-                name="ClearGlobalCostmap-Context"
-                service_name="global_costmap/clear_entirely_global_costmap"/>
+              <SmoothPath
+                unsmoothed_path="{path}"
+                smoothed_path="{path}"
+                smoother_id="constrained_smoother"/>
 
-            </RecoveryNode>
+            </Sequence>
+          </RateController>
 
-            <SmoothPath
-              unsmoothed_path="{path}"
-              smoothed_path="{path}"
-              smoother_id="constrained_smoother"/>
+          <RecoveryNode number_of_retries="1" name="FollowPath">
 
-          </Sequence>
-        </RateController>
+            <FollowPath
+              path="{path}"
+              controller_id="FollowPath"
+              goal_checker_id="general_goal_checker"/>
 
-        <RecoveryNode number_of_retries="1" name="FollowPath">
+            <ClearEntireCostmap
+              name="ClearLocalCostmap-Context"
+              service_name="local_costmap/clear_entirely_local_costmap"/>
 
-          <FollowPath
-            path="{path}"
-            controller_id="FollowPath"
-            goal_checker_id="general_goal_checker"/>
-
-          <ClearEntireCostmap
-            name="ClearLocalCostmap-Context"
-            service_name="local_costmap/clear_entirely_local_costmap"/>
-
-        </RecoveryNode>
-
-      </PipelineSequence>
+          </RecoveryNode>
+        </PipelineSequence>
+      </ReactiveSequence>
 
       <ReactiveFallback name="RecoveryFallback">
 
@@ -55,19 +54,21 @@
 
         <RoundRobin name="RecoveryActions">
 
+          <Sequence name="RoadMaskFailureRecovery">
+            <RoadMaskFailureSpinAllowed
+              topic="/road_mask/occupancy_grid"
+              stale_timeout="0.5"/>
+            <Spin spin_dist="1.57"/>
+            <Wait wait_duration="5"/>
+          </Sequence>
+
           <Sequence name="ClearingActions">
 
             <ClearEntireCostmap
               name="ClearLocalCostmap-Subtree"
               service_name="local_costmap/clear_entirely_local_costmap"/>
 
-            <ClearEntireCostmap
-              name="ClearGlobalCostmap-Subtree"
-              service_name="global_costmap/clear_entirely_global_costmap"/>
-
           </Sequence>
-
-          <Spin spin_dist="1.57"/>
 
           <Wait wait_duration="5"/>
 
@@ -82,4 +83,3 @@
     </RecoveryNode>
   </BehaviorTree>
 </root>
-
