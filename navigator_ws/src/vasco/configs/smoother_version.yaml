@@ -145,6 +145,7 @@ controller_server:
       yaw_goal_tolerance: 0.25
       stateful: true
       symmetric_yaw_tolerance: false
+      matched_pose_timeout: 1.0
 
     # DWB parameters
     FollowPath:

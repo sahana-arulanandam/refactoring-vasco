@@ -1,0 +1,51 @@
+[0.012s] Invoking command in '/root/refactor_vasco/navigator_ws/build/goal_checker_vasco': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake /root/refactor_vasco/navigator_ws/src/goal_checker_vasco -DCMAKE_INSTALL_PREFIX=/root/refactor_vasco/navigator_ws/install/goal_checker_vasco
+[0.028s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[0.114s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[0.126s] -- Found rclcpp: 16.0.19 (/opt/ros/humble/share/rclcpp/cmake)
+[0.154s] -- Found rosidl_generator_c: 3.1.9 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[0.155s] -- Found rosidl_adapter: 3.1.9 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[0.161s] -- Found rosidl_generator_cpp: 3.1.9 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[0.173s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.184s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.218s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[0.220s] -- Found rmw_zenoh_cpp: 0.1.9 (/opt/ros/humble/share/rmw_zenoh_cpp/cmake)
+[0.221s] -- Using RMW implementation 'rmw_zenoh_cpp' as default
+[0.267s] -- Found rclcpp_lifecycle: 16.0.19 (/opt/ros/humble/share/rclcpp_lifecycle/cmake)
+[0.282s] -- Found geometry_msgs: 4.9.1 (/opt/ros/humble/share/geometry_msgs/cmake)
+[0.292s] -- Found nav2_core: 1.1.20 (/opt/ros/humble/share/nav2_core/cmake)
+[0.420s] -- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+[0.492s] -- Found nav2_controller: 1.1.20 (/opt/ros/humble/share/nav2_controller/cmake)
+[0.789s] -- Configuring done
+[0.833s] -- Generating done
+[0.836s] -- Build files have been written to: /root/refactor_vasco/navigator_ws/build/goal_checker_vasco
+[0.840s] Invoked command in '/root/refactor_vasco/navigator_ws/build/goal_checker_vasco' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake /root/refactor_vasco/navigator_ws/src/goal_checker_vasco -DCMAKE_INSTALL_PREFIX=/root/refactor_vasco/navigator_ws/install/goal_checker_vasco
+[0.841s] Invoking command in '/root/refactor_vasco/navigator_ws/build/goal_checker_vasco': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --build /root/refactor_vasco/navigator_ws/build/goal_checker_vasco -- -j32 -l32
+[0.872s] Consolidate compiler generated dependencies of target goal_checker_vasco
+[0.886s] [ 50%] Building CXX object CMakeFiles/goal_checker_vasco.dir/src/goal_checker_vasco.cpp.o
+[5.537s] [100%] Linking CXX shared library libgoal_checker_vasco.so
+[5.961s] [100%] Built target goal_checker_vasco
+[5.969s] Invoked command in '/root/refactor_vasco/navigator_ws/build/goal_checker_vasco' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --build /root/refactor_vasco/navigator_ws/build/goal_checker_vasco -- -j32 -l32
+[5.977s] Invoking command in '/root/refactor_vasco/navigator_ws/build/goal_checker_vasco': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --install /root/refactor_vasco/navigator_ws/build/goal_checker_vasco
+[5.981s] -- Install configuration: ""
+[5.981s] -- Execute custom install script
+[5.981s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco//plugin.xml
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/lib/libgoal_checker_vasco.so
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/include/goal_checker_vasco/goal_checker_vasco.hpp
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/plugin.xml
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/ament_index/resource_index/package_run_dependencies/goal_checker_vasco
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/ament_index/resource_index/parent_prefix_path/goal_checker_vasco
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/environment/ament_prefix_path.sh
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/environment/ament_prefix_path.dsv
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/environment/path.sh
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/environment/path.dsv
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/local_setup.bash
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/local_setup.sh
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/local_setup.zsh
+[5.982s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/local_setup.dsv
+[5.982s] -- Symlinking: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/package.dsv
+[5.990s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/ament_index/resource_index/packages/goal_checker_vasco
+[5.990s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/ament_index/resource_index/nav2_core__pluginlib__plugin/goal_checker_vasco
+[5.990s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/cmake/goal_checker_vascoConfig.cmake
+[5.990s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/cmake/goal_checker_vascoConfig-version.cmake
+[5.990s] -- Up-to-date symlink: /root/refactor_vasco/navigator_ws/install/goal_checker_vasco/share/goal_checker_vasco/package.xml
+[5.991s] Invoked command in '/root/refactor_vasco/navigator_ws/build/goal_checker_vasco' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/ws/install/nav2_config:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --install /root/refactor_vasco/navigator_ws/build/goal_checker_vasco

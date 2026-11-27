@@ -1,42 +1,19 @@
 #ifndef GOAL_CHECKER_VASCO__GOAL_CHECKER_VASCO_HPP_
 #define GOAL_CHECKER_VASCO__GOAL_CHECKER_VASCO_HPP_
 
-#include <cstdint>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <string>
 
+#include "geometry_msgs/msg/pose_stamped.hpp"
 #include "nav2_controller/plugins/simple_goal_checker.hpp"
 #include "rclcpp/rclcpp.hpp"
-#include "vasco_msgs/msg/vasco_route_status.hpp"
+#include "tf2_ros/buffer.h"
 
 namespace goal_checker_vasco
 {
 
-// ------------------------------------------------------------
-// GoalCheckerVasco
-//
-// Owns exactly one decision: "should this current controller path be
-// considered complete?"
-//
-// It does this by listening to /vasco_route_status, published by
-// VascoV3Navfn, which is the sole authority on ordered OSM route
-// progress. GoalCheckerVasco never reconstructs that progress itself
-// (no /matched_pose, no /route_segments, no OSM geometry comparisons
-// here) -- it only ever reacts to the cached (route_id, active,
-// consumed) tuple most recently received.
-//
-// Semantics of that cached state (see isGoalReached()):
-//   active=false                 -> behave exactly like
-//                                    SimpleGoalChecker.
-//   active=true,  consumed=false -> ordered route still has segments
-//                                    remaining; never report the goal
-//                                    as reached.
-//   active=true,  consumed=true  -> ordered route fully consumed;
-//                                    defer to normal SimpleGoalChecker
-//                                    XY/yaw tolerance checking against
-//                                    the real, final goal.
-// ------------------------------------------------------------
 class GoalCheckerVasco : public nav2_controller::SimpleGoalChecker
 {
 public:
@@ -60,35 +37,22 @@ public:
     geometry_msgs::msg::Twist & vel_tolerance) override;
 
 private:
-  void routeStatusCallback(
-    const vasco_msgs::msg::VascoRouteStatus::SharedPtr msg);
+  void matchedPoseCallback(
+    const geometry_msgs::msg::PoseStamped::SharedPtr msg);
 
   rclcpp_lifecycle::LifecycleNode::WeakPtr node_;
   std::string plugin_name_;
+  std::string global_frame_;
+  double matched_pose_timeout_{1.0};
+  std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
 
-  rclcpp::Subscription<vasco_msgs::msg::VascoRouteStatus>::SharedPtr
-    route_status_sub_;
+  rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr
+    matched_pose_sub_;
 
-  // ------------------------------------------------------------
-  // Cached copy of the most recent /vasco_route_status message.
-  //
-  // This is planner route-execution state, owned by VascoV3Navfn --
-  // GoalCheckerVasco only ever mirrors it. In particular, reset()
-  // (SimpleGoalChecker's own XY/yaw-check reset) must never clear
-  // this: a controller reset must not be able to erase a
-  // previously-confirmed consumed=true.
-  // ------------------------------------------------------------
-  std::mutex route_status_mutex_;
-
-  uint32_t route_status_route_id_{0};
-  bool route_status_active_{false};
-  bool route_status_consumed_{false};
-
-  // False until the first /vasco_route_status message has been
-  // received. While false, isGoalReached() must fall back to normal
-  // SimpleGoalChecker behavior rather than permanently blocking
-  // navigation.
-  bool have_route_status_{false};
+  std::mutex matched_pose_mutex_;
+  geometry_msgs::msg::PoseStamped matched_pose_;
+  std::chrono::steady_clock::time_point matched_pose_received_at_{};
+  bool have_matched_pose_{false};
 };
 
 }  // namespace goal_checker_vasco
