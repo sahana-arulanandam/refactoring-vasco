@@ -1,1 +1,0 @@
-/root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation/launch/lidar_terrain_segmentation_husky.launch.py

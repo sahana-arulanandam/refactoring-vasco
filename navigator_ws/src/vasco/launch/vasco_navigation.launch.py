@@ -55,16 +55,6 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument("reference_latitude", default_value="13.0267685"),
             DeclareLaunchArgument("reference_longitude", default_value="77.5627031"),
-            DeclareLaunchArgument(
-                "osm_context_params_file",
-                default_value=os.path.join(vasco_share, "configs", "osm_context.yaml"),
-            ),
-            DeclareLaunchArgument(
-                "road_centerline_params_file",
-                default_value=os.path.join(
-                    vasco_share, "configs", "road_association.yaml"
-                ),
-            ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(nav2_launch),
                 launch_arguments={
@@ -73,41 +63,5 @@ def generate_launch_description():
                     "autostart": "true",
                 }.items(),
             ),
-            Node(
-                package="vasco",
-                executable="osm_context",
-                name="osm_context",
-                output="screen",
-                parameters=[
-                    osm_context_params_file,
-                    {
-                        "osm_file": osm_file,
-                        "reference_latitude": reference_latitude,
-                        "reference_longitude": reference_longitude,
-                        "use_sim_time": use_sim_time,
-                    },
-                ],
-            ),
-            #Node(
-            #    package="vasco",
-            #    executable="road_centerline",
-            #    name="road_centerline",
-            #    output="screen",
-            #    parameters=[
-            #        road_centerline_params_file,
-            #        {
-            #            "osm_file": osm_file,
-            #            "reference_latitude": reference_latitude,
-            #            "reference_longitude": reference_longitude,
-            #            "use_sim_time": use_sim_time,
-            #        },
-            #    ],
-            #),
-            #Node(
-            #    package="vasco",
-            #    executable="goal_parser",
-            #    name="goal_parser",
-            #    output="screen",
-            #),
         ]
     )
