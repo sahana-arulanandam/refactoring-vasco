@@ -65,16 +65,20 @@ Consists of one node: planner.py:
 - Loads graph.json, uses `/matched_pose` for initial pose, and listens to `/goal_pose`. 
 - Projects both the start (`/matched_pose`) and the goal (`/goal_pose`) onto their nearest road segments before planning.
 - A* search is performed over connected road segments in the `RoadGraph`, not over raw OSM nodes or graph.json nodes.
+- After planning a route, checks each incoming `/matched_pose` against the planned route. The planner finds the nearest OSM segment by projecting the pose; it does not rely on a separately published matched-segment ID for this check.
+- Treats the pose as off-route if its nearest segment is not in the planned A* segment sequence, or if its projection onto that segment is farther than the configured maximum distance. Normal transitions between segments that are part of the planned route do not trigger replanning.
+- Requires three off-route pose updates by default before replanning, and enforces a three-second cooldown between off-route replans. These defaults are controlled by `off_route_confirmations` (3), `off_route_projection_max_m` (8.0 m), and `off_route_replan_cooldown_s` (3.0 s).
+- When triggered, reruns A* from the latest matched pose's nearest road segment to the original projected goal segment. It retains the original destination; the goal is not moved to the robot's current position.
 - Publishes:
 	 -  `/graph_path` (`nav_msgs/Path`) for path visualization.
 	- `/route` (`vasco_msgs/Route`), containing the projected start/goal poses and the sequence of road segment IDs forming the route.
 	- Visualization markers for the projected start, projected goal, and planned path.
 ## 4. osm_bringup
 Does not contain any nodes. Has one launch file: bringup.launch.py. 
-- Launches semantic_viz.py, graph_viewer.py, planner.py with the common config file.
+- Launches semantic_viz.py and graph_viewer.py with the common config file. The launch file also defines a planner action, but it is not included in the returned launch description.
 - Also launches RViz2 with the correct .rviz configuration. 
 - Maintains a 3 second gap before running consecutive nodes. 
-*Note: Currently, planner.py is removed from LaunchDescription of bringup.launch.py. It should be run separately.*
+*Note: Run `planner.py` separately using the command below.*
 # How to use
 
 Update the filepaths in /root/osm_ws/src/osm_graph/config/osm.yaml.
@@ -94,6 +98,7 @@ ros2 launch osm_bringup bringup.launch.py
 
 # OSM planner - update yaml path according to your system 
 ros2 run osm_planner planner --ros-args --params-file /root/osm_ws/src/osm_graph/config/osm.yaml
+(Replace path to /osm.yaml as per your system). 
 
 ```
 If a new .osm file is to be used, complete the following, then continue with above steps: 
@@ -112,5 +117,4 @@ source install/setup.bash
 > [!important]
 > 1. If map matcher workspace is unavailable, a simple placeholder script that publishes a synthetic `/matched_pose` is available in the workspace root. Run it using python3. 
 > 2. planner.py requires navigator_ws to be installed and sourced in your environment. Ensure that navigator_ws is sourced **BEFORE** osm_ws.
-
 
