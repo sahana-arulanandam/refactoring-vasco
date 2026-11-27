@@ -1,11 +1,13 @@
 #include "goal_checker_vasco/goal_checker_vasco.hpp"
 
-#include "pluginlib/class_list_macros.hpp"
-
-#include <cstdint>
+#include <cmath>
 #include <functional>
-#include <mutex>
-#include <string>
+#include <stdexcept>
+
+#include "nav2_util/node_utils.hpp"
+#include "pluginlib/class_list_macros.hpp"
+#include "tf2/exceptions.h"
+#include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 
 namespace goal_checker_vasco
 {
@@ -18,153 +20,126 @@ void GoalCheckerVasco::initialize(
   node_ = parent;
   plugin_name_ = plugin_name;
 
-  // Preserve standard Nav2 goal-checker initialization,
-  // including XY/yaw tolerances and parameter handling.
   nav2_controller::SimpleGoalChecker::initialize(
     parent,
     plugin_name,
     costmap_ros);
 
   auto node = parent.lock();
-
   if (!node) {
-    return;
+    throw std::runtime_error(
+            "GoalCheckerVasco: failed to lock lifecycle node");
+  }
+  if (!costmap_ros) {
+    throw std::runtime_error(
+            "GoalCheckerVasco: costmap is required to determine the map frame");
   }
 
-  // Match the planner publisher's QoS.
-  // TRANSIENT_LOCAL allows late subscribers to receive the latest status.
-  route_status_sub_ =
-    node->create_subscription<vasco_msgs::msg::VascoRouteStatus>(
-      "/vasco_route_status",
-      rclcpp::QoS(1).reliable().transient_local(),
-      std::bind(
-        &GoalCheckerVasco::routeStatusCallback,
-        this,
-        std::placeholders::_1));
+  global_frame_ = costmap_ros->getGlobalFrameID();
+  tf_buffer_ = costmap_ros->getTfBuffer();
+  nav2_util::declare_parameter_if_not_declared(
+    node, plugin_name_ + ".matched_pose_timeout", rclcpp::ParameterValue(1.0));
+  node->get_parameter(
+    plugin_name_ + ".matched_pose_timeout", matched_pose_timeout_);
+  if (!std::isfinite(matched_pose_timeout_) || matched_pose_timeout_ <= 0.0) {
+    throw std::runtime_error(
+            "GoalCheckerVasco matched_pose_timeout must be finite and positive");
+  }
+
+  matched_pose_sub_ =
+    node->create_subscription<geometry_msgs::msg::PoseStamped>(
+    "/matched_pose",
+    rclcpp::QoS(10),
+    std::bind(
+      &GoalCheckerVasco::matchedPoseCallback,
+      this,
+      std::placeholders::_1));
 
   RCLCPP_INFO(
     node->get_logger(),
-    "GoalCheckerVasco (%s): subscribed to /vasco_route_status",
-    plugin_name_.c_str());
+    "GoalCheckerVasco (%s): using fresh /matched_pose in frame '%s' "
+    "with timeout %.2f s",
+    plugin_name_.c_str(), global_frame_.c_str(), matched_pose_timeout_);
 }
-
 
 void GoalCheckerVasco::reset()
 {
-  // Reset the standard Nav2 goal-checker state.
-  // The cached VASCO route status is intentionally preserved.
   nav2_controller::SimpleGoalChecker::reset();
 }
 
-
-void GoalCheckerVasco::routeStatusCallback(
-  const vasco_msgs::msg::VascoRouteStatus::SharedPtr msg)
+void GoalCheckerVasco::matchedPoseCallback(
+  const geometry_msgs::msg::PoseStamped::SharedPtr msg)
 {
-  if (!msg) {
+  if (!msg || msg->header.frame_id.empty()) {
+    return;
+  }
+
+  const auto & pose = msg->pose;
+  if (!std::isfinite(pose.position.x) || !std::isfinite(pose.position.y) ||
+    !std::isfinite(pose.position.z) || !std::isfinite(pose.orientation.x) ||
+    !std::isfinite(pose.orientation.y) || !std::isfinite(pose.orientation.z) ||
+    !std::isfinite(pose.orientation.w) ||
+    std::hypot(
+      std::hypot(pose.orientation.x, pose.orientation.y),
+      std::hypot(pose.orientation.z, pose.orientation.w)) <= 1e-12)
+  {
     return;
   }
 
   {
-    std::lock_guard<std::mutex> lock(route_status_mutex_);
-
-    route_status_route_id_ = msg->route_id;
-    route_status_active_ = msg->active;
-    route_status_consumed_ = msg->consumed;
-    have_route_status_ = true;
-  }
-
-  auto node = node_.lock();
-
-  if (node) {
-    RCLCPP_DEBUG(
-      node->get_logger(),
-      "GoalCheckerVasco (%s): route_id=%u, active=%s, consumed=%s",
-      plugin_name_.c_str(),
-      static_cast<unsigned int>(msg->route_id),
-      msg->active ? "true" : "false",
-      msg->consumed ? "true" : "false");
+    std::lock_guard<std::mutex> lock(matched_pose_mutex_);
+    matched_pose_ = *msg;
+    matched_pose_received_at_ = std::chrono::steady_clock::now();
+    have_matched_pose_ = true;
   }
 }
 
-
 bool GoalCheckerVasco::isGoalReached(
-  const geometry_msgs::msg::Pose & query_pose,
+  const geometry_msgs::msg::Pose & /*query_pose*/,
   const geometry_msgs::msg::Pose & goal_pose,
   const geometry_msgs::msg::Twist & velocity)
 {
-  bool have_status = false;
-  bool route_active = false;
-  bool route_consumed = false;
-  uint32_t route_id = 0;
-
+  geometry_msgs::msg::PoseStamped matched_pose;
+  std::chrono::steady_clock::time_point received_at;
   {
-    std::lock_guard<std::mutex> lock(route_status_mutex_);
-
-    have_status = have_route_status_;
-    route_active = route_status_active_;
-    route_consumed = route_status_consumed_;
-    route_id = route_status_route_id_;
-  }
-
-  // ------------------------------------------------------------
-  // VASCO route-aware goal completion
-  //
-  // Active + not consumed:
-  //   The ordered VASCO route still has progress remaining.
-  //   Do not report the navigation goal as reached.
-  //
-  // Active + consumed:
-  //   The planner has declared the route complete using its
-  //   matched-pose progress logic.
-  //   Accept completion without requiring the robot to reach
-  //   the exact OSM endpoint coordinate.
-  //
-  // No status or inactive route:
-  //   Preserve standard Nav2 SimpleGoalChecker behavior.
-  // ------------------------------------------------------------
-
-  if (have_status && route_active) {
-    if (!route_consumed) {
-      auto node = node_.lock();
-
-      if (node) {
-        RCLCPP_DEBUG(
-          node->get_logger(),
-          "GoalCheckerVasco (%s): route_id=%u is active and not "
-          "consumed; blocking goal completion",
-          plugin_name_.c_str(),
-          static_cast<unsigned int>(route_id));
-      }
-
+    std::lock_guard<std::mutex> lock(matched_pose_mutex_);
+    if (!have_matched_pose_) {
       return false;
     }
-
-    // The VASCO planner has consumed the active route.
-    // Do not delegate to SimpleGoalChecker: its exact goal-pose
-    // tolerance check could keep the robot pursuing an off-road
-    // OSM endpoint.
-    auto node = node_.lock();
-
-    if (node) {
-      RCLCPP_INFO(
-        node->get_logger(),
-        "GoalCheckerVasco (%s): VASCO route_id=%u consumed; "
-        "accepting navigation goal completion",
-        plugin_name_.c_str(),
-        static_cast<unsigned int>(route_id));
-    }
-
-    return true;
+    matched_pose = matched_pose_;
+    received_at = matched_pose_received_at_;
   }
 
-  // No active VASCO route is reported.
-  // Use the standard Nav2 behavior.
-  return nav2_controller::SimpleGoalChecker::isGoalReached(
-    query_pose,
-    goal_pose,
-    velocity);
-}
+  const auto age = std::chrono::steady_clock::now() - received_at;
+  if (age > std::chrono::duration<double>(matched_pose_timeout_)) {
+    return false;
+  }
+  if (!tf_buffer_) {
+    return false;
+  }
 
+  try {
+    const auto matched_pose_in_costmap_frame =
+      tf_buffer_->transform(matched_pose, global_frame_, tf2::durationFromSec(0.0));
+    return nav2_controller::SimpleGoalChecker::isGoalReached(
+      matched_pose_in_costmap_frame.pose,
+      goal_pose,
+      velocity);
+  } catch (const tf2::TransformException & ex) {
+    auto node = node_.lock();
+    if (node) {
+      RCLCPP_WARN_THROTTLE(
+        node->get_logger(),
+        *node->get_clock(),
+        2000,
+        "GoalCheckerVasco (%s): cannot transform fresh /matched_pose from '%s' "
+        "to '%s': %s",
+        plugin_name_.c_str(), matched_pose.header.frame_id.c_str(),
+        global_frame_.c_str(), ex.what());
+    }
+    return false;
+  }
+}
 
 bool GoalCheckerVasco::getTolerances(
   geometry_msgs::msg::Pose & pose_tolerance,

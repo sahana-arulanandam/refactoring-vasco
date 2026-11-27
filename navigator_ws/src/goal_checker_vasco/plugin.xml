@@ -5,7 +5,7 @@
     type="goal_checker_vasco::GoalCheckerVasco"
     base_class_type="nav2_core::GoalChecker">
     <description>
-      VASCO route-aware Nav2 goal checker.
+      Nav2 goal checker using the OSM-matched robot pose.
     </description>
   </class>
 </library>
