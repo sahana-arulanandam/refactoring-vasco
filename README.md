@@ -1,11 +1,5 @@
 # refactoring-vasco
 
-sourcing: 
-1. source /opt/ros/humble/setup.bash
-2. source /root/refactoring-vasco/semantic-segmentation-demo/install/setup.bash
-3. source /root/refactoring-vasco/osm_ws/install/setup.bash
-4. source /root/refactoring-vasco/navigator_ws/install/setup.bash
-
 launch commands: (inside docker) 
 1. ros2 launch osm_bringup bringup.launch.py
 2. ros2 launch map_bringup map.bringup.launch.py
