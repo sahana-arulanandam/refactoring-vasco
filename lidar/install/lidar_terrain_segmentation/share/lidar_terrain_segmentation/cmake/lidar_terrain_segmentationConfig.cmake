@@ -1,1 +1,0 @@
-/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation/ament_cmake_core/lidar_terrain_segmentationConfig.cmake

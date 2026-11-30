@@ -1,4 +1,0 @@
-Invoking command in '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation': /usr/local/bin/cmake /root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation -DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation
-Invoked command in '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation' returned '0': /usr/local/bin/cmake /root/refactoring-vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation -DCMAKE_INSTALL_PREFIX=/root/refactoring-vasco/lidar/install/lidar_terrain_segmentation
-Invoking command in '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation': /usr/local/bin/cmake --build /root/refactoring-vasco/lidar/build/lidar_terrain_segmentation -- -j12 -l12
-Invoked command in '/root/refactoring-vasco/lidar/build/lidar_terrain_segmentation' returned '2': /usr/local/bin/cmake --build /root/refactoring-vasco/lidar/build/lidar_terrain_segmentation -- -j12 -l12

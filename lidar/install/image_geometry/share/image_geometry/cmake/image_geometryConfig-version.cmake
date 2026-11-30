@@ -1,1 +1,0 @@
-/root/refactoring-vasco/lidar/build/image_geometry/ament_cmake_core/image_geometryConfig-version.cmake

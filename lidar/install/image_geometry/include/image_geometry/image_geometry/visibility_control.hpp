@@ -1,1 +1,0 @@
-/root/refactoring-vasco/lidar/src/image_geometry/include/image_geometry/visibility_control.hpp
