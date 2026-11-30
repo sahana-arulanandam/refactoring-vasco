@@ -1,3 +1,35 @@
+```mermaid
+flowchart TD
+    A["Gazebo world + diff_bot"]
+    B["Wheel odometry"]
+    C["IMU + GPS"]
+    D["Local/global EKF<br/>+ navsat_transform"]
+    E["/odometry/local"]
+    F["/odometry/global"]
+    G["Map matcher"]
+    H["/matched_pose"]
+    I["LiDAR + depth camera"]
+    J["LiDAR and YOLO workspaces"]
+    K["Nav2 controller"]
+    L["/cmd_vel"]
+
+    A --> B
+    A --> C
+    B --> D
+    C --> D
+    D --> E
+    D --> F
+    F --> G
+    G --> H
+    A --> I
+    I --> J
+    J --> K
+    E --> K
+    H --> K
+    K --> L
+    L --> A
+```
+
 # VASCO simulation workspace
 
 ## Purpose

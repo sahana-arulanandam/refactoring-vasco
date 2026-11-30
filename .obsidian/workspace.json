@@ -1,0 +1,209 @@
+{
+  "main": {
+    "id": "8eeef5112cbc6cc3",
+    "type": "split",
+    "children": [
+      {
+        "id": "6c8ccd6e8ccbf928",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "79d7564ec25d40af",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "README.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "README"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "71472685d6efa631",
+    "type": "split",
+    "children": [
+      {
+        "id": "6678dc639cf78132",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "d694b2b690eea3d7",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "f3d1093ce713c690",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "316463244aff9e57",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "9469b8364a84ce68",
+    "type": "split",
+    "children": [
+      {
+        "id": "dde19974a21ef830",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0916caaa872cb49a",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "76d7cf56381b8410",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "68a7711c5c901629",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "61c1d3c430841dc9",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "5bfd2b4e32ca8d29",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "79d7564ec25d40af",
+  "lastOpenFiles": [
+    "navigator_ws/README.md",
+    "Modifications.md",
+    "measurements.md",
+    "README.md",
+    "osm_ws/README.md",
+    "measurements",
+    "navigator_ws/install/yolo_bringup/share/yolo_bringup/launch/__pycache__/yolo.launch.cpython-310.pyc",
+    "navigator_ws/install/yolo_bringup/share/yolo_bringup/launch/__pycache__",
+    "navigator_ws/install/yolo_pipeline_launcher/share/yolo_pipeline_launcher/launch/__pycache__/pipeline.launch.cpython-310.pyc",
+    "navigator_ws/install/yolo_pipeline_launcher/share/yolo_pipeline_launcher/launch/__pycache__",
+    "lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/launch/__pycache__/lidar_terrain_segmentation_husky.launch.cpython-310.pyc",
+    "lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/launch/__pycache__",
+    "navigator_ws/install/vasco/share/vasco/launch/__pycache__/vasco_nav2_core.launch.cpython-310.pyc",
+    "navigator_ws/install/vasco/share/vasco/launch/__pycache__/vasco_navigation.launch.cpython-310.pyc",
+    "navigator_ws/install/vasco/share/vasco/launch/__pycache__",
+    "vascosim/README.md",
+    "map_matching_ws/README.md",
+    "lidar/README.md"
+  ]
+}

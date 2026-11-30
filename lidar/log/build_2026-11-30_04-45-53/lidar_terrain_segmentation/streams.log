@@ -1,0 +1,159 @@
+[0.012s] Invoking command in '/root/refactor_vasco/lidar/build/lidar_terrain_segmentation': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake /root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation -DCMAKE_INSTALL_PREFIX=/root/refactor_vasco/lidar/install/lidar_terrain_segmentation
+[0.053s] -- The C compiler identification is GNU 11.4.0
+[0.085s] -- The CXX compiler identification is GNU 11.4.0
+[0.091s] -- Detecting C compiler ABI info
+[0.132s] -- Detecting C compiler ABI info - done
+[0.138s] -- Check for working C compiler: /usr/bin/cc - skipped
+[0.138s] -- Detecting C compile features
+[0.138s] -- Detecting C compile features - done
+[0.141s] -- Detecting CXX compiler ABI info
+[0.189s] -- Detecting CXX compiler ABI info - done
+[0.192s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[0.192s] -- Detecting CXX compile features
+[0.192s] -- Detecting CXX compile features - done
+[0.203s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[0.427s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[0.511s] -- Found rclcpp: 16.0.19 (/opt/ros/humble/share/rclcpp/cmake)
+[0.551s] -- Found rosidl_generator_c: 3.1.9 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[0.556s] -- Found rosidl_adapter: 3.1.9 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[0.564s] -- Found rosidl_generator_cpp: 3.1.9 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[0.576s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.591s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.634s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[0.638s] -- Found rmw_cyclonedds_cpp: 1.3.5 (/opt/ros/humble/share/rmw_cyclonedds_cpp/cmake)
+[0.655s] -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+[0.665s] -- Looking for pthread.h
+[0.716s] -- Looking for pthread.h - found
+[0.716s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[0.762s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[0.763s] -- Found Threads: TRUE  
+[0.810s] -- Found sensor_msgs: 4.9.1 (/opt/ros/humble/share/sensor_msgs/cmake)
+[0.827s] -- Found nav_msgs: 4.9.1 (/opt/ros/humble/share/nav_msgs/cmake)
+[0.839s] -- Found tf2_ros: 0.25.22 (/opt/ros/humble/share/tf2_ros/cmake)
+[0.903s] -- Found tf2_sensor_msgs: 0.25.23 (/opt/ros/humble/share/tf2_sensor_msgs/cmake)
+[0.915s] -- Found cv_bridge: 3.2.1 (/opt/ros/humble/share/cv_bridge/cmake)
+[0.925s] -- Found image_geometry: 3.2.1 (/opt/ros/humble/share/image_geometry/cmake)
+[0.928s] -- Found pcl_ros: 2.4.5 (/opt/ros/humble/share/pcl_ros/cmake)
+[0.952s] -- Checking for module 'eigen3'
+[0.962s] --   Found eigen3, version 3.4.0
+[0.982s] -- Found Eigen: /usr/include/eigen3 (Required is at least version "3.1") 
+[0.982s] -- Eigen found (include: /usr/include/eigen3, version: 3.4.0)
+[1.015s] -- Checking for module 'flann'
+[1.025s] --   Found flann, version 1.9.1
+[1.054s] -- Found FLANN: /usr/lib/x86_64-linux-gnu/libflann_cpp.so  
+[1.054s] -- FLANN found (include: /usr/include, lib: /usr/lib/x86_64-linux-gnu/libflann_cpp.so)
+[1.690s] -- Checking for module 'libusb-1.0'
+[1.699s] --   Found libusb-1.0, version 1.0.25
+[1.723s] -- Found libusb: /usr/lib/x86_64-linux-gnu/libusb-1.0.so  
+[1.723s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[1.761s] -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+[1.841s] -- Eigen found (include: /usr/include/eigen3, version: 3.4.0)
+[1.845s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[1.849s] -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+[1.954s] -- Found Qhull version 8.0.2
+[2.044s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[2.126s] -- Found PCL_COMMON: /usr/lib/x86_64-linux-gnu/libpcl_common.so  
+[2.126s] -- Found PCL_KDTREE: /usr/lib/x86_64-linux-gnu/libpcl_kdtree.so  
+[2.127s] -- Found PCL_OCTREE: /usr/lib/x86_64-linux-gnu/libpcl_octree.so  
+[2.127s] -- Found PCL_SEARCH: /usr/lib/x86_64-linux-gnu/libpcl_search.so  
+[2.127s] -- Found PCL_SAMPLE_CONSENSUS: /usr/lib/x86_64-linux-gnu/libpcl_sample_consensus.so  
+[2.128s] -- Found PCL_FILTERS: /usr/lib/x86_64-linux-gnu/libpcl_filters.so  
+[2.128s] -- Found PCL_2D: /usr/include/pcl-1.12  
+[2.128s] -- Found PCL_GEOMETRY: /usr/include/pcl-1.12  
+[2.128s] -- Found PCL_IO: /usr/lib/x86_64-linux-gnu/libpcl_io.so  
+[2.129s] -- Found PCL_FEATURES: /usr/lib/x86_64-linux-gnu/libpcl_features.so  
+[2.129s] -- Found PCL_ML: /usr/lib/x86_64-linux-gnu/libpcl_ml.so  
+[2.130s] -- Found PCL_SEGMENTATION: /usr/lib/x86_64-linux-gnu/libpcl_segmentation.so  
+[2.130s] -- Found PCL_VISUALIZATION: /usr/lib/x86_64-linux-gnu/libpcl_visualization.so  
+[2.130s] -- Found PCL_SURFACE: /usr/lib/x86_64-linux-gnu/libpcl_surface.so  
+[2.131s] -- Found PCL_REGISTRATION: /usr/lib/x86_64-linux-gnu/libpcl_registration.so  
+[2.131s] -- Found PCL_KEYPOINTS: /usr/lib/x86_64-linux-gnu/libpcl_keypoints.so  
+[2.132s] -- Found PCL_TRACKING: /usr/lib/x86_64-linux-gnu/libpcl_tracking.so  
+[2.132s] -- Found PCL_RECOGNITION: /usr/lib/x86_64-linux-gnu/libpcl_recognition.so  
+[2.133s] -- Found PCL_STEREO: /usr/lib/x86_64-linux-gnu/libpcl_stereo.so  
+[2.133s] -- Found PCL_APPS: /usr/lib/x86_64-linux-gnu/libpcl_apps.so  
+[2.133s] -- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.12  
+[2.133s] -- Found PCL_MODELER: /usr/include/pcl-1.12  
+[2.134s] -- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.12  
+[2.134s] -- Found PCL_OUTOFCORE: /usr/lib/x86_64-linux-gnu/libpcl_outofcore.so  
+[2.135s] -- Found PCL_PEOPLE: /usr/lib/x86_64-linux-gnu/libpcl_people.so  
+[2.158s] -- Found Eigen3: TRUE (found version "3.4.0") 
+[2.158s] -- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+[2.159s] [33mCMake Warning (dev) at CMakeLists.txt:19 (find_package):
+[2.159s]   Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.
+[2.160s]   Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy
+[2.160s]   command to set the policy and suppress this warning.
+[2.160s] 
+[2.160s]   CMake variable PCL_ROOT is set to:
+[2.160s] 
+[2.160s]     /usr
+[2.160s] 
+[2.160s]   For compatibility, CMake is ignoring the variable.
+[2.160s] This warning is for project developers.  Use -Wno-dev to suppress it.
+[2.160s] [0m
+[2.241s] -- Configuring done
+[2.283s] -- Generating done
+[2.292s] -- Build files have been written to: /root/refactor_vasco/lidar/build/lidar_terrain_segmentation
+[2.301s] Invoked command in '/root/refactor_vasco/lidar/build/lidar_terrain_segmentation' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake /root/refactor_vasco/lidar/src/LidarSegmentation/lidar_terrain_segmentation -DCMAKE_INSTALL_PREFIX=/root/refactor_vasco/lidar/install/lidar_terrain_segmentation
+[2.303s] Invoking command in '/root/refactor_vasco/lidar/build/lidar_terrain_segmentation': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --build /root/refactor_vasco/lidar/build/lidar_terrain_segmentation -- -j32 -l32
+[2.342s] [  7%] [32mBuilding CXX object CMakeFiles/color_pointcloud.dir/src/color_pointcloud.cpp.o[0m
+[2.343s] [ 14%] [32mBuilding CXX object CMakeFiles/terrain_grid_builder.dir/src/terrain_grid_builder.cpp.o[0m
+[2.344s] [ 21%] [32mBuilding CXX object CMakeFiles/lidar_ground_segmentation.dir/src/lidar_ground_segmentation.cpp.o[0m
+[2.344s] [ 35%] [32mBuilding CXX object CMakeFiles/lidar_ground_segmentation_opt.dir/src/lidar_ground_segmentation_opt.cpp.o[0m
+[2.344s] [ 35%] [32mBuilding CXX object CMakeFiles/traversability_grid_builder.dir/src/traversability_grid_builder.cpp.o[0m
+[2.345s] [ 50%] [32mBuilding CXX object CMakeFiles/pcd_to_occ.dir/src/pcd_to_occ.cpp.o[0m
+[2.345s] [ 50%] [32mBuilding CXX object CMakeFiles/pointcloud_to_laserscan.dir/src/pointcloud_to_laserscan.cpp.o[0m
+[6.654s] [ 57%] [32m[1mLinking CXX executable terrain_grid_builder[0m
+[6.885s] [ 57%] Built target terrain_grid_builder
+[7.040s] [ 64%] [32m[1mLinking CXX executable pcd_to_occ[0m
+[7.254s] [ 64%] Built target pcd_to_occ
+[7.570s] [ 71%] [32m[1mLinking CXX executable pointcloud_to_laserscan[0m
+[7.780s] [ 71%] Built target pointcloud_to_laserscan
+[7.988s] [ 78%] [32m[1mLinking CXX executable lidar_ground_segmentation_opt[0m
+[8.236s] [ 78%] Built target lidar_ground_segmentation_opt
+[8.507s] [ 85%] [32m[1mLinking CXX executable lidar_ground_segmentation[0m
+[8.638s] [ 92%] [32m[1mLinking CXX executable traversability_grid_builder[0m
+[8.768s] [ 92%] Built target lidar_ground_segmentation
+[8.834s] [ 92%] Built target traversability_grid_builder
+[11.881s] [100%] [32m[1mLinking CXX executable color_pointcloud[0m
+[12.571s] [100%] Built target color_pointcloud
+[12.582s] Invoked command in '/root/refactor_vasco/lidar/build/lidar_terrain_segmentation' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --build /root/refactor_vasco/lidar/build/lidar_terrain_segmentation -- -j32 -l32
+[12.583s] Invoking command in '/root/refactor_vasco/lidar/build/lidar_terrain_segmentation': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --install /root/refactor_vasco/lidar/build/lidar_terrain_segmentation
+[12.589s] -- Install configuration: ""
+[12.589s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/lidar_ground_segmentation
+[12.591s] -- Set runtime path of "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/lidar_ground_segmentation" to ""
+[12.591s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/lidar_ground_segmentation_opt
+[12.592s] -- Set runtime path of "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/lidar_ground_segmentation_opt" to ""
+[12.592s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/terrain_grid_builder
+[12.594s] -- Set runtime path of "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/terrain_grid_builder" to ""
+[12.594s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/traversability_grid_builder
+[12.595s] -- Set runtime path of "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/traversability_grid_builder" to ""
+[12.595s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/pcd_to_occ
+[12.597s] -- Set runtime path of "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/pcd_to_occ" to ""
+[12.597s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/color_pointcloud
+[12.600s] -- Set runtime path of "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/color_pointcloud" to ""
+[12.600s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/pointcloud_to_laserscan
+[12.601s] -- Set runtime path of "/root/refactor_vasco/lidar/install/lidar_terrain_segmentation/lib/lidar_terrain_segmentation/pointcloud_to_laserscan" to ""
+[12.601s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//launch
+[12.601s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//launch/lidar_terrain_segmentation.launch copy.py
+[12.601s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//launch/lidar_terrain_segmentation_husky.launch.py
+[12.601s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config
+[12.601s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/lidar_segmentation.yaml
+[12.601s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/backup.txt
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation//config/lidar_segmentation.rviz
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/package_run_dependencies/lidar_terrain_segmentation
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/parent_prefix_path/lidar_terrain_segmentation
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/ament_prefix_path.sh
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/ament_prefix_path.dsv
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/path.sh
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/environment/path.dsv
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.bash
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.sh
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.zsh
+[12.602s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/local_setup.dsv
+[12.603s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.dsv
+[12.603s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/ament_index/resource_index/packages/lidar_terrain_segmentation
+[12.603s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/cmake/lidar_terrain_segmentationConfig.cmake
+[12.603s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/cmake/lidar_terrain_segmentationConfig-version.cmake
+[12.603s] -- Installing: /root/refactor_vasco/lidar/install/lidar_terrain_segmentation/share/lidar_terrain_segmentation/package.xml
+[12.604s] Invoked command in '/root/refactor_vasco/lidar/build/lidar_terrain_segmentation' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/root/refactor_vasco/navigator_ws/install/yolo_ros:/root/refactor_vasco/navigator_ws/install/yolo_pipeline_launcher:/root/refactor_vasco/navigator_ws/install/vasco:/root/refactor_vasco/navigator_ws/install/lidar_costmap:/root/refactor_vasco/navigator_ws/install/costmap_fusion:/root/refactor_vasco/map_matching_ws/install/map_bringup:/root/refactor_vasco/osm_ws/install/osm_bringup:/root/refactor_vasco/osm_ws/install/osm_visualizer:/root/refactor_vasco/osm_ws/install/osm_planner:/root/refactor_vasco/osm_ws/install/osm_graph:/opt/ros/humble /usr/bin/cmake --install /root/refactor_vasco/lidar/build/lidar_terrain_segmentation

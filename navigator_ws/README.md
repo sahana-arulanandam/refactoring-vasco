@@ -1,3 +1,26 @@
+```mermaid
+flowchart TD
+    A["/matched_pose<br/>map_matching_ws"]
+    B["/goal_pose<br/>RViz / OSM planner"]
+    C["osm_planner"]
+    D["/route_segments"]
+    E["YOLO road-mask pipeline"]
+    F["LiDAR costmap pipeline"]
+    G["Nav2 planner + controller<br/>VASCO plugins"]
+    H["/cmd_vel"]
+    I["Robot / simulator"]
+
+    A --> C
+    B --> C
+    C --> D
+    A --> G
+    D --> G
+    E --> G
+    F --> G
+    G --> H
+    H --> I
+```
+
 # Navigator workspace
 
 ## Purpose

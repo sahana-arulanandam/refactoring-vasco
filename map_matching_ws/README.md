@@ -1,5 +1,24 @@
-# Map matching workspace
+```mermaid
+flowchart TD
+    A["/odometry/global<br/>robot_localization"]
+    B["TF: map to base_link<br/>heading when available"]
+    C["OSM road map"]
+    D["Map matcher<br/>HMM + road projection"]
+    E["/matched_pose"]
+    F["Matched segment ID,<br/>confidence, change"]
+    G["OSM visualization<br/>and matched NavSatFix"]
+    H["osm_planner + VASCO"]
 
+    A --> D
+    B --> D
+    C --> D
+    D --> E
+    D --> F
+    D --> G
+    E --> H
+```
+
+*Please refer Map_Matching.pdf present at /map_matching_ws*
 ## Purpose
 
 `map_matching_ws` converts global robot odometry into a pose snapped to the

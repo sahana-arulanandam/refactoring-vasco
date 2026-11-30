@@ -1,3 +1,21 @@
+```mermaid
+flowchart TD
+    A["/velodyne_points<br/>simulated or robot LiDAR"]
+    B["pcl_cropbox_filter_node"]
+    C["/ouster/points_filtered"]
+    D["lidar_segmentation_node"]
+    E["/terrain/ground_points"]
+    F["/terrain/non_ground_points"]
+    G["VASCO costmap obstacle layer"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    D --> F
+    F --> G
+```
+
 # LiDAR workspace
 
 ## Purpose
@@ -61,6 +79,8 @@ Both the input and target frames are determined by the YAML parameters; the
 active filter and segmenter are configured to use `base_link`. The filter
 does not replace the original `/velodyne_points` topic.
 
+When using Husky, or any other robot/rosbag with a different lidar topic, it is sufficient to change the parameter input_pointcloud_topic under pcl_cropbox_filter_node at lidar_segmentation.yaml. 
+
 ## Other available nodes
 
 `lidar_terrain_segmentation` also builds an optimized segmenter,
@@ -78,4 +98,42 @@ ROS 2 Humble and their PCL/ROS dependencies available:
 cd /root/refactor_vasco/lidar
 colcon build
 source install/setup.bash
+```
+
+**IMPORTANT: 
+- When rebuilding this workspace on Husky, you must build in this order, with these commands, from the /lidar directory. 
+```
+env -u AMENT_PREFIX_PATH     -u CMAKE_PREFIX_PATH     -u COLCON_PREFIX_PATH     -u ROS_PACKAGE_PATH     -u LD_LIBRARY_PATH     -u PYTHONPATH     bash -c '
+source /opt/ros/humble/local_setup.
+colcon build --symlink-install \\
+--packages-select image_geometry \\
+--cmake-clean-cache \\
+--cmake-args \\
+-DOpenCV_DIR:PATH=/usr/lib/
+aarch64-linux-gnu/cmake/
+opencv4
+
+env -u AMENT_PREFIX_PATH     -u CMAKE_PREFIX_PATH     -u COLCON_PREFIX_PATH     -u ROS_PACKAGE_PATH     -u LD_LIBRARY_PATH     -u PYTHONPATH     bash -c '
+source /opt/ros/humble/local_setup.
+source install/local_setup.bash
+colcon build --symlink-install \\
+--packages-select lidar_terrain_segmentation \\
+--cmake-clean-cache \\
+--cmake-args \\
+-DOpenCV_DIR:PATH=/usr/lib/
+aarch64-linux-gnu/cmake/
+opencv4
+
+'
+env -u AMENT_PREFIX_PATH     -u CMAKE_PREFIX_PATH     -u COLCON_PREFIX_PATH     -u ROS_PACKAGE_PATH     -u LD_LIBRARY_PATH     -u PYTHONPATH     bash -c '
+source /opt/ros/humble/local_setup.
+source install/local_setup.bash
+colcon build --symlink-install \\
+--packages-select pointcloud_filters \\
+--cmake-clean-cache \\
+--cmake-args \\
+-DOpenCV_DIR:PATH=/usr/lib/
+aarch64-linux-gnu/cmake/
+opencv4
+'
 ```
