@@ -100,40 +100,4 @@ colcon build
 source install/setup.bash
 ```
 
-**IMPORTANT: 
-- When rebuilding this workspace on Husky, you must build in this order, with these commands, from the /lidar directory. 
-```
-env -u AMENT_PREFIX_PATH     -u CMAKE_PREFIX_PATH     -u COLCON_PREFIX_PATH     -u ROS_PACKAGE_PATH     -u LD_LIBRARY_PATH     -u PYTHONPATH     bash -c '
-source /opt/ros/humble/local_setup.
-colcon build --symlink-install \\
---packages-select image_geometry \\
---cmake-clean-cache \\
---cmake-args \\
--DOpenCV_DIR:PATH=/usr/lib/
-aarch64-linux-gnu/cmake/
-opencv4
 
-env -u AMENT_PREFIX_PATH     -u CMAKE_PREFIX_PATH     -u COLCON_PREFIX_PATH     -u ROS_PACKAGE_PATH     -u LD_LIBRARY_PATH     -u PYTHONPATH     bash -c '
-source /opt/ros/humble/local_setup.
-source install/local_setup.bash
-colcon build --symlink-install \\
---packages-select lidar_terrain_segmentation \\
---cmake-clean-cache \\
---cmake-args \\
--DOpenCV_DIR:PATH=/usr/lib/
-aarch64-linux-gnu/cmake/
-opencv4
-
-'
-env -u AMENT_PREFIX_PATH     -u CMAKE_PREFIX_PATH     -u COLCON_PREFIX_PATH     -u ROS_PACKAGE_PATH     -u LD_LIBRARY_PATH     -u PYTHONPATH     bash -c '
-source /opt/ros/humble/local_setup.
-source install/local_setup.bash
-colcon build --symlink-install \\
---packages-select pointcloud_filters \\
---cmake-clean-cache \\
---cmake-args \\
--DOpenCV_DIR:PATH=/usr/lib/
-aarch64-linux-gnu/cmake/
-opencv4
-'
-```
